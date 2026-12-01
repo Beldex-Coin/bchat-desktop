@@ -5080,8 +5080,13 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
       margin: 0 !important;
       padding: 8px 26px;
       transform: translate(-50%, -50%);
-      background: c(#1a1a1a, f);
-      border: 0.5px solid c(#444, s);
+      // Figma 5296:28834 / white 5808:30155: 97.5x35.25 -> 130x47 with its top-end corner cut
+      // 10.5x9.4 -> 14x12.5 and its bottom-start one 9.5x9.8 -> 13x13; #1a1a1a on a 0.375 -> 0.5px
+      // #444 line (white #fff on #d0d0d0) - the line is the tab's own colour around a ::before plate
+      isolation: isolate;
+      background: if($theme-light, #d0d0d0, #444);
+      border: 0;
+      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 12.5px, 100% 100%, 13px 100%, 0 calc(100% - 13px));
       font-size: 22px;
       font-weight: 400;
       color: c(#ebebeb, t);
@@ -5089,6 +5094,15 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
       // left: 50% leaves the tab only half the card to size itself in, so a longer label
       // (Vietnamese "ID của bạn") ran out of its box on the right: size it to the label instead
       width: max-content;
+
+      &::before {
+        content: '';
+        position: absolute;
+        inset: 0.5px;
+        z-index: -1;
+        background: if($theme-light, #fff, #1a1a1a);
+        clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 12.5px, 100% 100%, 13px 100%, 0 calc(100% - 13px));
+      }
     }
     // Figma 5296:28870: Inter Bold 18 -> 24 #ebebeb
     .profile-name {
@@ -5103,12 +5117,27 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
       font-weight: 400;
       color: c(#acacac, t);
     }
+    // Figma 5296:28844 / white 5808:30162: 337.5x60 -> 450x80 with the top-end corner cut 18.25x17
+    // -> 24x23; #111 on a 0.75 -> 1px #444 line (white #fff on #d0d0d0) - the line is the box's own
+    // colour around a ::before plate
     .id-Wrapper {
+      position: relative;
+      isolation: isolate;
       align-items: center;
       gap: 12px;
       padding: 16px 20px;
-      background: c(#111, f);
-      border: 1px solid c(#444, s);
+      background: if($theme-light, #d0d0d0, #444);
+      border: 0;
+      clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 23px, 100% 100%, 0 100%);
+
+      &::before {
+        content: '';
+        position: absolute;
+        inset: 1px;
+        z-index: -1;
+        background: if($theme-light, #fff, #111);
+        clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 23px, 100% 100%, 0 100%);
+      }
 
       // Figma 5296:28844 / 28855: Inter Medium 12 -> 16; BChat ID #00bc33, address #ebebeb,
       // both copy icons #00bc33
