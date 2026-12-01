@@ -1,4 +1,5 @@
-import  { useState } from 'react';
+import { useRef, useState } from 'react';
+import { useEnterKey } from '../../hooks/useEnterKey';
 import { SpacerLG, SpacerSM } from '../basic/Text';
 import { getConversationController } from '../../bchat/conversations';
 import { adminLeaveClosedGroup } from '../../state/ducks/modalDialog';
@@ -20,7 +21,12 @@ export const AdminLeaveClosedGroupDialog = (props: Props) => {
   const cancelText = window.i18n('cancel');
   const [_isLoading, setIsLoading] = useState(false);
 
+  const leaving = useRef(false);
   const onClickOK = async () => {
+    if (leaving.current) {
+      return; // Enter and a click, or Enter held: the group is left once
+    }
+    leaving.current = true;
     setIsLoading(true);
     await getConversationController()
       .get(props.conversationId)
@@ -33,6 +39,8 @@ export const AdminLeaveClosedGroupDialog = (props: Props) => {
   const closeDialog = () => {
     window.inboxStore?.dispatch(adminLeaveClosedGroup(null));
   };
+  // Enter clicks Leave, like the other confirm popups
+  useEnterKey(() => void onClickOK());
 
   return (
     <BchatWrapperModal
