@@ -496,7 +496,7 @@
   "noAudioInputFound": "No se encontró entrada de audio",
   "noAudioOutputFound": "No se encontró salida de audio",
   "callMediaPermissionsTitle": "Llamadas de voz/video",
-  "callMissedCausePermission": "Llamada perdida de '$name$' porque aún no has aprobado esta conversación. Envíale primero un mensaje.",
+  "callMissedCausePermission": "Llamada perdida de '$name$' porque necesitas activar el permiso 'Llamadas de voz y video' en la configuración de privacidad.",
   "callMissedNotApproved": "Llamada perdida de '$name$' porque aún no has aprobado esta conversación. Envíale primero un mensaje.",
   "callMediaPermissionsDescription": "Al habilitar esta opción podrás recibir llamadas de voz y video.",
   "callMediaPermissionsDialogContent": "La implementación actual de llamadas de voz expondrá tu dirección IP a los servidores de Beldex y al usuario que llama/recibe la llamada.",
