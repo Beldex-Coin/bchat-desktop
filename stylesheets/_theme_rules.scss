@@ -5941,8 +5941,9 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
   padding: 0 37px 0 25px;
   // white: the half-white plate (Figma 5808:17823 #ffffff @ 50%)
   background: if($theme-light, #ffffff80, c(rgba(17, 17, 17, 0.2), f));
+  // white: the plate has no line of its own (Figma 5808:17823 - only the glass)
   border: 1px solid;
-  border-color: c(#1a1a1a, s) c(#1f1f1f, s) c(#282828, s) c(#303030, s);
+  border-color: if($theme-light, transparent, #1a1a1a #1f1f1f #282828 #303030);
   border-radius: 0;
   backdrop-filter: blur(6px);
 
@@ -6000,9 +6001,10 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
     font-weight: 600 !important;
     letter-spacing: 0;
 
-    // the hairline is the button's own fill showing 0.5px around the ::before plate
+    // the hairline is the button's own fill showing around the ::before plate: the design's 0.375px
+    // (Figma 5808:17834 / 5296 "Rectangle 28") - lighter than a full 0.5px line
     &::before {
-      inset: 0.5px;
+      inset: 0.375px;
       background-color: c(#290f0f, f);
     }
   }
