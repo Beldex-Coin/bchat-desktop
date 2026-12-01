@@ -537,7 +537,6 @@ $dark-modal-top: var(--modal-top, 100px);
     background: transparent;
     color: $dark-white;
     font-family: $dark-font-data !important;
-    font-size: 16px;
   }
   input::placeholder {
     color: c(#737373, t);
@@ -3179,8 +3178,6 @@ $dark-gate-bg: radial-gradient(circle, c(rgba(255, 255, 255, 0.06), f) 1px, tran
       &::placeholder {
         font-size: 18px;
         letter-spacing: 0;
-        text-transform: uppercase;
-        color: c(#737373, t);
       }
     }
     #password-prompt-input::placeholder {
@@ -3847,13 +3844,10 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
   }
   .contact-list-header-titleTxt {
     font-family: $dark-font-ui !important;
-    font-size: 22px;
     font-weight: 400;
     color: c(#ebebeb, t);
   }
   .contact-list-header-closeBox {
-    width: 30px;
-    height: 30px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -3871,28 +3865,14 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
     margin: 24px 15px 19px;
     padding: 0 20px;
     background: $dark-raised;
-    border: 1px solid c(#333, s);
     border-radius: 0;
 
-    .search svg path {
-      fill: c(#737373, t);
-    }
     input {
       font-family: $dark-font-data !important;
       font-size: 18px;
-      font-weight: 300;
-      color: c(#ebebeb, t);
     }
-    input::placeholder {
-      text-transform: uppercase;
-      color: c(#737373, t);
-    }
-  }
-  .contact-list-inner-wrapper {
-    padding: 0;
   }
   .address-content-box {
-    min-height: 86px;
     padding: 0 30px 0 20px;
     border-radius: 0 !important;
     border-block: 1px solid transparent;
@@ -3905,7 +3885,6 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
     &.selected {
       background: c(rgba(26, 26, 26, 0.4), f);
       border-block-color: c(#222, s);
-      border-inline-start-color: c(#00bc33, s);
     }
     .username {
       font-family: $dark-font-ui !important;
@@ -3936,8 +3915,6 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
       height: 60px;
       background: c(#ebebeb, f);
       border: 0;
-      font-size: 16px;
-      font-weight: 500;
       letter-spacing: 0;
       color: c(#0b0b0b, t);
       clip-path: $dark-cut-panel-btn;
@@ -5214,13 +5191,8 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
         flex-shrink: 0;
       }
     }
-    .back-btn-txt,
-    .qr-txt {
-      font-family: $dark-font-data !important;
-    }
     .qr-wrapper {
       background: #fff; // the QR's white quiet zone in both themes (scanners need it light)
-      padding: 14px;
     }
   }
 }
@@ -8825,7 +8797,6 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   .bchat-modal-bchatConfirm {
     width: auto;
     margin: 0;
-    text-align: start;
   }
   .bchat-modal-bchatConfirm,
   .bchat-modal__centered .subtle,
@@ -9011,10 +8982,6 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   font-family: $dark-font-ui !important;
   font-weight: 600;
   color: c(#ebebeb, t);
-}
-// the form dialogs (password) have no icon, so their fields span the card
-#{$dark} .card-dialog--form .bchat-modal-setPassword {
-  width: 100%;
 }
 
 // ---- Set Password prompt before the Recovery Phrase (Figma 1:38756): card family, lock icon,
@@ -10192,7 +10159,6 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   > .bchat-search-input {
     margin: 23px 15px 18px;
     padding: 0 16px 0 19px;
-    gap: 11px;
 
     .search {
       display: flex;
