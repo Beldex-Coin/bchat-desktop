@@ -83,6 +83,7 @@ export const ConversationSearch = () => {
   const [index, setIndex] = useState(0);
   const [, setSearched] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const latest = useRef({ convoId, seq: 0 });
 
   const reset = () => {
     setQuery('');
@@ -90,12 +91,6 @@ export const ConversationSearch = () => {
     setIndex(0);
     setSearched(false);
   };
-
-  // a different conversation starts closed and empty
-  useEffect(() => {
-    setOpen(false);
-    reset();
-  }, [convoId]);
 
   useEffect(() => {
     if (open) {
@@ -106,6 +101,13 @@ export const ConversationSearch = () => {
   const runSearch = useMemo(
     () =>
       debounce(async (text: string, conversationKey: string) => {
+        // every run gets a number - a result is only used while it is still the newest run
+        // for the chat that is open, so a slow query can't pull the user back into a chat
+        // they left or replace the results of a newer query
+        latest.current.seq += 1;
+        const seq = latest.current.seq;
+        const isStale = () =>
+          seq !== latest.current.seq || conversationKey !== latest.current.convoId;
         const trimmed = text.trim();
         if (!trimmed) {
           setResults([]);
@@ -119,12 +121,18 @@ export const ConversationSearch = () => {
             conversationKey,
             200
           );
+          if (isStale()) {
+            return;
+          }
           const ids = found.map(m => m.id);
           setResults(ids);
           setIndex(0);
           setSearched(true);
           goToMessage(conversationKey, ids[0]);
         } catch (e) {
+          if (isStale()) {
+            return;
+          }
           window?.log?.warn('conversation search failed', e?.message);
           setResults([]);
           setSearched(true);
@@ -134,6 +142,15 @@ export const ConversationSearch = () => {
   );
 
   useEffect(() => () => runSearch.cancel(), [runSearch]);
+
+  // a different conversation starts closed and empty: a search still waiting or running for
+  // the previous chat is dropped
+  useEffect(() => {
+    runSearch.cancel();
+    latest.current = { convoId, seq: latest.current.seq + 1 };
+    setOpen(false);
+    reset();
+  }, [convoId, runSearch]);
 
   // keep the matches highlighted while the search is open - re-applied whenever the message list
   // changes (scrolling loads more, jumping to a result re-renders it)
@@ -178,6 +195,7 @@ export const ConversationSearch = () => {
   };
   const close = () => {
     runSearch.cancel();
+    latest.current.seq += 1;
     setOpen(false);
     reset();
   };
