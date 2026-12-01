@@ -523,7 +523,7 @@
   "addLink": "Bağlantı ekle",
   "linkTextLabel": "Metin",
   "linkUrlLabel": "Bağlantı",
-  "codeBlockSendHint": "Enter: kodda yeni satır  ·  $key$+Enter: gönder",
+  "newLineHint": "Yeni satır için Shift + $key$",
   "codeBlockLabel": "Kod",
   "codeBlockCopied": "Kopyalandı",
   "messageRequestPending": "Mesaj isteğiniz şu anda beklemede",

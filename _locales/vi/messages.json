@@ -523,7 +523,7 @@
   "addLink": "Thêm liên kết",
   "linkTextLabel": "Văn bản",
   "linkUrlLabel": "Liên kết",
-  "codeBlockSendHint": "Enter: xuống dòng trong mã  ·  $key$+Enter: gửi",
+  "newLineHint": "Shift + $key$ để xuống dòng",
   "codeBlockLabel": "Mã",
   "codeBlockCopied": "Đã sao chép",
   "messageRequestPending": "Yêu cầu tin nhắn của bạn hiện đang chờ xử lý",

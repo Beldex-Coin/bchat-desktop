@@ -523,7 +523,7 @@
   "addLink": "링크 추가",
   "linkTextLabel": "텍스트",
   "linkUrlLabel": "링크",
-  "codeBlockSendHint": "Enter: 코드에서 줄 바꿈  ·  $key$+Enter: 보내기",
+  "newLineHint": "Shift + $key$ 키로 줄 바꿈",
   "codeBlockLabel": "코드",
   "codeBlockCopied": "복사됨",
   "messageRequestPending": "메시지 요청이 현재 대기 중입니다.",

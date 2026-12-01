@@ -175,7 +175,7 @@ export type LocalizerKeys =
   | 'addLink'
   | 'linkTextLabel'
   | 'linkUrlLabel'
-  | 'codeBlockSendHint'
+  | 'newLineHint'
   | 'codeBlockLabel'
   | 'codeBlockCopied'
   | 'sendMessage'

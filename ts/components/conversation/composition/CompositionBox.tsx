@@ -99,6 +99,8 @@ import {
   $isTextNode,
   $isElementNode,
   ElementNode,
+  TextFormatType,
+  TextNode,
   $createParagraphNode,
   $isParagraphNode,
   $isLineBreakNode,
@@ -631,7 +633,10 @@ class CompositionBoxInner extends React.Component<Props, State> {
 
                     {this.renderTextArea()}
                   </Flex>
-                  {typingEnabled && <CodeBlockHint editor={this.state.formatEditor ?? null} />}
+                  {typingEnabled && <CodeBlockHint
+                      editor={this.state.formatEditor ?? null}
+                      toolbarOpen={!!this.state.showFormatting}
+                    />}
                 </div>
                 {typingEnabled && (draft.trim() || stagedAttachments.length !== 0) ? (
                   <div className={classNames('send-message-button')}>{this.sendButton()}</div>
@@ -1501,10 +1506,23 @@ function serializeInline(node: ElementNode): string {
   const children = node.getChildren();
   let content = '';
 
-  let currentBold = false;
-  let currentItalic = false;
-  let currentStrike = false;
-  let currentCode = false;
+  // the formats open at this point, in the order they were opened: they close in the reverse order
+  // ("_italic *both*_"), so nested formats stay nested in what is sent
+  const open: Array<{ format: TextFormatType; mark: string }> = [];
+  const closeAll = () => {
+    let marks = '';
+    while (open.length) {
+      marks += open.pop()?.mark || '';
+    }
+    return marks;
+  };
+  const INLINE_FORMATS: Array<TextFormatType> = ['bold', 'italic', 'strikethrough', 'code'];
+  const markFor = (format: TextFormatType, textNode: TextNode) => {
+    if (format === 'code') {
+      return (textNode.getStyle() || '').includes('data-triple-backtick: true') ? '```' : '`';
+    }
+    return format === 'bold' ? '*' : format === 'italic' ? '_' : '~';
+  };
   let closedLast = false; // the last text added ended with closing markers
 
   for (let i = 0; i < children.length; i++) {
@@ -1512,11 +1530,7 @@ function serializeInline(node: ElementNode): string {
 
     if ($isLinkTextNode(child)) {
       // close the open formats, then the link as markdown
-      if (currentCode) content += '`';
-      if (currentStrike) content += '~';
-      if (currentItalic) content += '_';
-      if (currentBold) content += '*';
-      currentBold = currentItalic = currentStrike = currentCode = false;
+      content += closeAll();
       content += serializeFormattedLink(child as any);
       continue;
     }
@@ -1527,27 +1541,20 @@ function serializeInline(node: ElementNode): string {
       let text = stripZeroWidth(child.getTextContent());
       if (!text) continue;
 
-      const isBold = child.hasFormat('bold');
-      const isItalic = child.hasFormat('italic');
-      const isStrike = child.hasFormat('strikethrough');
       const isCode = child.hasFormat('code');
+      const formats = INLINE_FORMATS.filter(format => child.hasFormat(format));
 
-      // Open markers based on what changed
+      // open what this text has and is not open yet
       let prefix = '';
-      if (isBold && !currentBold) prefix += '*';
-      if (isItalic && !currentItalic) prefix += '_';
-      if (isStrike && !currentStrike) prefix += '~';
-      if (isCode && !currentCode) {
-        const style = child.getStyle() || '';
-        prefix += style.includes('data-triple-backtick: true') ? '```' : '`';
-      }
+      formats.forEach(format => {
+        if (!open.some(o => o.format === format)) {
+          const mark = markFor(format, child);
+          open.push({ format, mark });
+          prefix += mark;
+        }
+      });
 
-      currentBold = isBold;
-      currentItalic = isItalic;
-      currentStrike = isStrike;
-      currentCode = isCode;
-
-      // ✅ FIX: Look ahead to find the next TRUE text node (skipping tokens)
+      // the next text that is sent (hidden markers and caret holders skipped)
       let nextValidNode = null;
       for (let j = i + 1; j < children.length; j++) {
         const next = children[j];
@@ -1556,29 +1563,20 @@ function serializeInline(node: ElementNode): string {
           !$isLinkTextNode(next) &&
           (next.isToken() || stripZeroWidth(next.getTextContent()) === '')
         ) {
-          continue; // Skip the hidden token nodes (and caret placeholders)
+          continue;
         }
         nextValidNode = next;
         break;
       }
+      const nextFormats = $isTextNode(nextValidNode)
+        ? INLINE_FORMATS.filter(format => (nextValidNode as TextNode).hasFormat(format))
+        : [];
 
-      // Use the type guard directly inline so TypeScript knows it's a TextNode
-      const nextBold = $isTextNode(nextValidNode) ? nextValidNode.hasFormat('bold') : false;
-      const nextItalic = $isTextNode(nextValidNode) ? nextValidNode.hasFormat('italic') : false;
-      const nextStrike = $isTextNode(nextValidNode)
-        ? nextValidNode.hasFormat('strikethrough')
-        : false;
-      const nextCode = $isTextNode(nextValidNode) ? nextValidNode.hasFormat('code') : false;
-
-      // Close markers by checking the TRUE next node
+      // close (innermost first) until only formats the next text keeps are open
       let suffix = '';
-      if (currentCode && !nextCode) {
-        const style = child.getStyle() || '';
-        suffix += style.includes('data-triple-backtick: true') ? '```' : '`';
+      while (open.some(o => !nextFormats.includes(o.format))) {
+        suffix += open.pop()?.mark || '';
       }
-      if (currentStrike && !nextStrike) suffix += '~';
-      if (currentItalic && !nextItalic) suffix += '_';
-      if (currentBold && !nextBold) suffix += '*';
 
       // a closing marker followed straight by a letter ("*bold*text") or an opening one right
       // after a letter ("text*bold*") would not read as formatting on the other side - an invisible
@@ -1621,11 +1619,7 @@ function serializeInline(node: ElementNode): string {
       closedLast = suffix.length > 0 && !trail;
     } else {
       // Close all active formats before rendering a non-text node
-      if (currentCode) content += '`';
-      if (currentStrike) content += '~';
-      if (currentItalic) content += '_';
-      if (currentBold) content += '*';
-      currentBold = currentItalic = currentStrike = currentCode = false;
+      content += closeAll();
       closedLast = false;
 
       content += serializeNode(child);

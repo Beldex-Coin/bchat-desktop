@@ -517,7 +517,7 @@
   "addLink": "Añadir enlace",
   "linkTextLabel": "Texto",
   "linkUrlLabel": "Enlace",
-  "codeBlockSendHint": "Enter: nueva línea en el código  ·  $key$+Enter: enviar",
+  "newLineHint": "Shift + $key$ para añadir una línea nueva",
   "codeBlockLabel": "Código",
   "codeBlockCopied": "Copiado",
   "messageRequestPending": "Tu solicitud de mensaje está pendiente actualmente.",

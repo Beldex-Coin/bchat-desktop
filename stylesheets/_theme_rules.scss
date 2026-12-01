@@ -2304,6 +2304,11 @@ $dark-composer-h: 60px;
   font-family: $dark-font-data !important;
   font-size: 12px;
   color: if($theme-light, #737373, #8d8d8d);
+
+  strong {
+    font-weight: 600;
+    color: if($theme-light, #555, #acacac);
+  }
 }
 // in the box: the selection (Figma 5773:6948) #006c1d @ 85% (white #c1e1c7 @ 85%); bullets small green
 // squares and green numbers (Figma 5773:7834 "Bullet item"), the text 18.75 -> 25px in
@@ -2335,6 +2340,39 @@ $dark-composer-h: 60px;
   ol > li::before {
     color: if($theme-light, #078720, #00bc33);
     font-weight: 500;
+  }  // a struck-through link: its own underline style must not hide the line through it
+  .editor-text-strikethrough[style*='--bchat-link'] {
+    text-decoration: underline line-through !important;
+  }
+  .editor-text-strikethrough:not(li)[style*='--bchat-link-chip'] {
+    text-decoration: line-through !important;
+  }
+  // a pasted address (or a link added without text) as a chip, like Slack: the link icon and the
+  // address cut short with "...", green on a light green plate
+  // (not the list item, which copies its first text's style for its number)
+  :not(li)[style*='--bchat-link-chip'] {
+    display: inline-block;
+    max-width: 260px;
+    overflow: hidden;
+    padding: 0 6px;
+    vertical-align: bottom;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    background: if($theme-light, rgba(7, 135, 32, 0.1), rgba(0, 188, 51, 0.12));
+    color: if($theme-light, #078720, #00bc33);
+    text-decoration: none;
+
+    &::before {
+      content: '';
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      margin-inline-end: 4px;
+      vertical-align: -2px;
+      background: currentColor;
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='7 7 13 13'%3E%3Cpath d='M7.718 15.464L10.263 12.918A2.7 2.7 0 0 1 14.082 12.918L14.082 12.918A2.7 2.7 0 0 1 14.082 16.737L11.536 19.282A2.7 2.7 0 0 1 7.718 19.282L7.718 19.282A2.7 2.7 0 0 1 7.718 15.464ZM8.496 16.242A1.6 1.6 0 0 0 8.496 18.504L8.496 18.504A1.6 1.6 0 0 0 10.758 18.504L13.304 15.959A1.6 1.6 0 0 0 13.304 13.696L13.304 13.696A1.6 1.6 0 0 0 11.041 13.696L8.496 16.242ZM12.919 10.263L15.465 7.717A2.7 2.7 0 0 1 19.283 7.717L19.283 7.717A2.7 2.7 0 0 1 19.283 11.536L16.737 14.081A2.7 2.7 0 0 1 12.919 14.081L12.919 14.081A2.7 2.7 0 0 1 12.919 10.263ZM13.697 11.041A1.6 1.6 0 0 0 13.697 13.303L13.697 13.303A1.6 1.6 0 0 0 15.96 13.303L18.505 10.758A1.6 1.6 0 0 0 18.505 8.495L18.505 8.495A1.6 1.6 0 0 0 16.242 8.495L13.697 11.041Z'/%3E%3C/svg%3E")
+        center / contain no-repeat;
+    }
   }
 }
 // quick format bar over a selection (Figma 5773:6948): 135x33 -> 180x44, #161616 on a #333 line with

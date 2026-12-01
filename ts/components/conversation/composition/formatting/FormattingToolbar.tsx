@@ -15,6 +15,7 @@ import {
   FORMAT_TEXT_COMMAND,
   KEY_DOWN_COMMAND,
   LexicalEditor,
+  PASTE_COMMAND,
   RangeSelection,
   SELECTION_CHANGE_COMMAND,
   TextFormatType,
@@ -34,6 +35,7 @@ import {
   InlineFormat,
   OPEN_LINK_DIALOG_COMMAND,
 } from './textFormatting';
+import { isPastedAddress } from './formatMarks';
 import {
   FormatBulletedListIcon,
   FormatCodeBlockIcon,
@@ -67,6 +69,8 @@ const tooltipProps = (text: string) => ({
   'data-effect': 'solid',
 });
 const MOD = isMac ? 'Cmd' : 'Ctrl';
+// macOS keyboards say Return
+const RETURN_KEY = isMac ? 'Return' : 'Enter';
 const withShortcut = (label: string, keys: string) => `${label} (${keys})`;
 
 export const useFormatState = (editor: LexicalEditor | null): FormatState => {
@@ -139,7 +143,8 @@ const InlineButtons = ({
 }) => {
   const { i18n } = window;
   const toggle = (format: InlineFormat) => editor.update(() => $toggleInlineFormat(format));
-  const inCode = state.codeBlock;
+  // in a code block, or on a link (only the lists then, like Slack)
+  const inCode = state.codeBlock || state.nearLink;
   return (
     <>
       <FormatButton
@@ -201,7 +206,7 @@ export const FormattingToolbar = ({ editor }: { editor: LexicalEditor | null }) 
     return null;
   }
   const { i18n } = window;
-  const inCode = state.codeBlock;
+  const inCode = state.codeBlock || state.nearLink;
   return (
     <div className="composer-format-toolbar" role="toolbar" aria-label={i18n('formatText')}>
       <InlineButtons editor={editor} state={state} withLink={false} withCode={false} />
@@ -232,6 +237,7 @@ export const FormattingToolbar = ({ editor }: { editor: LexicalEditor | null }) 
       <FormatButton
         title={withShortcut(i18n('formatQuote'), `${MOD}+Shift+9`)}
         active={state.quote}
+        disabled={state.nearLink}
         onClick={() => editor.update(() => $toggleQuote())}
       >
         <FormatQuoteIcon />
@@ -247,6 +253,7 @@ export const FormattingToolbar = ({ editor }: { editor: LexicalEditor | null }) 
       <FormatButton
         title={withShortcut(i18n('formatCodeBlock'), `${MOD}+Alt+Shift+C`)}
         active={state.codeBlock}
+        disabled={state.nearLink}
         onClick={() => editor.update(() => $toggleCodeBlock())}
       >
         <FormatCodeBlockIcon />
@@ -279,13 +286,47 @@ export const FormattingToggle = ({ on, onClick }: { on: boolean; onClick: () => 
   );
 };
 
-/** Under the input while the caret is in a code block (Figma 5773:7834 "Hint"). */
-export const CodeBlockHint = ({ editor }: { editor: LexicalEditor | null }) => {
+/**
+ * Under the message box while the formatting toolbar is open and a format is picked: "Shift + Return
+ * to add a new line" - Return on macOS, Enter elsewhere; the keys in bold. Return / Enter sends, in a
+ * code block too.
+ */
+export const CodeBlockHint = ({
+  editor,
+  toolbarOpen,
+}: {
+  editor: LexicalEditor | null;
+  toolbarOpen: boolean;
+}) => {
   const state = useFormatState(editor);
-  if (!state.codeBlock) {
+  const formatPicked =
+    state.bold ||
+    state.italic ||
+    state.strikethrough ||
+    state.code ||
+    state.link ||
+    state.number ||
+    state.bullet ||
+    state.quote ||
+    state.codeBlock;
+  if (!editor || !toolbarOpen || !formatPicked) {
     return null;
   }
-  return <div className="composer-code-hint">{window.i18n('codeBlockSendHint', [MOD])}</div>;
+  const keys = `Shift + ${RETURN_KEY}`;
+  const [before, after] = window.i18n('newLineHint', [RETURN_KEY]).split(keys);
+  return (
+    <div className="composer-code-hint">
+      {after === undefined ? (
+        before
+      ) : (
+        <>
+          {before}
+          <strong>{keys}</strong>
+          {after}
+        </>
+      )}
+    </div>
+  );
 };
 
 /* ---------------------------------------------------------------------------------------------- */
@@ -304,6 +345,25 @@ export const FormattingShortcutsPlugin = () => {
             if (format === 'bold' || format === 'italic' || format === 'strikethrough' || format === 'code') {
               $toggleInlineFormat(format);
             }
+            return true;
+          },
+          COMMAND_PRIORITY_HIGH
+        ),
+        // a pasted address becomes a link chip (like Slack)
+        editor.registerCommand(
+          PASTE_COMMAND,
+          (event: ClipboardEvent | KeyboardEvent | InputEvent) => {
+            const data = (event as ClipboardEvent).clipboardData;
+            const text = data?.getData('text/plain') || '';
+            if (!data || data.files.length > 0 || !isPastedAddress(text)) {
+              return false;
+            }
+            const selection = $getSelection();
+            if (!$isRangeSelection(selection) || $getFormatState().codeBlock) {
+              return false;
+            }
+            event.preventDefault();
+            $insertLink(null, '', text.trim());
             return true;
           },
           COMMAND_PRIORITY_HIGH

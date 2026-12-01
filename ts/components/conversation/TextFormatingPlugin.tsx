@@ -24,9 +24,13 @@ import {
   $isElementNode,
   DELETE_CHARACTER_COMMAND,
   DELETE_WORD_COMMAND,
+  DELETE_LINE_COMMAND,
+  COMMAND_PRIORITY_CRITICAL,
+  LexicalCommand,
   RangeSelection,
 } from 'lexical';
 
+import { mergeRegister } from '@lexical/utils';
 import { $createQuoteNode, QuoteNode } from '@lexical/rich-text';
 import { $createListNode, $createListItemNode, $isListItemNode, ListItemNode } from '@lexical/list';
 import {
@@ -101,7 +105,10 @@ const $dropOrphanMarkers = (element: ElementNode) => {
  * markers (and an empty caret placeholder) in the direction of the delete. A bold word's markers are
  * never deleted one at a time, so it can't turn back into "*word" with a stray asterisk.
  */
-const $skipMarkersForDelete = (selection: RangeSelection, isBackward: boolean): TextNode | null => {
+const $skipMarkersForDelete = (
+  selection: RangeSelection,
+  isBackward: boolean
+): TextNode | 'edge' | null => {
   if (!selection.isCollapsed()) {
     return null;
   }
@@ -132,6 +139,16 @@ const $skipMarkersForDelete = (selection: RangeSelection, isBackward: boolean): 
   while (letter && isHiddenMarker(letter)) {
     letter = isBackward ? letter.getPreviousSibling() : letter.getNextSibling();
   }
+  // only markers up to the line's edge: they stay - the delete goes on from the line's edge (joining
+  // the line before / after, or nothing at the very start / end)
+  if (!letter) {
+    const line = (side as LexicalNode).getParent();
+    if (line) {
+      const at = isBackward ? 0 : line.getChildrenSize();
+      line.select(at, at);
+    }
+    return 'edge';
+  }
   const target = letter as LexicalNode | null;
   if ($isTextNode(target) && !target.isToken()) {
     if (isBackward) {
@@ -142,6 +159,66 @@ const $skipMarkersForDelete = (selection: RangeSelection, isBackward: boolean): 
     return target;
   }
   return null;
+};
+
+const isEmptyHolder = (node: LexicalNode | null): boolean =>
+  $isTextNode(node) && !node.isToken() && stripZeroWidth(node.getTextContent()) === '';
+
+/** The caret holder of a format turned on with nothing typed yet (bold on, empty), else null. */
+const $emptyRunHolder = (selection: RangeSelection): TextNode | null => {
+  if (!selection.isCollapsed()) {
+    return null;
+  }
+  const node = selection.anchor.getNode();
+  if (!$isTextNode(node) || !isEmptyHolder(node)) {
+    return null;
+  }
+  if (!isHiddenMarker(node.getPreviousSibling()) || !isHiddenMarker(node.getNextSibling())) {
+    return null;
+  }
+  return node;
+};
+
+/**
+ * Backspace / Delete with a format turned on and nothing typed in it yet: the character before /
+ * after the format goes, and the format stays on with the caret in it - at the start / end of the
+ * line nothing is deleted. (A line with only the format on it is taken away by Backspace earlier.)
+ */
+const $deleteBesideEmptyRun = (holder: TextNode, isBackward: boolean): boolean => {
+  const step = (n: LexicalNode) => (isBackward ? n.getPreviousSibling() : n.getNextSibling());
+  let beside: LexicalNode | null = step(holder);
+  while (beside && (isHiddenMarker(beside) || isEmptyHolder(beside))) {
+    beside = step(beside);
+  }
+  if (!beside) {
+    // the line's edge: joining it with the line before / after only when it has more on it
+    const line = holder.getParent();
+    const hasMore = !!line
+      ?.getChildren()
+      .some(child => !isHiddenMarker(child) && !isEmptyHolder(child));
+    if (hasMore && line && (isBackward ? line.getPreviousSibling() : line.getNextSibling())) {
+      return false;
+    }
+    holder.select(1, 1);
+    return true;
+  }
+  if ($isTextNode(beside) && !beside.isToken()) {
+    const chars = Array.from(beside.getTextContent());
+    if (isBackward) {
+      chars.pop();
+    } else {
+      chars.shift();
+    }
+    if (chars.length) {
+      beside.setTextContent(chars.join(''));
+    } else {
+      beside.remove();
+    }
+  } else {
+    beside.remove(); // a link, a mention, a line break
+  }
+  holder.select(1, 1);
+  return true;
 };
 
 /** Deletes one character (a whole emoji) at the end / start of `node`, keeping the caret there. */
@@ -324,6 +401,136 @@ const $newLineInFormattedRun = (selection: RangeSelection): boolean => {
     caretNode.select(0, 0);
   }
   return true;
+};
+
+/**
+ * A click in the message box can leave the caret on a hidden marker (at the end of the line after
+ * bold / italic / code turned on with nothing typed yet): there it is invisible and what is typed
+ * falls outside the format. It goes to the text next to the markers - into the empty run, so the
+ * format stays on and the caret shows.
+ */
+const $caretOffMarkers = (selection: RangeSelection) => {
+  if (!selection.isCollapsed()) {
+    return;
+  }
+  const node = selection.anchor.getNode();
+  const { offset } = selection.anchor;
+  let before: LexicalNode | null = null;
+  let after: LexicalNode | null = null;
+  if (isHiddenMarker(node)) {
+    before = offset > 0 ? node : node.getPreviousSibling();
+    after = offset > 0 ? node.getNextSibling() : node;
+  } else if ($isElementNode(node)) {
+    before = node.getChildAtIndex(offset - 1);
+    after = node.getChildAtIndex(offset);
+    if (!isHiddenMarker(before) && !isHiddenMarker(after)) {
+      return;
+    }
+  } else {
+    return;
+  }
+  let back = before;
+  while (back && isHiddenMarker(back)) {
+    back = back.getPreviousSibling();
+  }
+  const textBefore = back as LexicalNode | null;
+  if ($isTextNode(textBefore) && !textBefore.isToken()) {
+    textBefore.selectEnd();
+    return;
+  }
+  let forward = after;
+  while (forward && isHiddenMarker(forward)) {
+    forward = forward.getNextSibling();
+  }
+  const textAfter = forward as LexicalNode | null;
+  if ($isTextNode(textAfter) && !textAfter.isToken()) {
+    textAfter.select(0, 0);
+  }
+};
+
+/**
+ * After a delete in a line: a marker left without its partner goes (it would show as "*"), and the
+ * empty runs of formats used on the line (only their markers and caret holders left) go too - all
+ * but the one the caret is in - so the next format picked starts clean instead of among the old
+ * ones. A caret left on a hidden marker goes to the text next to it.
+ */
+const $cleanLineAfterDelete = (dryRun = false): boolean => {
+  const selection = $getSelection();
+  if (!$isRangeSelection(selection)) {
+    return false;
+  }
+  const node = selection.anchor.getNode();
+  const block = $isElementNode(node) && !node.isInline() ? node : node.getParent();
+  if (!$isElementNode(block) || block.getType() === 'codeblock') {
+    return false;
+  }
+  let changed = false;
+  // markers without their partner
+  const open: Array<TextNode> = [];
+  block.getChildren().forEach(child => {
+    if (!isHiddenMarker(child)) {
+      return;
+    }
+    const top = open[open.length - 1];
+    if (top && top.getTextContent() === child.getTextContent()) {
+      open.pop();
+    } else {
+      open.push(child);
+    }
+  });
+  if (open.length) {
+    if (dryRun) {
+      return true;
+    }
+    open.forEach(marker => marker.remove());
+    changed = true;
+  }
+
+  // empty runs, innermost first, the caret's own kept
+  const isHolder = (n: LexicalNode | null) =>
+    $isTextNode(n) && !n.isToken() && stripZeroWidth(n.getTextContent()) === '';
+  let removed = true;
+  while (removed) {
+    removed = false;
+    const children = block.getChildren();
+    for (let k = 0; k < children.length && !removed; k++) {
+      const opener = children[k];
+      if (!isHiddenMarker(opener)) {
+        continue;
+      }
+      let end = k + 1;
+      while (end < children.length && isHolder(children[end])) {
+        end++;
+      }
+      const closer = children[end];
+      if (
+        end < children.length &&
+        isHiddenMarker(closer) &&
+        closer.getTextContent() === opener.getTextContent()
+      ) {
+        const run = children.slice(k, end + 1);
+        const anchorKey = ($getSelection() as RangeSelection | null)?.anchor.key;
+        if (!run.slice(1, -1).some(n => n.getKey() === anchorKey)) {
+          if (dryRun) {
+            return true;
+          }
+          run.forEach(n => n.remove());
+          removed = true;
+          changed = true;
+        }
+      }
+    }
+  }
+
+  const after = $getSelection();
+  if ($isRangeSelection(after) && after.isCollapsed() && isHiddenMarker(after.anchor.getNode())) {
+    if (dryRun) {
+      return true;
+    }
+    $caretOffMarkers(after);
+    changed = true;
+  }
+  return changed;
 };
 
 const $getCodeBlock = (node: LexicalNode | null): ElementNode | null => {
@@ -560,7 +767,14 @@ export default function TextFormatingPlugin({
         if (!$isRangeSelection(selection)) {
           return false;
         }
+        const emptyRun = $emptyRunHolder(selection);
+        if (emptyRun) {
+          return $deleteBesideEmptyRun(emptyRun, isBackward);
+        }
         const target = $skipMarkersForDelete(selection, isBackward);
+        if (target === 'edge') {
+          return false;
+        }
         if (!target) {
           return false;
         }
@@ -579,6 +793,29 @@ export default function TextFormatingPlugin({
         return false;
       },
       COMMAND_PRIORITY_HIGH
+    );
+    // the line is tidied once the delete is done
+    // (only when there is something to tidy - an update for nothing would move the caret)
+    const cleanSoon = () =>
+      setTimeout(() => {
+        if (editor.getEditorState().read(() => $cleanLineAfterDelete(true))) {
+          editor.update(() => {
+            $cleanLineAfterDelete();
+          });
+        }
+      });
+    const removeCleanAfterDelete = mergeRegister(
+      ...[DELETE_CHARACTER_COMMAND, DELETE_WORD_COMMAND, DELETE_LINE_COMMAND, KEY_BACKSPACE_COMMAND].map(
+        command =>
+          editor.registerCommand(
+            command as LexicalCommand<unknown>,
+            () => {
+              cleanSoon();
+              return false;
+            },
+            COMMAND_PRIORITY_CRITICAL
+          )
+      )
     );
     const removeOrphanParagraph = editor.registerNodeTransform(ParagraphNode, $dropOrphanMarkers);
     const removeOrphanListItem = editor.registerNodeTransform(ListItemNode, $dropOrphanMarkers);
@@ -666,13 +903,11 @@ export default function TextFormatingPlugin({
         const list = topLevel;
         const firstItem = list.getFirstChild();
 
-        if ($isListItemNode(firstItem)) {
+        if ($isListItemNode(firstItem) && list.getChildrenSize() === 1) {
           const text = firstItem.getTextContent();
           if (/^$/.test(text)) {
-            const raw = isBulletListYmbols + '  '; // "*  "
-
+            // an emptied list goes back to an empty line (no "1." / "-" left in the box)
             const paragraph = $createParagraphNode();
-            paragraph.append($createTextNode(raw));
 
             list.replace(paragraph);
             paragraph.selectEnd();
@@ -685,7 +920,6 @@ export default function TextFormatingPlugin({
         const text = topLevel.getTextContent();
         if (text === '') {
           const paragraph = $createParagraphNode();
-          paragraph.append($createTextNode('>  '));
 
           topLevel.replace(paragraph);
           paragraph.selectEnd();
@@ -891,19 +1125,7 @@ export default function TextFormatingPlugin({
         } else {
           event.preventDefault();
           event.stopPropagation();
-          // in the code block box (Figma 5773:7834): Enter is a new line in the code, Cmd/Ctrl+Enter
-          // sends
-          const enterCodeBlock = $getCodeBlock(anchorNode);
-          if (enterCodeBlock && !event.metaKey && !event.ctrlKey) {
-            if ($closeEmptyCodeBlock(enterCodeBlock)) {
-              return true;
-            }
-            const sel = $getSelection();
-            if ($isRangeSelection(sel)) {
-              sel.insertLineBreak();
-            }
-            return true;
-          }
+          // Return / Enter sends - in a code block too (Shift+Return adds a line there, like Slack)
           onSendMessage();
           return true;
         }
@@ -941,11 +1163,27 @@ export default function TextFormatingPlugin({
             )
         ) {
           event.preventDefault();
-          line.remove();
           const lastText = lineAbove
             .getAllTextNodes()
             .reverse()
             .find((node): boolean => !isHiddenMarker(node));
+          const holder = line
+            .getChildren()
+            .find(
+              (child): child is TextNode =>
+                $isTextNode(child) &&
+                !(child as TextNode).isToken() &&
+                (child as TextNode).getFormat() !== 0
+            );
+          // the format turned on stays on: unless the line above already ends in it, the empty
+          // format goes up to the end of that line with the caret in it
+          if (holder && (!lastText || lastText.getFormat() !== holder.getFormat())) {
+            line.getChildren().forEach(child => lineAbove.append(child));
+            line.remove();
+            holder.select(1, 1);
+            return true;
+          }
+          line.remove();
           if (lastText) {
             lastText.selectEnd();
           } else {
@@ -999,31 +1237,16 @@ export default function TextFormatingPlugin({
           if (isSingleLine && text.trim() === '' && listParent?.getType() === 'list') {
             event.preventDefault();
 
-            const paragraph = $createParagraphNode();
-            const listType =
-              typeof (listParent as any).getListType === 'function'
-                ? (listParent as any).getListType()
-                : 'bullet';
-            // WITH this
-            if (listType === 'number') {
-              const start =
-                typeof (listParent as any).getStart === 'function'
-                  ? (listParent as any).getStart()
-                  : 1;
-
-              const index =
-                typeof listItem.getIndexWithinParent === 'function'
-                  ? listItem.getIndexWithinParent()
-                  : listParent.getChildren().indexOf(listItem);
-
-              const currentNumber = start + index;
-
-              isBulletListYmbols = `${currentNumber}.`;
+            // Backspace on an empty list item: it goes, leaving an empty line - no "1." / "-" text
+            // (a later item: back to the end of the item above it)
+            const itemAbove = listItem.getPreviousSibling();
+            if ($isListItemNode(itemAbove)) {
+              listItem.remove();
+              itemAbove.selectEnd();
+              return true;
             }
-
-            paragraph.append($createTextNode(isBulletListYmbols));
-
-            listParent.insertAfter(paragraph);
+            const paragraph = $createParagraphNode();
+            listParent.insertBefore(paragraph);
             listItem.remove();
 
             if (listParent.getChildrenSize() === 0) {
@@ -1043,8 +1266,8 @@ export default function TextFormatingPlugin({
           if (isSingleLine && text.trim() === '') {
             event.preventDefault();
 
+            // Backspace on an empty quote: an empty line, no ">" text left
             const paragraph = $createParagraphNode();
-            paragraph.append($createTextNode('>'));
 
             topLevel.replace(paragraph);
             paragraph.selectEnd();
@@ -1182,7 +1405,25 @@ export default function TextFormatingPlugin({
       COMMAND_PRIORITY_HIGH
     );
 
+    // after a click in the box (the browser has put the caret where it was clicked)
+    const onMouseUp = () =>
+      setTimeout(() =>
+        editor.update(() => {
+          const selection = $getSelection();
+          if ($isRangeSelection(selection)) {
+            $caretOffMarkers(selection);
+          }
+        })
+      );
+    const removeClickCaret = editor.registerRootListener((root, previous) => {
+      previous?.removeEventListener('mouseup', onMouseUp);
+      root?.addEventListener('mouseup', onMouseUp);
+    });
+
     return () => {
+      removeCleanAfterDelete();
+      removeClickCaret();
+      editor.getRootElement()?.removeEventListener('mouseup', onMouseUp);
       removeTransform();
       removeEnter();
       removeBackspace();

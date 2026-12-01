@@ -523,7 +523,7 @@
   "addLink": "添加链接",
   "linkTextLabel": "文本",
   "linkUrlLabel": "链接",
-  "codeBlockSendHint": "Enter：代码中换行  ·  $key$+Enter：发送",
+  "newLineHint": "Shift + $key$ 换行",
   "codeBlockLabel": "代码",
   "codeBlockCopied": "已复制",
   "messageRequestPending": "您的消息请求当前处于待处理状态",

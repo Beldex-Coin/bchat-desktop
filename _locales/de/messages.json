@@ -523,7 +523,7 @@
   "addLink": "Link hinzufügen",
   "linkTextLabel": "Text",
   "linkUrlLabel": "Link",
-  "codeBlockSendHint": "Enter: neue Zeile im Code  ·  $key$+Enter: senden",
+  "newLineHint": "Shift + $key$ für eine neue Zeile",
   "codeBlockLabel": "Code",
   "codeBlockCopied": "Kopiert",
   "messageRequestPending": "Deine Nachrichtenanfrage ist derzeit ausstehend",

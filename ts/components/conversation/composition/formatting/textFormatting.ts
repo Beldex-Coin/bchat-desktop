@@ -1,4 +1,5 @@
 import {
+  $createLineBreakNode,
   $createParagraphNode,
   $createRangeSelection,
   $createTextNode,
@@ -24,6 +25,7 @@ import { $createQuoteNode, $isQuoteNode } from '@lexical/rich-text';
 import {
   $createListItemNode,
   $createListNode,
+  $isListItemNode,
   $isListNode,
   INSERT_ORDERED_LIST_COMMAND,
   INSERT_UNORDERED_LIST_COMMAND,
@@ -34,6 +36,8 @@ import {
   $createHiddenMarker,
   $createLinkTextNode,
   $isLinkTextNode,
+  getLinkUrl,
+  linkAddressLabel,
   normalizeLinkUrl,
   stripZeroWidth,
   ZERO_WIDTH_SPACE,
@@ -65,6 +69,8 @@ export type FormatState = {
   quote: boolean;
   codeBlock: boolean;
   hasSelection: boolean;
+  /** the caret on a link or just after it (only spaces between): only the lists can be picked */
+  nearLink: boolean;
 };
 
 export const EMPTY_FORMAT_STATE: FormatState = {
@@ -78,6 +84,7 @@ export const EMPTY_FORMAT_STATE: FormatState = {
   quote: false,
   codeBlock: false,
   hasSelection: false,
+  nearLink: false,
 };
 
 /** Opens the Add link popover (LinkDialogPlugin) for the current selection. */
@@ -155,7 +162,26 @@ export const $getFormatState = (): FormatState => {
     quote: $isQuoteNode(top),
     codeBlock: !!$getCodeBlock(anchor),
     hasSelection: !selection.isCollapsed(),
+    nearLink: $isNearLink(selection),
   };
+};
+
+const $isNearLink = (selection: RangeSelection): boolean => {
+  if (!selection.isCollapsed()) {
+    return selection.getNodes().some(n => $isLinkTextNode(n));
+  }
+  const node = selection.anchor.getNode();
+  if ($isLinkTextNode(node)) {
+    return true;
+  }
+  if ($isTextNode(node)) {
+    const before = stripZeroWidth(node.getTextContent().slice(0, selection.anchor.offset));
+    return before.trim() === '' && $isLinkTextNode(node.getPreviousSibling());
+  }
+  if ($isElementNode(node)) {
+    return $isLinkTextNode(node.getChildAtIndex(selection.anchor.offset - 1));
+  }
+  return false;
 };
 
 /* ---------------------------------------------------------------------------------------------- */
@@ -242,13 +268,41 @@ const $applyInlineFormat = (selection: RangeSelection, format: InlineFormat) => 
 
   if (start === end) {
     // typing with the format on (Figma 5773:6500): an empty marked run with the caret in it - a
-    // zero-width space holds its place until a letter is typed
-    const needsSpace = isWord(full[start - 1]);
-    $selectBlockRange(block, start, end).insertText(
-      `${needsSpace ? ' ' : ''}${marker}${ZERO_WIDTH_SPACE}${marker}`
-    );
-    const caret = start + (needsSpace ? 1 : 0) + marker.length + 1;
-    $selectBlockRange(block, caret, caret);
+    // zero-width space holds its place until a letter is typed. The markers go in as hidden tokens
+    // straight at the caret, with no space added before them ("aravind" then bold carries on right
+    // after the word, like Slack)
+    const at = $selectBlockRange(block, start, end);
+    const atNode: LexicalNode = at.anchor.getNode();
+    // in inline code: bold / italic / strike start after the code (no marks inside a code chip)
+    if ($isTextNode(atNode) && !atNode.isToken() && atNode.hasFormat('code') && format !== 'code') {
+      let codeEnd: LexicalNode | null = atNode.getNextSibling();
+      while (codeEnd && !isMarkerToken(codeEnd, '`')) {
+        codeEnd = codeEnd.getNextSibling();
+      }
+      if (codeEnd) {
+        const afterCode = $createTextNode(ZERO_WIDTH_SPACE);
+        afterCode.setFormat(atNode.getFormat());
+        afterCode.toggleFormat('code');
+        if (!afterCode.hasFormat(format)) {
+          afterCode.toggleFormat(format);
+        }
+        const opener = $createHiddenMarker(marker);
+        codeEnd.insertAfter(opener);
+        opener.insertAfter(afterCode);
+        afterCode.insertAfter($createHiddenMarker(marker));
+        afterCode.select(1, 1);
+        return;
+      }
+    }
+    const holder = $createTextNode(ZERO_WIDTH_SPACE);
+    if ($isTextNode(atNode) && !atNode.isToken()) {
+      holder.setFormat(atNode.getFormat()); // inside another format: both
+    }
+    if (!holder.hasFormat(format)) {
+      holder.toggleFormat(format);
+    }
+    at.insertNodes([$createHiddenMarker(marker), holder, $createHiddenMarker(marker)]);
+    holder.select(1, 1);
     return;
   }
 
@@ -462,30 +516,93 @@ export const $toggleCodeBlock = () => {
   const top = $topLevel(anchor);
   const box = new CodeBlockNode();
   if (top && $isParagraphNode(top)) {
-    // the line becomes the code: its text as typed, markers included
-    const text = stripZeroWidth(top.getTextContent());
-    if (text) {
-      box.append($createTextNode(text));
-    }
+    // the line becomes the code: its text without the formats (bold / italic / strike / code turned
+    // on before leave no markers in the code)
+    $appendCodeText(box, $plainCodeText(top));
     top.replace(box);
     box.selectEnd();
-  } else if (top) {
-    // an empty list item / quote line is replaced by the box, otherwise it goes under the block
-    const line = anchor.getType() === 'listitem' || $isQuoteNode(anchor) ? anchor : anchor.getParent();
-    if (line && $isElementNode(line) && line.getTextContent() === '' && !line.is(top)) {
-      line.remove();
-      if (top.getChildrenSize() === 0) {
-        top.replace(box);
-      } else {
-        top.insertAfter(box);
-      }
-    } else if (line && line.is(top) && top.getTextContent() === '') {
-      top.replace(box);
-    } else {
-      top.insertAfter(box);
+    return;
+  }
+
+  // a list item becomes the code (like Slack): the item leaves the list, its text in a box under the
+  // items before it; the items after it carry on in a list under the box
+  const item = $nearestListItem(anchor);
+  const list = item?.getParent();
+  if (item && $isListNode(list)) {
+    $appendCodeText(box, $plainCodeText(item));
+    const index = item.getIndexWithinParent();
+    const after = list.getChildren().slice(index + 1);
+    list.insertAfter(box);
+    if (after.length) {
+      const rest = $createListNode(list.getListType(), (list.getStart() || 1) + index);
+      after.forEach(child => rest.append(child));
+      box.insertAfter(rest);
     }
+    item.remove();
+    if (list.getChildrenSize() === 0) {
+      list.remove();
+    }
+    box.selectEnd();
+    return;
+  }
+  // the quote becomes the code, its lines kept
+  if (top && $isQuoteNode(top)) {
+    $appendCodeText(box, $plainCodeText(top));
+    top.replace(box);
+    box.selectEnd();
+    return;
+  }
+  if (top) {
+    top.insertAfter(box);
     box.select(0, 0);
   }
+};
+
+const $nearestListItem = (node: LexicalNode): ElementNode | null => {
+  let current: LexicalNode | null = node;
+  while (current) {
+    if ($isListItemNode(current)) {
+      return current;
+    }
+    current = current.getParent();
+  }
+  return null;
+};
+
+/** A line's text as the code takes it: no hidden markers, a link as its text (a chip as its address). */
+const $plainCodeText = (block: ElementNode): string =>
+  stripZeroWidth(
+    block
+      .getChildren()
+      .map(child => {
+        if ($isLineBreakNode(child)) {
+          return '\n';
+        }
+        if (isMarkerToken(child)) {
+          return '';
+        }
+        if ($isLinkTextNode(child)) {
+          const url = getLinkUrl(child as TextNode);
+          return child.getTextContent() === linkAddressLabel(url) ? url : child.getTextContent();
+        }
+        return child.getTextContent();
+      })
+      .join('')
+  );
+
+/** Text into the code block box, a line break node between its lines. */
+const $appendCodeText = (box: ElementNode, text: string) => {
+  if (!text) {
+    return;
+  }
+  text.split('\n').forEach((line, i) => {
+    if (i > 0) {
+      box.append($createLineBreakNode());
+    }
+    if (line) {
+      box.append($createTextNode(line));
+    }
+  });
 };
 
 /* ---------------------------------------------------------------------------------------------- */

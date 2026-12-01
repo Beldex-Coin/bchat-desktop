@@ -6,8 +6,8 @@ import { isHiddenMarker, stripZeroWidth } from './formatMarks';
 
 /**
  * Nothing typed yet: no letters (hidden markdown markers and caret holders don't count) on one line
- * of one block. Turning on bold, a list, a quote or a code block leaves the box like this, so the
- * placeholder stays until the first letter is typed.
+ * of one block. Turning on bold, italic, strike, a quote or a code block leaves the box like this, so
+ * the placeholder stays until the first letter is typed; with a list or inline code it goes (Slack).
  */
 const $isVisiblyEmpty = () => {
   const root = $getRoot();
@@ -21,10 +21,15 @@ const $isVisiblyEmpty = () => {
   if (!$isElementNode(block)) {
     return false;
   }
-  if ($isListNode(block) && block.getChildrenSize() > 1) {
+  // a numbered / bulleted list turned on: its number or bullet stands in for the placeholder (Slack)
+  if ($isListNode(block)) {
     return false;
   }
   if (block.getTextContent().includes('\n')) {
+    return false;
+  }
+  // inline code turned on: its empty chip shows instead of the placeholder (Slack)
+  if (block.getAllTextNodes().some(node => node.hasFormat('code') && !isHiddenMarker(node))) {
     return false;
   }
   const typed = block

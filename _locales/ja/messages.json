@@ -523,7 +523,7 @@
   "addLink": "リンクを追加",
   "linkTextLabel": "テキスト",
   "linkUrlLabel": "リンク",
-  "codeBlockSendHint": "Enter: コード内で改行  ·  $key$+Enter: 送信",
+  "newLineHint": "Shift + $key$ で改行",
   "codeBlockLabel": "コード",
   "codeBlockCopied": "コピーしました",
   "messageRequestPending": "このメッセージリクエストは現在保留中です",

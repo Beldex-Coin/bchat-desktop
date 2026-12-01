@@ -523,7 +523,7 @@
   "addLink": "Добавить ссылку",
   "linkTextLabel": "Текст",
   "linkUrlLabel": "Ссылка",
-  "codeBlockSendHint": "Enter: новая строка в коде  ·  $key$+Enter: отправить",
+  "newLineHint": "Shift + $key$ — новая строка",
   "codeBlockLabel": "Код",
   "codeBlockCopied": "Скопировано",
   "messageRequestPending": "Ваш запрос на переписку сейчас ожидает подтверждения.",
