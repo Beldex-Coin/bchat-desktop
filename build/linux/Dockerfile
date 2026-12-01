@@ -1,5 +1,10 @@
 # Builds BChat Linux packages against Ubuntu 20.04's glibc 2.31 so they run on Ubuntu 20.04 - 24.04.
-FROM ubuntu:20.04
+# Ubuntu 20.04 is past standard support (May 2025): it is only used for its old glibc, the packages
+# themselves are smoke-tested on 20.04, 22.04 and 24.04 (smoke-test.sh).
+# BASE_IMAGE is pinned by digest and NODE_SHA256 checks the Node download - docker-build.sh passes
+# both from versions.lock.
+ARG BASE_IMAGE=ubuntu:20.04
+FROM ${BASE_IMAGE}
 
 ENV DEBIAN_FRONTEND=noninteractive
 # gcc-10/g++-10: Node 24 headers need -std=gnu++20, which focal's default GCC 9 lacks.
@@ -9,9 +14,13 @@ RUN apt-get update \
   && rm -rf /var/lib/apt/lists/*
 
 ARG NODE_VERSION
-RUN test -n "$NODE_VERSION" \
-  && curl -fsSL "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-x64.tar.xz" \
-    | tar -xJ -C /usr/local --strip-components=1 \
+ARG NODE_SHA256
+RUN test -n "$NODE_VERSION" && test -n "$NODE_SHA256" \
+  && curl -fsSL -o /tmp/node.tar.xz \
+    "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-x64.tar.xz" \
+  && echo "${NODE_SHA256}  /tmp/node.tar.xz" | sha256sum -c - \
+  && tar -xJf /tmp/node.tar.xz -C /usr/local --strip-components=1 \
+  && rm /tmp/node.tar.xz \
   && npm install -g yarn@1.22.22 pnpm@10.18.1 node-gyp@12.4.0
 
 # rustup only; the toolchain named by @signalapp/sqlcipher's rust-toolchain file is installed at
