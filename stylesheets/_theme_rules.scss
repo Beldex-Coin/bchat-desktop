@@ -5813,16 +5813,26 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
     gap: 26px;
     min-height: 220px;
   }
-  // the empty_chat animation (150x130 artboard, same as the empty Social / Groups filter)
+  // the "No contacts Yet!" picture (Figma 5808:4030 / 5296:3794): 200x81.45 -> 267x109. Cards
+  // #f0f0f0 on #d0d0d0 (dark #0b0b0a on #444), avatars #fff (#222), bars #ebebeb (#222), dots and
+  // crosses #c4c4c4 (#444 / #333); the back card's corner fades under #f0f0f0 (#0b0b0b) @ 70%
   .secret-group-overlay__empty-art {
+    --empty-art-card: #{if($theme-light, #f0f0f0, #0b0b0a)};
+    --empty-art-line: #{if($theme-light, #d0d0d0, #444)};
+    --empty-art-avatar: #{if($theme-light, #fff, #222)};
+    --empty-art-bar: #{if($theme-light, #ebebeb, #222)};
+    --empty-art-dot: #{if($theme-light, #c4c4c4, #444)};
+    --empty-art-cross: #{if($theme-light, #c4c4c4, #333)};
+    --empty-art-veil: #{if($theme-light, rgba(240, 240, 240, 0.7), rgba(11, 11, 11, 0.7))};
     display: block;
-    width: 230px;
-    aspect-ratio: 150 / 130;
+    width: 267px;
+    height: auto;
   }
+  // Roboto Mono 13.5 -> 18, #acacac (dark #737373), 22 -> 29px under the picture
   .secret-group-overlay__empty-text {
     font-family: $dark-font-data !important;
     font-size: 18px;
-    color: if($theme-light, #acacac, c(#555, t));
+    color: if($theme-light, #acacac, #737373);
   }
   // own row under the scrolling body (not floated over it), so the contact list ends above the
   // button instead of running underneath it
