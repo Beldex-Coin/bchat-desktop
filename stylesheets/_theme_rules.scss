@@ -4870,6 +4870,13 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
     font-size: 18px;
     color: c(#ebebeb, t);
   }
+  // the delete (Figma 5808:5118 / 5296:4635): only the red 19.5 -> 26px trash, no button plate
+  .bchat-icon-button {
+    padding: 0;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
   .bchat-icon-button:hover {
     opacity: 0.8;
   }

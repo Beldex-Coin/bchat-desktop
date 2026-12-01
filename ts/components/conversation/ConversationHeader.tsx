@@ -168,7 +168,7 @@ export const SelectionOverlay = () => {
             </Flex>
             {(!isOnlyServerDeletable || canDeleteEveryone) && (
               <BchatIconButton
-                iconType="trash"
+                iconType="trashCan"
                 iconSize={26}
                 iconColor="var(--pal-t-ff3e3e)"
                 onClick={() => setShowDeleteOptions(true)}
