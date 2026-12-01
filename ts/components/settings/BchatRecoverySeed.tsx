@@ -28,7 +28,7 @@ export const BchatRecoverySeed = (props: any) => {
       window.inboxStore?.dispatch(showSettingsSection(BchatSettingCategory.Privacy));
       displayPasswordModal('set', props.onPasswordUpdated);
     },
-    { enabled: !props.passwordLock }
+    { enabled: !props.passwordLock, skipWhenPopupOpen: true }
   );
 
   if (props.passwordLock) {
