@@ -6347,6 +6347,207 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
   }
 }
 
+// Replies to a code message (Figma "Reply Code type message": dark 6731:1411, white 6731:5536). The
+// code shows in place of the text: its first two lines (Roboto Mono 11 -> 14.67, numbers 10 -> 13.33,
+// 17 -> 22.67px apart), a 12x9 -> 16x12 "</>" + "CODE" chip (Roboto Mono SemiBold 9 -> 12, 0.6 ->
+// 0.8px apart) and "+N more lines" (9 -> 12).
+#{$dark} .quoted-code__lines {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+#{$dark} .quoted-code__line {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  line-height: 22.67px;
+}
+#{$dark} .quoted-code__no {
+  flex: 0 0 26.67px;
+  font-family: $dark-font-data !important;
+  font-size: 13.33px;
+}
+#{$dark} .quoted-code__text {
+  overflow: hidden;
+  min-width: 0;
+  font-family: $dark-font-data !important;
+  font-size: 14.67px;
+  white-space: pre;
+  text-overflow: ellipsis;
+}
+#{$dark} .quoted-code__chip {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 5px;
+  font-family: $dark-font-data !important;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+#{$dark} .quoted-code__more {
+  font-family: $dark-font-data !important;
+  font-size: 12px;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+
+// in a bubble (Figma 6731:5862 sent, 6731:6183 received): 454x91 -> 605x121, a 2.25 -> 3px bar, the
+// sender (Inter SemiBold 11 -> 14.67) and the chip on a 26 -> 34.67px row over a 0.75 -> 1px rule.
+// Sent: #fff on #bfe0c6, rule #dcefe0, numbers #8cc59a, code #0b6b1e, chip #078720 (dark #07120a on
+// #1d4a27, #1a3a21, #3e6b4a, #d4f5dd, #7fa98a). Received: #f7f7f7 on #ddd, rule #ebebeb, numbers
+// #b0b0b0, code #222, chip #737373 (dark #0b0b0b on #333, #222, #4d4d4d, #d8d8d8, #8d8d8d); its line
+// goes green when hovered (Figma "Jump to message").
+#{$dark} .module-quote.module-quote--code {
+  --qc-bg: #{if($theme-light, #f7f7f7, #0b0b0b)};
+  --qc-line: #{if($theme-light, #ddd, #333)};
+  --qc-rule: #{if($theme-light, #ebebeb, #222)};
+  --qc-no: #{if($theme-light, #b0b0b0, #4d4d4d)};
+  --qc-code: #{if($theme-light, #222, #d8d8d8)};
+  --qc-chip: #{if($theme-light, #737373, #8d8d8d)};
+  --qc-name: #{if($theme-light, #222, #ebebeb)};
+  --qc-bar: #{if($theme-light, #078720, #00bc33)};
+  gap: 0;
+  min-height: 0;
+  padding: 0;
+  background: var(--qc-bg);
+  border: 1px solid var(--qc-line);
+
+  &:hover:not(.module-quote--no-click) {
+    border-color: var(--qc-bar);
+  }
+  &.module-quote--outgoing {
+    --qc-bg: #{if($theme-light, #fff, #07120a)};
+    --qc-line: #{if($theme-light, #bfe0c6, #1d4a27)};
+    --qc-rule: #{if($theme-light, #dcefe0, #1a3a21)};
+    --qc-no: #{if($theme-light, #8cc59a, #3e6b4a)};
+    --qc-code: #{if($theme-light, #0b6b1e, #d4f5dd)};
+    --qc-chip: #{if($theme-light, #078720, #7fa98a)};
+  }
+  .quote-bar-wrap {
+    margin: 0;
+  }
+  .quote-bar,
+  &.module-quote--outgoing .quote-bar {
+    width: 3px;
+    background-color: var(--qc-bar) !important;
+  }
+  .module-quote__primary {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+  }
+  .quoted-code__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: 34.67px;
+    padding-inline: 14px 13.33px;
+    border-bottom: 1px solid var(--qc-rule);
+  }
+  .module-quote__primary__author {
+    overflow: hidden;
+    margin: 0;
+    font-family: $dark-font-ui !important;
+    font-size: 14.67px !important;
+    font-weight: 600;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--qc-name) !important;
+  }
+  .quoted-code__chip,
+  .quoted-code__more {
+    color: var(--qc-chip);
+  }
+  .quoted-code__body {
+    padding: 8px 13.33px 12px 14px;
+  }
+  .quoted-code__no {
+    color: var(--qc-no);
+  }
+  .quoted-code__text {
+    color: var(--qc-code);
+  }
+  .quoted-code__more {
+    display: block;
+    margin-inline-start: 26.67px;
+  }
+}
+
+// the message box's reply preview (Figma 6731:5576): 862.5x86 -> 1150x115, #f0f0f0 (dark #0b0b0b)
+// with a 3 -> 4px green bar; "Replying to" Roboto Mono 10 -> 13.33 #737373 (#8d8d8d) 6 -> 8px before
+// the sender, Inter SemiBold 12 -> 16 #555 (#acacac); the code in a 50 -> 66.67px #f7f7f7 box on a
+// #ddd line (#0b0b0b on #2a2a2a), numbers #b0b0b0 (#4d4d4d), code #222 (#d8d8d8), the chip and
+// "+N more lines" #737373 (#8d8d8d) at its end
+#{$dark} .reply-preview .reply-preview__card--code {
+  display: flex;
+  align-items: stretch;
+  border-radius: 0;
+  background: if($theme-light, #f0f0f0, #0b0b0b);
+
+  .reply-preview__bar {
+    width: 4px;
+    margin: 0;
+    background: if($theme-light, #078720, #00bc33);
+  }
+  .reply-code {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding: 10.67px 20.67px 10.67px 18.67px;
+  }
+  .reply-code__head {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+  }
+  .reply-code__label {
+    flex: 0 0 auto;
+    font-family: $dark-font-data !important;
+    font-size: 13.33px;
+    color: if($theme-light, #737373, #8d8d8d);
+  }
+  .reply-code__sender {
+    overflow: hidden;
+    font-family: $dark-font-ui !important;
+    font-size: 16px;
+    font-weight: 600;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: if($theme-light, #555, #acacac);
+  }
+  .reply-code__snippet {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 66.67px;
+    padding: 9.33px 13.33px 9.33px 10.67px;
+    background: if($theme-light, #f7f7f7, #0b0b0b);
+    border: 1px solid if($theme-light, #ddd, #2a2a2a);
+  }
+  .quoted-code__no {
+    color: if($theme-light, #b0b0b0, #4d4d4d);
+  }
+  .quoted-code__text {
+    color: if($theme-light, #222, #d8d8d8);
+  }
+  .reply-code__meta {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    color: if($theme-light, #737373, #8d8d8d);
+  }
+}
+
 // =================================================================================================
 // Reactions (Figma 71:4700): square chips under the bubble, flat "who reacted" tooltip, and the
 // reactors sheet sliding up over the conversation

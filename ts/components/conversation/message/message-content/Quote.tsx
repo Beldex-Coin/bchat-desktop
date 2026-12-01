@@ -16,6 +16,7 @@ import {
 } from '../../../../state/selectors/conversations';
 import { ContactName } from '../../ContactName';
 import { MessageBody } from './MessageBody';
+import { getQuotedCode, QuotedCodeChip, QuotedCodeLines, QuotedCodeMore } from './QuotedCode';
 import { useIsPrivate } from '../../../../hooks/useParamSelector';
 import styled from 'styled-components';
 import { BchatIcon } from '../../../icon';
@@ -389,6 +390,51 @@ export const Quote = (props: QuotePropsWithListener) => {
     isSharedContact,
     onClick,
   } = props;
+
+  // a reply to a code message: the code itself (Figma 6731:5862 sent / 6731:6183 received)
+  const quotedCode = !attachment && !isSharedContact ? getQuotedCode(text) : null;
+  if (quotedCode) {
+    return (
+      <div className={classNames('module-quote-container')}>
+        <div
+          onClick={onClick}
+          role="button"
+          className={classNames(
+            'module-quote',
+            'module-quote--code',
+            isIncoming ? 'module-quote--incoming' : 'module-quote--outgoing',
+            !onClick ? 'module-quote--no-click' : null,
+            referencedMessageNotFound ? 'module-quote--with-reference-warning' : null
+          )}
+        >
+          <div className="quote-bar-wrap">
+            <VerticalLine isIncoming={isIncoming} className="quote-bar" />
+          </div>
+          <div className="module-quote__primary">
+            <div className="quoted-code__head">
+              <QuoteAuthor
+                authorName={props.authorName}
+                author={props.sender}
+                authorProfileName={props.authorProfileName}
+                isFromMe={props.isFromMe}
+                isIncoming={props.isIncoming}
+                showPubkeyForAuthor={isPublic}
+              />
+              <QuotedCodeChip />
+            </div>
+            <div className="quoted-code__body">
+              <QuotedCodeLines lines={quotedCode} />
+              <QuotedCodeMore lines={quotedCode} />
+            </div>
+          </div>
+        </div>
+        <QuoteReferenceWarning
+          isIncoming={isIncoming}
+          referencedMessageNotFound={referencedMessageNotFound}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className={classNames('module-quote-container')}>

@@ -16,6 +16,12 @@ import { FontSizeChanger } from '../settings/ChangeChatFontSetting';
 import { BchatJoinableRoomAvatar } from '../leftpane/overlay/BchatJoinableDefaultRooms';
 import { StateType } from '../../state/reducer';
 import { renderMarkdownBlocks } from './message/message-content/MessageBody';
+import {
+  getQuotedCode,
+  QuotedCodeChip,
+  QuotedCodeLines,
+  QuotedCodeMore,
+} from './message/message-content/QuotedCode';
 import { useConversationUsernameOrShorten, useIsPrivate } from '../../hooks/useParamSelector';
 import { UserUtils } from '../../bchat/utils';
 import { isNewDesign } from '../../theme/newDesign';
@@ -171,6 +177,7 @@ export const BchatQuotedMessageComposition = () => {
     (item: Room) => groupInvitation?.name === item.name
   );
 
+  const quotedCode = !hasAttachments && !body?.startsWith(`{"kind"`) ? getQuotedCode(body) : null;
   const validatedBody = !body?.startsWith(`{"kind"`) && validateForBrokenFormat(body||'', 100);
   const formattedText = validatedBody ? renderMarkdownBlocks(validatedBody, true, isGroupConversation) : null;
   const isquotedMessage = !!body && body.startsWith('> ');
@@ -248,61 +255,86 @@ export const BchatQuotedMessageComposition = () => {
       >
         {/* <ReplyingTo>{window.i18n('replyingToMessage')}</ReplyingTo> */}
 
-        <QuotedMessageCompositionReply className="reply-preview__card">
-          <Flex
-            container={true}
-            justifyContent="flex-start"
-            margin={'var(--margins-xs)'}
-            alignItems="center"
-            className='QuotedMessageCompositionReply'
-          >
-            {/* the bar on every reply; a link adds the square tile with the chain icon (Figma 5296:6088) */}
+        {quotedCode ? (
+          // replying to a code message (Figma 6731:5576): "Replying to" the sender over the code's
+          // first lines, with "</> CODE · N LINES" and "+N more lines"
+          <QuotedMessageCompositionReply className="reply-preview__card reply-preview__card--code">
             <VerticalLine className="reply-preview__bar" />
-            {isLink && (
-              <span className="reply-preview__link-tile">
-                <BchatIcon iconType="chainLink" iconSize={20} iconColor="var(--pal-t-acacac)" />
-              </span>
-            )}
-            {quotedAuthor ? (
-              <div className="reply-preview__body">
-                <div className="reply-preview__author">{quotedAuthor}</div>
-                {hasKindCard ? (
-                  kindCard
-                ) : (
-                  <Subtle isquotedMessage={isquotedMessage} className="reply-preview__text">
-                    {(hasAttachments && window.i18n('mediaMessage')) || formattedText}
-                  </Subtle>
-                )}
+            <div className="reply-code">
+              <div className="reply-code__head">
+                <span className="reply-code__label">{window.i18n('replyingTo')}</span>
+                <span className="reply-code__sender">
+                  {quotedMessageProps.author && UserUtils.isUsFromCache(quotedMessageProps.author)
+                    ? window.i18n('you')
+                    : authorName}
+                </span>
               </div>
-            ) : (
-              <Subtle isquotedMessage={isquotedMessage} className="reply-preview__text">
-                {(hasAttachments && window.i18n('mediaMessage')) || formattedText}
-              </Subtle>
-            )}
+              <div className="reply-code__snippet">
+                <QuotedCodeLines lines={quotedCode} />
+                <div className="reply-code__meta">
+                  <QuotedCodeChip lineCount={quotedCode.length} />
+                  <QuotedCodeMore lines={quotedCode} />
+                </div>
+              </div>
+            </div>
+          </QuotedMessageCompositionReply>
+        ) : (
+          <QuotedMessageCompositionReply className="reply-preview__card">
+            <Flex
+              container={true}
+              justifyContent="flex-start"
+              margin={'var(--margins-xs)'}
+              alignItems="center"
+              className='QuotedMessageCompositionReply'
+            >
+              {/* the bar on every reply; a link adds the square tile with the chain icon (Figma 5296:6088) */}
+              <VerticalLine className="reply-preview__bar" />
+              {isLink && (
+                <span className="reply-preview__link-tile">
+                  <BchatIcon iconType="chainLink" iconSize={20} iconColor="var(--pal-t-acacac)" />
+                </span>
+              )}
+              {quotedAuthor ? (
+                <div className="reply-preview__body">
+                  <div className="reply-preview__author">{quotedAuthor}</div>
+                  {hasKindCard ? (
+                    kindCard
+                  ) : (
+                    <Subtle isquotedMessage={isquotedMessage} className="reply-preview__text">
+                      {(hasAttachments && window.i18n('mediaMessage')) || formattedText}
+                    </Subtle>
+                  )}
+                </div>
+              ) : (
+                <Subtle isquotedMessage={isquotedMessage} className="reply-preview__text">
+                  {(hasAttachments && window.i18n('mediaMessage')) || formattedText}
+                </Subtle>
+              )}
 
-            {!quotedAuthor && kindCard}
+              {!quotedAuthor && kindCard}
 
-            {hasImageAttachment && (
-              <Image
-                alt={getAlt(firstImageAttachment)}
-                attachment={firstImageAttachment}
-                height={100}
-                width={100}
-                url={firstImageAttachment.thumbnail.objectUrl}
-              />
-            )}
-            {iconType && (
-              <div
-                className={classNames(
-                  'module-quote__icon-container__icon',
-                  `module-quote__icon-container__icon--${iconType}`
-                )}
-              />
-            )}
+              {hasImageAttachment && (
+                <Image
+                  alt={getAlt(firstImageAttachment)}
+                  attachment={firstImageAttachment}
+                  height={100}
+                  width={100}
+                  url={firstImageAttachment.thumbnail.objectUrl}
+                />
+              )}
+              {iconType && (
+                <div
+                  className={classNames(
+                    'module-quote__icon-container__icon',
+                    `module-quote__icon-container__icon--${iconType}`
+                  )}
+                />
+              )}
 
-            {hasAudioAttachment && <BchatIcon iconType="microphone" iconSize="huge" />}
-          </Flex>
-        </QuotedMessageCompositionReply>
+              {hasAudioAttachment && <BchatIcon iconType="microphone" iconSize="huge" />}
+            </Flex>
+          </QuotedMessageCompositionReply>
+        )}
         <span className="reply-preview__close">
           <BchatIconButton iconType="exit" iconSize={24} onClick={removeQuotedMessage} />
         </span>

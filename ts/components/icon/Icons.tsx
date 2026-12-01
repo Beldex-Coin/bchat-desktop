@@ -53,6 +53,7 @@ export type BchatIconType =
   | 'selectSquareTick'
   | 'chevron'
   | 'chainLink'
+  | 'codeTag'
   | 'chatDots'
   | 'circle'
   | 'circleCheck'
@@ -599,6 +600,13 @@ export const icons = {
     viewBox: '0 0 18 18',
     ratio: 1,
     evenOdd: true,
+  },
+  codeTag: {
+    // "</>" before "CODE" on a reply to a code message (Figma 6731:5866)
+    path:
+      'M2.784 1.14L0.184 4.14L1.016 4.86L3.616 1.86L2.784 1.14ZM0.184 4.86L2.784 7.86L3.616 7.14L1.016 4.14L0.184 4.86ZM8.384 1.86L10.984 4.86L11.816 4.14L9.216 1.14L8.384 1.86ZM10.984 4.14L8.384 7.14L9.216 7.86L11.816 4.86L10.984 4.14ZM6.467 0.463L4.467 8.263L5.533 8.537L7.533 0.737L6.467 0.463Z',
+    viewBox: '0 0 12 9',
+    ratio: 4 / 3,
   },
   chatDots: {
     // Figma settings row icon (1:31639 / 1:34508)
