@@ -27,7 +27,7 @@ export const MessageCodeBlock = ({ code }: { code: string }) => {
   const copy = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    window.clipboard?.writeText(code);
+    window.clipboard?.writeText(code.replace(/\u2060/g, ''));
     setCopied(true);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setCopied(false), 2000);
@@ -603,7 +603,12 @@ export const formatText = (
   let match;
 
   const renderPlainText = (txt: string, key: string) => {
-    const cleanTxt = txt.replace(/\\([*_\~`])/g, '$1').replace(/\u00A0/g, ' ');
+    // the word joiners (U+2060) sent next to formatting markers have done their job once the
+    // markers are read - they're left out of the shown text, so they aren't copied with it
+    const cleanTxt = txt
+      .replace(/\\([*_\~`])/g, '$1')
+      .replace(/\u00A0/g, ' ')
+      .replace(/\u2060/g, '');
     return isGroup ? (
       <AddMentions
         key={key}

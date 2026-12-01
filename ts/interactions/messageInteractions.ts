@@ -65,7 +65,8 @@ export function unbanUser(userToUnBan: string, conversationId: string) {
 
 
 export function copyBodyToClipboard(body?: string | null) {
-  window.clipboard.writeText(body);
+  // without the invisible word joiners (U+2060) the composer puts next to formatting markers
+  window.clipboard.writeText(body ? body.replace(/\u2060/g, '') : body);
 
   ToastUtils.pushCopiedToClipBoard();
 }
