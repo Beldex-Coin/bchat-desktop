@@ -7,9 +7,6 @@ import { cleanSearchTerm } from '../../util/cleanSearchTerm';
 import { openConversationToSpecificMessage } from '../../state/ducks/conversations';
 import { BchatIcon, BchatIconButton } from '../icon';
 
-// Search inside the open conversation (Figma 1:45529): a search icon in
-// the header opens a boxed field with a clear button and down / up arrows that step through the
-// matching messages (newest first), jumping to and highlighting each one.
 const goToMessage = (conversationKey: string, messageId?: string) => {
   if (!messageId) {
     return;
@@ -21,9 +18,6 @@ const goToMessage = (conversationKey: string, messageId?: string) => {
   });
 };
 
-// Matched words in the visible messages get a light box with dark text (Figma 5466:1804). This
-// uses the CSS Custom Highlight API: ranges are registered over the existing text nodes, so the
-// message rendering itself is untouched, and they're styled by ::highlight(chat-search) in CSS.
 const HIGHLIGHT_NAME = 'chat-search';
 
 const highlightRegistry = () => (window as any).CSS?.highlights as Map<string, any> | undefined;
@@ -79,7 +73,6 @@ export const ConversationSearch = () => {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<Array<string>>([]);
   const [index, setIndex] = useState(0);
-  const [, setSearched] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const latest = useRef({ convoId, seq: 0 });
 
@@ -87,7 +80,6 @@ export const ConversationSearch = () => {
     setQuery('');
     setResults([]);
     setIndex(0);
-    setSearched(false);
   };
 
   useEffect(() => {
@@ -110,7 +102,6 @@ export const ConversationSearch = () => {
         if (!trimmed) {
           setResults([]);
           setIndex(0);
-          setSearched(false);
           return;
         }
         try {
@@ -125,7 +116,6 @@ export const ConversationSearch = () => {
           const ids = found.map(m => m.id);
           setResults(ids);
           setIndex(0);
-          setSearched(true);
           goToMessage(conversationKey, ids[0]);
         } catch (e) {
           if (isStale()) {
@@ -133,7 +123,6 @@ export const ConversationSearch = () => {
           }
           window?.log?.warn('conversation search failed', e?.message);
           setResults([]);
-          setSearched(true);
         }
       }, 300),
     []
@@ -213,9 +202,6 @@ export const ConversationSearch = () => {
   }
 
   const isEmpty = !query;
-  // Figma 5466:1796 (empty): the grey magnifier, the SEARCH placeholder and the close x.
-  // Figma 5466:1804 (typing): the text, then the down (newer) / up (older) arrows - white when
-  // there is a match that way, grey when not - and the close x at the end
   return (
     <div
       className={`conversation-search${isEmpty ? ' conversation-search--empty' : ''}`}
