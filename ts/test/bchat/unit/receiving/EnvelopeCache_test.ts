@@ -4,7 +4,11 @@ import Sinon from 'sinon';
 import { TTL_DEFAULT } from '../../../../bchat/constants';
 import { StringUtils } from '../../../../bchat/utils';
 import { SignalService } from '../../../../protobuf';
-import { getAllFromCache, getAllFromCacheForSource } from '../../../../receiver/cache';
+import {
+  getAllFromCache,
+  getAllFromCacheForSource,
+  MAX_WAITING_PER_GROUP,
+} from '../../../../receiver/cache';
 import { TestUtils } from '../../../test-utils';
 
 function stubCache(items: Array<Record<string, any>>) {
@@ -157,3 +161,81 @@ describe('getAllFromCacheForSource', () => {
     expect(items).to.deep.equal([]);
   });
 });
+
+describe('getAllFromCache over the cache limit', () => {
+  TestUtils.stubWindowLog();
+
+  let removeUnprocessed: Sinon.SinonStub;
+
+  function waitingGroupMessage(id: string, groupId: string, ageMs: number) {
+    const envelope = SignalService.Envelope.encode({
+      type: SignalService.Envelope.Type.CLOSED_GROUP_MESSAGE,
+      source: groupId,
+      timestamp: Date.now(),
+    }).finish();
+    return {
+      id,
+      envelope: StringUtils.decode(envelope, 'base64'),
+      senderIdentity: 'member',
+      attempts: 1,
+      timestamp: Date.now() - ageMs,
+    };
+  }
+
+  function removedIds() {
+    return removeUnprocessed.getCalls().flatMap(call => call.args[0] as Array<string>);
+  }
+
+  beforeEach(() => {
+    removeUnprocessed = TestUtils.stubData('removeUnprocessed').resolves();
+    TestUtils.stubData('updateUnprocessedAttempts').resolves();
+  });
+
+  afterEach(() => {
+    Sinon.restore();
+  });
+
+  it('keeps a pending 1:1 envelope when waiting group messages fill the cache', async () => {
+    const waiting = _range(1600).map(i => waitingGroupMessage(`g${i}`, 'group-a', i * 1000));
+    const oneToOne = { id: 'one-to-one', attempts: 1, timestamp: Date.now() };
+    TestUtils.stubData('getUnprocessedCount').resolves(waiting.length + 1);
+    TestUtils.stubData('getAllUnprocessed').resolves([...waiting, oneToOne]);
+
+    const items = await getAllFromCache();
+
+    expect(items.map(item => item.id)).to.include('one-to-one');
+    expect(removedIds()).to.not.include('one-to-one');
+  });
+
+  it('keeps only the newest waiting messages of each group', async () => {
+    const groupA = _range(1600).map(i => waitingGroupMessage(`a${i}`, 'group-a', i * 1000));
+    const groupB = _range(10).map(i => waitingGroupMessage(`b${i}`, 'group-b', i * 1000));
+    TestUtils.stubData('getUnprocessedCount').resolves(groupA.length + groupB.length);
+    TestUtils.stubData('getAllUnprocessed').resolves([...groupA, ...groupB]);
+
+    const items = await getAllFromCache();
+    const kept = items.map(item => item.id);
+
+    expect(kept.filter(id => id.startsWith('a'))).to.have.length(MAX_WAITING_PER_GROUP);
+    // the newest of group A (smallest age) are the ones kept
+    expect(kept).to.include('a0');
+    expect(kept).to.not.include(`a${MAX_WAITING_PER_GROUP}`);
+    expect(kept.filter(id => id.startsWith('b'))).to.have.length(10);
+  });
+
+  it('still removes the other envelopes when there are more than the limit of them', async () => {
+    const others = _range(1600).map(i => ({ id: `o${i}`, attempts: 1, timestamp: Date.now() }));
+    const waiting = waitingGroupMessage('waiting', 'group-a', 1000);
+    TestUtils.stubData('getUnprocessedCount').resolves(others.length + 1);
+    TestUtils.stubData('getAllUnprocessed').resolves([...others, waiting]);
+
+    const items = await getAllFromCache();
+
+    expect(items.map(item => item.id)).to.deep.equal(['waiting']);
+    expect(removedIds()).to.have.length(1600);
+  });
+});
+
+function _range(n: number) {
+  return Array.from({ length: n }, (_v, i) => i);
+}

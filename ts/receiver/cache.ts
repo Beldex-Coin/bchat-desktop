@@ -7,7 +7,6 @@ import {
   getAllUnprocessed,
   getUnprocessedById,
   getUnprocessedCount,
-  removeAllUnprocessed,
   removeUnprocessed,
   saveUnprocessed,
   UnprocessedParameter,
@@ -45,17 +44,64 @@ export async function addToCache(
   return saveUnprocessed(data);
 }
 
+const MAX_CACHED_ENVELOPES = 1500;
+// group messages waiting for a keypair kept per group once the cache is over the limit above
+export const MAX_WAITING_PER_GROUP = 200;
+const REMOVE_CHUNK = 500;
+
+async function removeCachedIds(ids: Array<string>) {
+  await _.chunk(ids, REMOVE_CHUNK).reduce(async (previous, chunk) => {
+    await previous;
+    await removeUnprocessed(chunk);
+  }, Promise.resolve());
+}
+
+/**
+ * Over MAX_CACHED_ENVELOPES the cache is trimmed instead of reprocessed:
+ * - group messages waiting for a keypair: the expired ones go, and only the newest
+ *   MAX_WAITING_PER_GROUP of each group are kept (they are replayed when the keypair arrives)
+ * - all other envelopes go if there are still more than MAX_CACHED_ENVELOPES of them
+ * so a busy group whose keypair is late can't wipe the 1:1 messages still waiting in the cache.
+ */
 async function fetchAllFromCache(): Promise<Array<any>> {
   const count = await getUnprocessedCount();
+  const items = await getAllUnprocessed();
 
-  if (count > 1500) {
-    await removeAllUnprocessed();
-    window?.log?.warn(`There were ${count} messages in cache. Deleted all instead of reprocessing`);
-    return [];
+  if (count <= MAX_CACHED_ENVELOPES) {
+    return items;
   }
 
-  const items = await getAllUnprocessed();
-  return items;
+  const [waiting, others] = _.partition(items, isWaitingForGroupKeypair);
+  const toRemove: Array<string> = [];
+  const now = Date.now();
+
+  _.forEach(
+    _.groupBy(waiting, item => getCachedEnvelopeSource(item) || ''),
+    groupItems => {
+      const newestFirst = _.orderBy(groupItems, item => _.toNumber(item.timestamp || 0), 'desc');
+      newestFirst.forEach((item, index) => {
+        const expired = now - _.toNumber(item.timestamp || 0) > TTL_DEFAULT.TTL_MAX;
+        if (expired || index >= MAX_WAITING_PER_GROUP) {
+          toRemove.push(item.id);
+        }
+      });
+    }
+  );
+
+  if (others.length > MAX_CACHED_ENVELOPES) {
+    toRemove.push(...others.map(item => item.id));
+  }
+
+  if (toRemove.length) {
+    await removeCachedIds(toRemove);
+    window?.log?.warn(
+      `There were ${count} messages in cache. Removed ${toRemove.length} instead of reprocessing`
+    );
+  }
+
+  const removed = new Set(toRemove);
+  // keeps the order of the cache (oldest first)
+  return items.filter(item => !removed.has(item.id));
 }
 
 /**

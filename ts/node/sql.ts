@@ -3050,7 +3050,7 @@ function getAllUnprocessed() {
   return rows;
 }
 
-function removeUnprocessed(id: string) {
+function removeUnprocessed(id: string | Array<string>) {
   if (!Array.isArray(id)) {
     assertGlobalInstance()
       .prepare('DELETE FROM unprocessed WHERE id = $id;')

@@ -763,7 +763,7 @@ export async function updateUnprocessedWithData(id: string, data: any): Promise<
   await channels.updateUnprocessedWithData(id, data);
 }
 
-export async function removeUnprocessed(id: string): Promise<void> {
+export async function removeUnprocessed(id: string | Array<string>): Promise<void> {
   await channels.removeUnprocessed(id);
 }
 
