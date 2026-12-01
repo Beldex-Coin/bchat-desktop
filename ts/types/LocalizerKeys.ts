@@ -595,6 +595,7 @@ export type LocalizerKeys =
   |'forwardToSelected'
   |'messageForwarded'
   |'messageForwardedPartly'
+  |'forwardNeedsDownload'
   |'forwardFailed'
   |'emptyChatPrivacyNote'
   |'searchChatsPlaceholder'

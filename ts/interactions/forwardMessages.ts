@@ -5,13 +5,15 @@ import { getMessageById } from '../data/data';
 import { loadAttachmentData, processNewAttachment } from '../types/MessageAttachment';
 import { StagedAttachmentImportedType } from '../util/attachmentsUtil';
 
+const isDownloaded = (attachment: any) => !!attachment?.path && !attachment.pending;
+
 /**
  * Makes a new local copy of an attachment we already have on disk, so the forwarded message owns
  * its own file (deleting the original message later won't break the copy). Attachments that were
- * never downloaded (no path yet) can't be copied and are skipped.
+ * never downloaded (no path yet) can't be copied.
  */
 async function copyAttachmentForForward(attachment: any): Promise<StagedAttachmentImportedType | null> {
-  if (!attachment?.path || attachment.pending) {
+  if (!isDownloaded(attachment)) {
     return null;
   }
   try {
@@ -45,6 +47,8 @@ async function copyAttachmentForForward(attachment: any): Promise<StagedAttachme
 /**
  * Sends a copy of each message (text, attachments and shared contacts; no "forwarded" label, no
  * quote) to every selected conversation, oldest message first. Payment messages are not forwarded.
+ * A message is only sent with all of its attachments: one with an attachment that isn't downloaded
+ * yet (or can't be copied) is left out instead of going out without it.
  */
 export async function forwardMessagesToConversations(
   messageIds: Array<string>,
@@ -55,6 +59,7 @@ export async function forwardMessagesToConversations(
 
   let sent = 0;
   let skipped = 0;
+  let needsDownload = 0;
   for (const conversationId of conversationIds) {
     const conversation = getConversationController().get(conversationId);
     if (!conversation || conversation.isBlocked()) {
@@ -67,9 +72,14 @@ export async function forwardMessagesToConversations(
         continue;
       }
       const originals = message.get('attachments') || [];
+      if (!originals.every(isDownloaded)) {
+        needsDownload++;
+        continue;
+      }
       const attachments = _.compact(await Promise.all(originals.map(copyAttachmentForForward)));
       if (attachments.length < originals.length) {
         skipped++;
+        continue;
       }
       const body = message.get('body') || '';
       const sharedContact = message.get('sharedContact');
@@ -88,7 +98,14 @@ export async function forwardMessagesToConversations(
     }
   }
 
-  if (sent && !skipped) {
+  if (needsDownload) {
+    // names what was left out and what to do about it
+    if (sent) {
+      ToastUtils.pushToastInfo('forwardMessages', window.i18n('forwardNeedsDownload'));
+    } else {
+      ToastUtils.pushToastError('forwardMessages', window.i18n('forwardNeedsDownload'));
+    }
+  } else if (sent && !skipped) {
     ToastUtils.pushToastSuccess('forwardMessages', window.i18n('messageForwarded'));
   } else if (sent) {
     ToastUtils.pushToastInfo('forwardMessages', window.i18n('messageForwardedPartly'));
