@@ -15,7 +15,14 @@ import { AbortController } from 'abort-controller';
 import { BchatQuotedMessageComposition } from '../BchatQuotedMessageComposition';
 import autoBind from 'auto-bind';
 import { getMediaPermissionsSettings } from '../../settings/BchatSettings';
-import { getDraftForConversation, updateDraftForConversation } from '../BchatConversationDrafts';
+import {
+  getDraftForConversation,
+  getEditorStateForConversation,
+  isFormattingToolbarShown,
+  setFormattingToolbarShown,
+  updateDraftForConversation,
+  updateEditorStateForConversation,
+} from '../BchatConversationDrafts';
 import {
   AddStagedAttachmentButton,
   SendMessageButton,
@@ -125,6 +132,7 @@ import {
 } from './formatting/FormattingToolbar';
 import {
   $isLinkTextNode,
+  isHiddenMarker,
   serializeFormattedLink,
   stripZeroWidth,
 } from './formatting/formatMarks';
@@ -244,7 +252,10 @@ class CompositionBoxInner extends React.Component<Props, State> {
 
   constructor(props: Props) {
     super(props);
-    this.state = getDefaultState();
+    this.state = {
+      ...getDefaultState(props.selectedConversationKey),
+      showFormatting: isFormattingToolbarShown(),
+    };
 
     this.fileInput = React.createRef();
 
@@ -286,8 +297,8 @@ class CompositionBoxInner extends React.Component<Props, State> {
           draft: newDraft || '',
         },
         () => {
-          //  IMPORTANT: sync draft to Lexical
-          this.updateLexicalFromDraft(this.state.draft);
+          // the new chat's message box as it was left
+          this.restoreDraft();
           // then the caret into it, at the end of the draft
           this.focusWhenReady();
         }
@@ -306,6 +317,28 @@ class CompositionBoxInner extends React.Component<Props, State> {
       this.focusCompositionBox();
     }
   }
+  // the message box as it was left in this chat (formats on, lists, a code block...), else its text
+  private restoredKey?: string;
+  private restoreDraft() {
+    const editor = this.editorRef;
+    const key = this.props.selectedConversationKey;
+    if (!editor) {
+      return;
+    }
+    this.restoredKey = key;
+    const saved = getEditorStateForConversation(key);
+    if (saved) {
+      try {
+        editor.setEditorState(editor.parseEditorState(saved));
+        editor.update(() => $selectDraftEnd());
+        return;
+      } catch (e) {
+        window.log?.warn('restoring the message box failed', e);
+      }
+    }
+    this.updateLexicalFromDraft(getDraftForConversation(key));
+  }
+
   updateLexicalFromDraft = (draft: string) => {
     if (!this.editorRef) return;
     const cleanDraft = draft.replace(/\n+$/, '');
@@ -625,6 +658,7 @@ class CompositionBoxInner extends React.Component<Props, State> {
                       <FormattingToggle
                         on={!!this.state.showFormatting}
                         onClick={() => {
+                          setFormattingToolbarShown(!this.state.showFormatting);
                           this.setState({ showFormatting: !this.state.showFormatting });
                           this.editorRef?.focus();
                         }}
@@ -726,6 +760,10 @@ class CompositionBoxInner extends React.Component<Props, State> {
                 if (this.state.formatEditor !== editor) {
                   this.setState({ formatEditor: editor });
                 }
+                // back on the chat screen (a new message box): as it was left
+                if (this.restoredKey !== this.props.selectedConversationKey) {
+                  this.restoreDraft();
+                }
               }}
             />
             <RichTextPlugin
@@ -774,6 +812,10 @@ class CompositionBoxInner extends React.Component<Props, State> {
                   updateDraftForConversation({
                     conversationKey: selectedConversation.id,
                     draft: text,
+                  });
+                  updateEditorStateForConversation({
+                    conversationKey: selectedConversation.id,
+                    editorState: JSON.stringify(editorState.toJSON()),
                   });
                 });
               }}
@@ -1482,6 +1524,32 @@ export const normalizeForLinkDetection = (text: string) => {
   return text
     .replace(/[\*_~]/g, '') // remove all markdown symbols
     .replace(/`([^`]+)`/g, '$1');
+};
+
+/** The caret at the end of a restored message box - inside a format left on (an empty bold run...). */
+const $selectDraftEnd = () => {
+  const last = $getRoot().getLastChild();
+  if (!$isElementNode(last)) {
+    return;
+  }
+  if (last.getType() === 'codeblock') {
+    last.selectEnd();
+    return;
+  }
+  const line = $isListNode(last) ? last.getLastChild() : last;
+  if (!$isElementNode(line)) {
+    last.selectEnd();
+    return;
+  }
+  const text = line
+    .getAllTextNodes()
+    .filter((n): boolean => !isHiddenMarker(n))
+    .pop();
+  if (text) {
+    text.selectEnd();
+  } else {
+    line.selectEnd();
+  }
 };
 
 export function EditorRefPlugin({ onReady }: any) {
