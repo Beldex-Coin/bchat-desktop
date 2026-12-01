@@ -225,6 +225,15 @@ export const MessageBody = (props: Props) => {
         if (!seg.content) {
           return null;
         }
+        // lists / quotes with links in them: the lines first, then the links inside each line (the
+        // links first would split "1. [text](https://address)" from its number)
+        if (
+          !isConvoListItem &&
+          /(^|\n)(>\s|[-*]\s|\d+\.\s)/.test(seg.content) &&
+          linkify.test(seg.content)
+        ) {
+          return <span key={i}>{renderMarkdownBlocks(seg.content, false, isGroup, true)}</span>;
+        }
 
         return (
           <Linkify
@@ -263,7 +272,9 @@ type LinkifyProps = {
 const SUPPORTED_PROTOCOLS = /^(http|https):/i;
 
 const Linkify = (props: LinkifyProps): JSX.Element => {
-  const { text, isGroup, isConvoListItem, renderNonLink } = props;
+  const { isGroup, isConvoListItem, renderNonLink } = props;
+  // "[address](address)" (a link sent without its own text) shows as the address alone
+  const text = props.text.replace(/\[(https?:\/\/[^\]\s]+)\]\(\1\)/gi, '$1');
   const results: Array<any> = [];
   let count = 1;
   const dispatch = useDispatch();
@@ -703,7 +714,8 @@ export const formatText = (
 export const renderMarkdownBlocks = (
   text: string,
   isConvoListItem?: boolean,
-  isGroup: boolean = false
+  isGroup: boolean = false,
+  withLinks: boolean = false
 ): JSX.Element[] => {
   if (!text) return [];
   // a short preview (chat list, the reply over the message box): a code block shows as its code,
@@ -715,6 +727,22 @@ export const renderMarkdownBlocks = (
         .replace(/^\n+/, '')
     : text;
   const lines = isConvoListItem ? source.split('\n').slice(0, 3) : source.split('\n');
+  // a line's text: its formats, and (in a message) its links
+  const inline = (content: string, key: string, inConvoList = isConvoListItem) =>
+    withLinks && linkify.test(content) ? (
+      <Linkify
+        key={key}
+        text={content}
+        isGroup={isGroup}
+        renderNonLink={({ text: nonLink, key: partKey }) => (
+          <React.Fragment key={partKey}>
+            {formatText(nonLink, false, `${key}-${partKey}`, isGroup)}
+          </React.Fragment>
+        )}
+      />
+    ) : (
+      formatText(content, inConvoList, key, isGroup)
+    );
   const blocks: JSX.Element[] = [];
 
   let currentListItems: JSX.Element[] = [];
@@ -803,7 +831,7 @@ export const renderMarkdownBlocks = (
       currentListType = 'ul';
       currentListItems.push(
         <li key={`li-${i}`}>
-          {formatText(earlyBulletMatch[1], isConvoListItem, `li-${i}`, isGroup)}
+          {inline(earlyBulletMatch[1], `li-${i}`)}
         </li>
       );
       continue;
@@ -815,7 +843,7 @@ export const renderMarkdownBlocks = (
       currentListType = 'ol';
       currentListItems.push(
         <li key={`li-${i}`}>
-          {formatText(earlyNumberMatch[2], isConvoListItem, `li-${i}`, isGroup)}
+          {inline(earlyNumberMatch[2], `li-${i}`)}
         </li>
       );
       continue;
@@ -836,7 +864,7 @@ export const renderMarkdownBlocks = (
       }
       blocks.push(
         <blockquote key={`quote-${i}`} className="markdown-quote">
-          {formatText(quoteMatch[1], false, `quote-${i}`, isGroup)}
+          {inline(quoteMatch[1], `quote-${i}`, false)}
         </blockquote>
       );
       continue;
@@ -846,7 +874,7 @@ export const renderMarkdownBlocks = (
       blocks.push(<br key={`br-${i}`} />);
     } else {
       blocks.push(
-        <React.Fragment key={`p-${i}`}>{formatText(line, false, `p-${i}`, isGroup)}</React.Fragment>
+        <React.Fragment key={`p-${i}`}>{inline(line, `p-${i}`, false)}</React.Fragment>
       );
 
       if (i < lines.length - 1) {

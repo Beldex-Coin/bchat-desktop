@@ -2635,6 +2635,32 @@ $dark-composer-h: 60px;
     text-align: start;
   }
 }
+// Bulleted lists in messages (Figma 5773:8618 / white 5808:57364): a 3.75 -> 5px square bullet in
+// green #00bc33 (white #078720), 3 -> 4px in from the line start, the text 15 -> 20px in, the bullet
+// level with the middle of the first row - sent and received alike
+#{$dark} .module-message__text ul.markdown-list {
+  padding-inline-start: 0;
+  list-style: none;
+
+  > li {
+    position: relative;
+    padding-inline-start: 20px;
+    line-height: 21px;
+
+    &::marker {
+      content: none;
+    }
+    &::before {
+      content: '';
+      position: absolute;
+      inset-inline-start: 4px;
+      top: 8px;
+      width: 5px;
+      height: 5px;
+      background: if($theme-light, #078720, #00bc33);
+    }
+  }
+}
 
 // Tooltips (Figma 5773:6093 dark / 5808:54637 white "Tooltip"): 24 -> 32px plate, 1.5 -> 2px corners,
 // Inter SemiBold 10.5 -> 14, 8.5 -> 11px side padding, the 10x5.5 -> 13x7 arrow under the middle.
