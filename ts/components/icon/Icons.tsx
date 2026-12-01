@@ -238,6 +238,7 @@ export type BchatIconType =
   | 'doubleTick'
   | 'recordingDot'
   | 'trash'
+  | 'micSlash'
   | 'erase'
   | 'chevronDown'
   | 'emptyWarning'
@@ -1783,6 +1784,15 @@ export const icons = {
     ratio: 1,
   },
   // Figma "trash" (18:7298, message selection bar): outlined bin
+  micSlash: {
+    // a call participant's microphone off, on their tile (Figma 5296:36256 "mic cut"), line-drawn
+    path:
+      'M9 3.544V3.375C9 2.132 7.993 1.125 6.75 1.125C5.507 1.125 4.5 2.132 4.5 3.375V6.188M5.086 7.982C5.496 8.437 6.093 8.719 6.751 8.719C7.994 8.719 9.001 7.712 9.001 6.469V6.188M3.814 9.535C4.585 10.249 5.614 10.688 6.751 10.688C9.124 10.688 11.054 8.758 11.054 6.385V5.429M2.448 5.429V6.385C2.448 6.981 2.566 7.544 2.785 8.061M11.291 1.598L2.212 10.682M6.75 10.688V12.375',
+    viewBox: '0 0 13.5 13.5',
+    ratio: 1,
+    stroke: true,
+    strokeWidth: 0.765,
+  },
   trash: {
     // Figma revamp "Trash" (15 x 15)
     path:

@@ -26,7 +26,7 @@ import { getSelectedConversation } from '../../state/selectors/conversations';
 import { getConversationController } from '../../bchat/conversations';
 import { Flex } from '../basic/Flex';
 import { SpacerLG, SpacerXS } from '../basic/Text';
-import { BchatIconButton } from '../icon';
+import { BchatIcon, BchatIconButton } from '../icon';
 import classNames from 'classnames';
 import { isNewDesign } from '../../theme/newDesign';
 
@@ -228,6 +228,16 @@ export const VideoLoadingSpinner = (props: { fullWidth: boolean }) => {
   );
 };
 
+/**
+ * A participant's microphone is off (Figma 5296:36254 "mic cut"): a 25.5 -> 34px square at their
+ * tile's top-start corner with the crossed-out microphone.
+ */
+const CallMuteMark = ({ className }: { className?: string }) => (
+  <span className={classNames('call-card__mute', className)} aria-hidden="true">
+    <BchatIcon iconType="micSlash" iconSize={18} iconColor="currentColor" />
+  </span>
+);
+
 export const InConversationCallContainer = () => {
   const isInFullScreen = useSelector(getCallIsInFullScreen);
 
@@ -255,6 +265,7 @@ export const InConversationCallContainer = () => {
     remoteStreamVideoIsMuted,
     isAudioMuted,
     isAudioOutputMuted,
+    remoteAudioIsMuted,
   } = useVideoCallEventsListener('InConversationCallContainer', true);
 
   if (videoRefRemote?.current && videoRefLocal?.current) {
@@ -351,13 +362,19 @@ export const InConversationCallContainer = () => {
             autoPlay={true}
             isVideoMuted={remoteStreamVideoIsMuted}
           />
+          {hasRemoteVideo && remoteAudioIsMuted && (
+            <CallMuteMark className="call-card__mute--remote-video" />
+          )}
           {!hasRemoteVideo && (
             <div className="call-card__person call-card__person--remote">
-              <Avatar
-                size={AvatarSize.XL}
-                pubkey={ongoingCallPubkey}
-                isBnsHolder={selectedConversation?.isBnsHolder}
-              />
+              <span className="call-card__avatar">
+                <Avatar
+                  size={AvatarSize.XL}
+                  pubkey={ongoingCallPubkey}
+                  isBnsHolder={selectedConversation?.isBnsHolder}
+                />
+                {remoteAudioIsMuted && <CallMuteMark />}
+              </span>
               <div className="call-card__name">{remoteName}</div>
             </div>
           )}
@@ -368,13 +385,17 @@ export const InConversationCallContainer = () => {
               muted={true}
               isVideoMuted={localStreamVideoIsMuted}
             />
+            {hasLocalVideo && isAudioMuted && <CallMuteMark className="call-card__mute--tile" />}
             {!hasLocalVideo && (
               <div className="call-card__person">
-                <Avatar
-                  size={AvatarSize.XL}
-                  pubkey={ourPubkey}
-                  isBnsHolder={conversation?.attributes?.isBnsHolder}
-                />
+                <span className="call-card__avatar">
+                  <Avatar
+                    size={AvatarSize.XL}
+                    pubkey={ourPubkey}
+                    isBnsHolder={conversation?.attributes?.isBnsHolder}
+                  />
+                  {isAudioMuted && <CallMuteMark />}
+                </span>
                 <div className="call-card__name">
                   {validateMemberName(conversation.attributes.profileName)}
                 </div>

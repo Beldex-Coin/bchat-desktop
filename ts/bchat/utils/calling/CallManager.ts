@@ -96,6 +96,8 @@ export type CallManagerOptionsType = {
   audioOutputsList: Array<InputItem>;
   isLocalVideoStreamMuted: boolean;
   isRemoteVideoStreamMuted: boolean;
+  /** the other side has turned their microphone off (sent over the data channel) */
+  isRemoteAudioMuted: boolean;
   isAudioMuted: boolean;
   currentSelectedAudioOutput: string;
 };
@@ -113,6 +115,7 @@ function callVideoListeners() {
         audioInputsList,
         audioOutputsList,
         isRemoteVideoStreamMuted: remoteVideoStreamIsMuted,
+        isRemoteAudioMuted: remoteAudioIsMuted,
         isLocalVideoStreamMuted: selectedCameraId === DEVICE_DISABLED_DEVICE_ID,
         isAudioMuted: selectedAudioInputId === DEVICE_DISABLED_DEVICE_ID,
         currentSelectedAudioOutput: selectedAudioOutputId,
@@ -158,6 +161,8 @@ let dataChannel: RTCDataChannel | null;
 let remoteStream: MediaStream | null;
 let localStream: MediaStream | null;
 let remoteVideoStreamIsMuted = true;
+// apps that don't send their microphone state count as unmuted
+let remoteAudioIsMuted = false;
 
 export const DEVICE_DISABLED_DEVICE_ID = 'off';
 
@@ -270,8 +275,11 @@ async function updateConnectedDevices() {
 
 function sendVideoStatusViaDataChannel() {
   const videoEnabledLocally = selectedCameraId !== DEVICE_DISABLED_DEVICE_ID;
+  // with the microphone's state, so the other side can show a mute mark on our tile
+  const audioEnabledLocally = selectedAudioInputId !== DEVICE_DISABLED_DEVICE_ID;
   const stringToSend = JSON.stringify({
     video: videoEnabledLocally,
+    audio: audioEnabledLocally,
   });
   if (dataChannel && dataChannel.readyState === 'open') {
     dataChannel?.send(stringToSend);
@@ -376,11 +384,13 @@ export async function selectAudioInputByDeviceId(audioInputDeviceId: string) {
       localStream?.removeTrack(t);
     });
     localStream?.addTrack(getBlackSilenceMediaStream().getAudioTracks()[0]);
+    sendVideoStatusViaDataChannel();
     callVideoListeners();
     return;
   }
   if (audioInputsList.some(m => m.deviceId === audioInputDeviceId)) {
     selectedAudioInputId = audioInputDeviceId;
+    sendVideoStatusViaDataChannel();
 
     const devicesConfig = {
       audio: {
@@ -750,6 +760,7 @@ function closeVideoCall() {
   window.inboxStore?.dispatch(endCall());
 
   remoteVideoStreamIsMuted = true;
+  remoteAudioIsMuted = false;
 
   makingOffer = false;
   ignoreOffer = false;
@@ -784,6 +795,9 @@ function onDataChannelReceivedMessage(ev: MessageEvent<string>) {
 
     if (parsed.video !== undefined) {
       remoteVideoStreamIsMuted = !parsed.video;
+    }
+    if (parsed.audio !== undefined) {
+      remoteAudioIsMuted = !parsed.audio;
     }
   } catch (e) {
     window.log.warn('onDataChannelReceivedMessage Could not parse data in event', ev);

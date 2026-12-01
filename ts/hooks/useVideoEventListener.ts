@@ -25,6 +25,7 @@ export function useVideoCallEventsListener(uniqueId: string, onSame: boolean) {
     DEVICE_DISABLED_DEVICE_ID
   );
   const [remoteStreamVideoIsMuted, setRemoteStreamVideoIsMuted] = useState(true);
+  const [remoteAudioIsMuted, setRemoteAudioIsMuted] = useState(false);
   const mountedState = useMountedState();
 
   const [currentConnectedCameras, setCurrentConnectedCameras] = useState<Array<InputItem>>([]);
@@ -49,6 +50,7 @@ export function useVideoCallEventsListener(uniqueId: string, onSame: boolean) {
           camerasList,
           isLocalVideoStreamMuted,
           isRemoteVideoStreamMuted,
+          isRemoteAudioMuted,
           localStream: lLocalStream,
           remoteStream: lRemoteStream,
           isAudioMuted,
@@ -58,6 +60,7 @@ export function useVideoCallEventsListener(uniqueId: string, onSame: boolean) {
           setLocalStream(lLocalStream);
           setRemoteStream(lRemoteStream);
           setRemoteStreamVideoIsMuted(isRemoteVideoStreamMuted);
+          setRemoteAudioIsMuted(isRemoteAudioMuted);
           setLocalStreamVideoIsMuted(isLocalVideoStreamMuted);
           setOurAudioIsMuted(isAudioMuted);
           setCurrentSelectedAudioOutput(outputSelected);
@@ -83,6 +86,7 @@ export function useVideoCallEventsListener(uniqueId: string, onSame: boolean) {
     localStream,
     remoteStream,
     isAudioMuted: ourAudioIsMuted,
+    remoteAudioIsMuted,
     isAudioOutputMuted: currentSelectedAudioOutput === DEVICE_DISABLED_DEVICE_ID,
   };
 }

@@ -7747,6 +7747,61 @@ $dark-cut-call: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
   }
 }
 
+// A participant's microphone off (Figma 5296:36254 "mic cut", white 5808:36906): a 25.5 -> 34px
+// #333 square (white #e1e1e1) with the 13.5 -> 18px crossed-out microphone #ebebeb (white #222) at
+// the top-start corner of their tile - 8px into the avatar, or into the camera picture
+#{$dark} .call-card__avatar {
+  position: relative;
+  display: inline-block;
+  line-height: 0;
+}
+#{$dark} .call-card__self {
+  position: relative;
+}
+#{$dark} .call-card__mute {
+  position: absolute;
+  z-index: 2;
+  top: 8px;
+  inset-inline-start: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  background: if($theme-light, #e1e1e1, #333);
+  color: if($theme-light, #222, #ebebeb);
+  line-height: 0;
+  pointer-events: none;
+
+  svg {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+// on their camera picture (the stage), 12px in from its corner
+#{$dark} .call-card__mute--remote-video {
+  top: 12px;
+  inset-inline-start: 12px;
+}
+// the 171x240 tile card (expanded, our camera off - the Figma tile): at the card's corner, 16px
+// down and 24px in
+#{$dark} .call-card--expanded:not(.call-card--local-video) .call-card__self {
+  .call-card__avatar {
+    position: static;
+  }
+  .call-card__mute {
+    top: 16px;
+    inset-inline-start: 24px;
+  }
+}
+// their camera in the small 160x194 tile at the end (compact, ours off)
+#{$dark} .call-card--compact.call-card--remote-video:not(.call-card--local-video) .call-card__mute--remote-video {
+  top: 8px;
+  inset-inline-start: auto;
+  inset-inline-end: 135px;
+}
+
 // ---- compact: 437.25 -> 583px wide, 7px under the header, 19px off the end ----
 #{$dark} .call-card--compact {
   top: 7px;
