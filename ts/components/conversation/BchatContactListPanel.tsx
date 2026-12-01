@@ -17,12 +17,10 @@ import classNames from 'classnames';
 import { BchatButton, BchatButtonColor, BchatButtonType } from '../basic/BchatButton';
 import ContactEmptyIcon from '../icon/ContactEmptyIcon';
 import styled from 'styled-components';
-import CheckBoxTickIcon from '../icon/CheckBoxTickIcon';
 import { getConversationController } from '../../bchat/conversations';
 import { closeForwardPanel, closeShareContact } from '../../state/ducks/conversations';
 import { forwardMessagesToConversations } from '../../interactions/forwardMessages';
 import { Avatar, AvatarSize } from '../avatar/Avatar';
-import { isNewDesign } from '../../theme/newDesign';
 
 
 /**
@@ -197,7 +195,7 @@ export const BchatContactListPanel = (props: {
             <span className="light-only-inline">
               <BchatIconButton iconType={'xWithCircle'} iconSize={26} iconColor="var(--color-text)" />
             </span>
-            {/* dark theme: Figma 71:13217 light-grey X in a #222 square */}
+            {/* Figma 71:13217 light-grey X in a #222 square */}
             <span className="dark-only-inline">
               <BchatIcon iconType="x" iconSize={12} iconColor="var(--pal-t-acacac)" />
             </span>
@@ -285,7 +283,6 @@ const ContactList = (props: {
   const username = useConversationUsernameOrShorten(pubkey);
   const isBnsHolder = useConversationBnsHolder(pubkey);
   const selectionValidation = isSelected;
-  const isDark = isNewDesign();
 
   return (
     <>
@@ -314,24 +311,17 @@ const ContactList = (props: {
         <span
           className={classNames('bchat-member-item__checkmark', selectionValidation && 'selected')}
         >
-          {isDark ? (
-            // dark theme (Figma 71:13217): green square with a dark tick, outlined when not picked
-            <span
-              className={classNames(
-                'select-box',
-                'select-box--green',
-                selectionValidation && 'select-box--checked'
-              )}
-            >
-              {selectionValidation && (
-                <BchatIcon iconType="check" iconSize={14} strokeColor="var(--pal-t-0a0a0a)" strokeWidth="2" />
-              )}
-            </span>
-          ) : selectionValidation ? (
-            <CheckBoxTickIcon iconSize={26} />
-          ) : (
-            <BchatIcon iconType={'checkBox'} clipRule="evenodd" fillRule="evenodd" iconSize={26} />
-          )}
+          <span
+            className={classNames(
+              'select-box',
+              'select-box--green',
+              selectionValidation && 'select-box--checked'
+            )}
+          >
+            {selectionValidation && (
+              <BchatIcon iconType="check" iconSize={14} strokeColor="var(--pal-t-0a0a0a)" strokeWidth="2" />
+            )}
+          </span>
         </span>
       </div>
       <SpacerXS />
@@ -341,11 +331,10 @@ const ContactList = (props: {
 
 // Shown when the list is empty: "No contacts yet!", or "No Contact Found!" when a search matches nobody
 const SearchEmptyScreen = (props: { isSearching?: boolean }) => {
-  const isDark = isNewDesign();
   return (
     <SearchEmptyWrapper className="contact-list-empty">
       <Flex container={true} flexDirection="column" justifyContent="center" alignItems="center">
-        <ContactEmptyIcon isDark={isDark} />
+        <ContactEmptyIcon />
         <StyledSpan className="contact-list-empty__text">
           {window.i18n(props.isSearching ? 'noContactFound' : 'noContactsYet')}
         </StyledSpan>

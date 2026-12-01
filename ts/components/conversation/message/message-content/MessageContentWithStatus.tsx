@@ -14,7 +14,6 @@ import {
 
 import { MessageContent } from './MessageContent';
 import { MessageContextMenu } from './MessageContextMenu';
-import { MessageStatus } from './MessageStatus';
 import { ExpireTimer } from '../../ExpireTimer';
 import styled from 'styled-components';
 import { MessageReactions } from './MessageReactions';
@@ -26,7 +25,6 @@ import { BchatEmojiPanel, StyledEmojiPanel } from '../../BchatEmojiPanel';
 
 import { useClickAway } from 'react-use';
 import { BchatIconButton } from '../../../icon';
-import { isNewDesign } from '../../../../theme/newDesign';
 
 export type MessageContentWithStatusSelectorProps = Pick<
   MessageRenderingProps,
@@ -102,7 +100,6 @@ const   RecentReacts = (props: RecentReactsProps) => {
   const emojiPanelHeight = 435;
   const [mouseX, setMouseX] = useState(0);
   const [mouseY, setMouseY] = useState(0);
-  const darkMode = isNewDesign();
 
 
   useClickAway(emojiPanelRef, () => {
@@ -158,29 +155,15 @@ const   RecentReacts = (props: RecentReactsProps) => {
   return (
     <Flex container={true} flexDirection={isIncoming ? 'row' : 'row-reverse'} alignItems="center">
       <div className="hover-action">
-        {darkMode ? (
-          // Dark theme (Figma 71:5772): 26px #222 square with a grey smiley
-          <BchatIconButton
-            iconType="smileyEmoji"
-            iconSize={16}
-            iconColor="var(--pal-t-8d8d8d)"
-            onClick={() => setRecentEmoji(!recentEmoji)}
-            margin="0 4px"
-            padding="5px"
-            btnBgColor="var(--pal-222222)"
-          />
-        ) : (
-          <BchatIconButton
-            iconType="smileyEmoji"
-            iconSize={20}
-            iconColor={'var(--pal-t-acacac)'}
-            onClick={() => setRecentEmoji(!recentEmoji)}
-            margin="0 5px"
-            btnBgColor={'var(--pal-f8f8f8)'}
-            btnRadius="30px"
-            style={{}}
-          />
-        )}
+        <BchatIconButton
+          iconType="smileyEmoji"
+          iconSize={16}
+          iconColor="var(--pal-t-8d8d8d)"
+          onClick={() => setRecentEmoji(!recentEmoji)}
+          margin="0 4px"
+          padding="5px"
+          btnBgColor="var(--pal-222222)"
+        />
       </div>
       {recentEmoji && (
         <div style={{ height: '46px', position: 'relative' }}>
@@ -211,36 +194,20 @@ const   RecentReacts = (props: RecentReactsProps) => {
 };
 
 const ThreeDotsMenu = (props: {
-  darkMode: boolean;
   onHandleContextMenu: Props['onHandleContextMenu'];
 }) => {
-  const { darkMode, onHandleContextMenu } = props;
-  if (darkMode) {
-    // Dark theme: same 26px #222 square as the react button
-    return (
-      <div className="hover-action">
-        <BchatIconButton
-          iconType={'filledThreeDots'}
-          iconSize={16}
-          iconColor="var(--pal-t-acacac)"
-          onClick={onHandleContextMenu}
-          margin="0 4px"
-          padding="5px"
-          btnBgColor="var(--pal-222222)"
-        />
-      </div>
-    );
-  }
+  const { onHandleContextMenu } = props;
+  // Same 26px #222 square as the react button
   return (
-    <div>
+    <div className="hover-action">
       <BchatIconButton
         iconType={'filledThreeDots'}
-        iconSize={20}
-        iconColor={darkMode ? '#858598' : 'var(--pal-t-acacac)'}
+        iconSize={16}
+        iconColor="var(--pal-t-acacac)"
         onClick={onHandleContextMenu}
-        margin="0 2.5px"
-        btnBgColor={darkMode ? '#2E333D' : 'var(--pal-f8f8f8)'}
-        btnRadius="30px"
+        margin="0 4px"
+        padding="5px"
+        btnBgColor="var(--pal-222222)"
       />
     </div>
   );
@@ -253,7 +220,6 @@ export const MessageContentWithStatuses = (props: Props) => {
 
   const dispatch = useDispatch();
   const multiSelectMode = useSelector(isMessageSelectionMode);
-  const darkMode = isNewDesign();
   const selected = useSelector(state => getMessageStatusProps(state as any, props.messageId));
 
    const {
@@ -388,7 +354,7 @@ export const MessageContentWithStatuses = (props: Props) => {
           >
             {threeDotVisible && (
              <div className='module-message--three-dot'>
-               <ThreeDotsMenu darkMode={darkMode} onHandleContextMenu={onHandleContextMenu} />
+               <ThreeDotsMenu onHandleContextMenu={onHandleContextMenu} />
              </div>
             )}
             {emojiIsVisible && (
@@ -412,14 +378,7 @@ export const MessageContentWithStatuses = (props: Props) => {
             expirationLength={expirationLength}
             expirationTimestamp={expirationTimestamp}
           />
-        ) : (
-          <MessageStatus
-            dataTestId="msg-status-outgoing"
-            messageId={messageId}
-            isCorrectSide={!isIncoming && !isDetailView}
-            status={status}
-          />
-        )}
+        ) : null}
         <div onDoubleClickCapture={onDoubleClickReplyToMessage}>
           {cardDesignTag ?? (
             <MessageContent
@@ -436,14 +395,7 @@ export const MessageContentWithStatuses = (props: Props) => {
             expirationLength={expirationLength}
             expirationTimestamp={expirationTimestamp}
           />
-        ) : (
-          <MessageStatus
-            dataTestId="msg-status-incoming"
-            messageId={messageId}
-            isCorrectSide={isIncoming}
-            status={status}
-          />
-        )}
+        ) : null}
         {isIncoming && (
           <Flex
             container={true}
@@ -463,7 +415,7 @@ export const MessageContentWithStatuses = (props: Props) => {
               </StyledRecentReactionWrapper>
             )}
             {threeDotVisible && (
-              <ThreeDotsMenu darkMode={darkMode} onHandleContextMenu={onHandleContextMenu} />
+              <ThreeDotsMenu onHandleContextMenu={onHandleContextMenu} />
             )}
           </Flex>
         )}

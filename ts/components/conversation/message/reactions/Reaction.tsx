@@ -9,7 +9,6 @@ import { useMouse } from 'react-use';
 import { popupXDefault, popupYDefault } from '../message-content/MessageReactions';
 import { ReactionPopup } from './ReactionPopup';
 import { isUsAnySogsFromCache } from '../../../../util/reactions';
-import { isNewDesign } from '../../../../theme/newDesign';
 
 const StyledReaction = styled.button<{
   selected: boolean;
@@ -94,10 +93,8 @@ export const Reaction = (props: ReactionProps): ReactElement => {
   const reactionsMap = (reactions && Object.fromEntries(reactions)) || {};
   const senders = reactionsMap[emoji].senders ? Object.keys(reactionsMap[emoji].senders) : [];
   const count = reactionsMap[emoji].count;
-  // const showCount = count !== undefined && (count > 1 || inGroup);
-  const isDark = isNewDesign();
   // the dark reactors sheet (Figma 5296:43707) shows the count on every tab, "1" included
-  const showCount = count !== undefined && (count > 1 || (inModal && isDark));
+  const showCount = count !== undefined && (count > 1 || (inModal && true));
 
   const reactionRef = useRef<HTMLDivElement>(null);
   const { docX, elW } = useMouse(reactionRef);
@@ -157,10 +154,8 @@ export const Reaction = (props: ReactionProps): ReactElement => {
         </span>
         {showCount && (
           <span>
-            {/* dark: the gap is set in CSS (two non-breaking spaces left a wide hole in mono) */}
-            {isDark
-              ? abbreviateNumber(count)
-              : `\u00A0\u00A0${abbreviateNumber(count)}`}
+            {/* The gap is set in CSS (two non-breaking spaces left a wide hole in mono) */}
+            {abbreviateNumber(count)}
           </span>
         )}
       </StyledReaction>

@@ -51,7 +51,6 @@ import { MIME } from '../types';
 import { setLastProfileUpdateTimestamp } from '../util/storage';
 import { getSodiumRenderer } from '../bchat/crypto';
 import { encryptProfile } from '../util/crypto/profileEncrypter';
-import { isNewDesign } from '../theme/newDesign';
 
 // import { useConversationUsername } from '../hooks/useParamSelector';
 
@@ -109,8 +108,7 @@ export async function blockConvoById(conversationId: string) {
     : BlockedNumberController.blockGroup(conversation.id);
   await promise;
   await conversation.commit();
-  // dark (Figma 5296:28093): a "You Blocked <name>!" notice in the chat
-  if (conversation.isPrivate() && isNewDesign()) {
+  if (conversation.isPrivate()) {
     await conversation.addBlockNotificationMessage('blocked');
   }
   ToastUtils.pushToastSuccess('blocked', window.i18n('blocked'));
@@ -135,20 +133,18 @@ export async function unblockConvoById(conversationId: string) {
   await promise;
   ToastUtils.pushToastSuccess('unblocked', window.i18n('unblocked'));
   await conversation.commit();
-  // dark (Figma 5296:28093): a "You Unblocked this contact!" notice in the chat
-  if (conversation.isPrivate() && isNewDesign()) {
+  if (conversation.isPrivate()) {
     await conversation.addBlockNotificationMessage('unblocked');
   }
 }
 
 /**
- * Dark theme: asks first (Figma 5296:10228 "Unblock Contact" - unlock icon, No / Yes) before a
- * contact is unblocked. Groups and the light theme unblock straight away as before.
+ * Asks first (Figma 5296:10228 "Unblock Contact" - unlock icon, No / Yes) before a
+ * contact is unblocked. Groups unblock straight away.
  */
 export function unblockConvoWithConfirm(conversationId: string) {
   const conversation = getConversationController().get(conversationId);
-  const isDark = isNewDesign();
-  if (!isDark || (conversation && !conversation.isPrivate())) {
+  if (conversation && !conversation.isPrivate()) {
     void unblockConvoById(conversationId);
     return;
   }
@@ -278,7 +274,7 @@ export async function showUpdateGroupMembersByConvoId(conversationId: string) {
   window.inboxStore?.dispatch(updateGroupMembersModal({ conversationId }));
 }
 
-export function showLeaveGroupByConvoId(conversationId: string, username: string, customIcon: any) {
+export function showLeaveGroupByConvoId(conversationId: string, username: string) {
   const conversation = getConversationController().get(conversationId);
   if (!conversation.isGroup()) {
     throw new Error('showLeaveGroupDialog() called with a non group convo.');
@@ -305,10 +301,7 @@ export function showLeaveGroupByConvoId(conversationId: string, username: string
         onClickClose,
         okTheme: BchatButtonColor.Danger,
         iconShow: true,
-        // dark (Figma 5296:32276): the red "logout" door in the popup's icon square
-        customIcon: isNewDesign()
-          ? React.createElement(BchatIcon, { iconType: 'logout', iconSize: 32, iconColor: 'var(--pal-t-ff3e3e)' })
-          : customIcon,
+        customIcon: React.createElement(BchatIcon, { iconType: 'logout', iconSize: 32, iconColor: 'var(--pal-t-ff3e3e)' }),
       })
     );
   } else {
@@ -483,7 +476,7 @@ export function deleteAllMessagesByConvoIdWithConfirmation(conversationId: strin
 }
 
 /**
- * Dark theme, blocked contact (Figma 5296:9862 "Clear Chat"): broom icon, No / red Yes; clears the
+ * Blocked contact (Figma 5296:9862 "Clear Chat"): broom icon, No / red Yes; clears the
  * messages but keeps the contact.
  */
 export function clearChatByConvoIdWithConfirmation(conversationId: string) {

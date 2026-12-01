@@ -24,7 +24,6 @@ import { GroupInvitation } from './GroupInvitation';
 import { SharedContactCardMessage } from './SharedContactCardMessage';
 import { PaymentMessage } from './PaymentMessage';
 import { showContextMenu } from '../../../../util/showContextMenu';
-import { isNewDesign } from '../../../../theme/newDesign';
 
 export type GenericReadableMessageSelectorProps = Pick<
   MessageRenderingProps,
@@ -151,28 +150,17 @@ const StyledReadableMessage = styled(ReadableMessage)<{
     `}
 `;
 /**
- * Selection-mode checkbox. Dark theme (Figma 1:9682): 20px square, 1px white outline;
+ * Selection-mode checkbox. Figma 1:9682: 20px square, 1px white outline;
  * checked = white fill with a black tick.
  */
-const SelectionCheckbox = (props: { selected: boolean; darkMode: boolean; iconColor: string }) => {
-  const { selected, darkMode, iconColor } = props;
-  if (darkMode) {
-    return (
-      <span className={classNames('select-box', selected && 'select-box--checked')}>
-        {selected && (
-          <BchatIcon iconType="check" iconSize={14} strokeColor="var(--pal-t-0a0a0a)" strokeWidth="2" />
-        )}
-      </span>
-    );
-  }
+const SelectionCheckbox = (props: { selected: boolean; iconColor: string }) => {
+  const { selected } = props;
   return (
-    <BchatIcon
-      iconType={!selected ? 'checkBox' : 'checkBoxTick'}
-      iconColor={iconColor}
-      clipRule="evenodd"
-      fillRule="evenodd"
-      iconSize={23}
-    />
+    <span className={classNames('select-box', selected && 'select-box--checked')}>
+      {selected && (
+        <BchatIcon iconType="check" iconSize={14} strokeColor="var(--pal-t-0a0a0a)" strokeWidth="2" />
+      )}
+    </span>
   );
 };
 
@@ -280,8 +268,7 @@ export const GenericReadableMessage = (props: Props) => {
   const selected = isMessageSelected || false;
   const isGroup = conversationType === 'group';
   const isIncoming = direction === 'incoming';
-  const darkMode = isNewDesign();
-  const iconColor = darkMode ? 'var(--pal-t-f0f0f0)' : selected ? '#3E4A53' : 'var(--pal-t-acacac)';
+  const iconColor = 'var(--pal-t-f0f0f0)';
 
   const onSelect = useCallback(
     (messageId:any) => {
@@ -369,7 +356,7 @@ export const GenericReadableMessage = (props: Props) => {
         <div style={{margin:'auto'}}>
           {isSelectionMode && isIncoming && (
             <div className="message-select-box" style={{ marginInlineEnd: '15px', cursor: 'pointer' }}>
-              <SelectionCheckbox selected={selected} darkMode={darkMode} iconColor={iconColor} />
+              <SelectionCheckbox selected={selected} iconColor={iconColor} />
             </div>
           )}
         </div>
@@ -412,7 +399,7 @@ export const GenericReadableMessage = (props: Props) => {
         <div style={{margin:'auto'}}>
           {!isIncoming && isSelectionMode && (
             <div className="message-select-box" style={{ marginInlineStart: '15px', cursor: 'pointer' }}>
-              <SelectionCheckbox selected={selected} darkMode={darkMode} iconColor={iconColor} />
+              <SelectionCheckbox selected={selected} iconColor={iconColor} />
             </div>
           )}
         </div>

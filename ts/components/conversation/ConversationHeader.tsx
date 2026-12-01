@@ -52,7 +52,6 @@ import { TypingBubble } from './TypingBubble';
 import { getConversationController } from '../../bchat/conversations';
 import { getMessageById } from '../../data/data';
 import { showContextMenu } from '../../util/showContextMenu';
-import { isNewDesign } from '../../theme/newDesign';
 
 export interface TimerOption {
   name: string;
@@ -96,11 +95,10 @@ export const SelectionOverlay = () => {
   const isPublic = useSelector(getSelectedConversationIsPublic);
   // const isPrivate= useSelector(getSelectedConversation)?.isPrivate
   const dispatch = useDispatch();
-  const darkMode = isNewDesign();
   // const convoName = useConversationUsername(selectedConversationKey);
 
   const [canDeleteEveryone, setCanDeleteEveryone] = useState(false);
-  // Dark theme: the trash icon swaps the count for the two delete choices (Figma 1:10485)
+  // The trash icon swaps the count for the two delete choices (Figma 1:10485)
   const [showDeleteOptions, setShowDeleteOptions] = useState(false);
 
   useEffect(() => {
@@ -147,102 +145,64 @@ export const SelectionOverlay = () => {
   const deleteMessageButtonText = i18n('deleteJustForMe');
   const deleteForEveryoneMessageButtonText = i18n('deleteForEveryone')
 
-  if (darkMode) {
-    return (
-      <div className="message-selection-overlay selection-bar">
-        {!showDeleteOptions ? (
-          <>
-            <Flex container={true} alignItems="center">
-              <div className="close-button">
-                <BchatIconButton
-                  iconType="xWithCircle"
-                  iconSize={22}
-                  iconColor="var(--pal-t-8d8d8d)"
-                  onClick={onCloseOverlay}
-                />
-              </div>
-              <div className="seleted-count">
-                <span style={{ marginInlineEnd: '6px' }}>{selectedMessageIds.length}</span>
-                <span>{window.i18n('selected')}</span>
-              </div>
-            </Flex>
-            {(!isOnlyServerDeletable || canDeleteEveryone) && (
+  return (
+    <div className="message-selection-overlay selection-bar">
+      {!showDeleteOptions ? (
+        <>
+          <Flex container={true} alignItems="center">
+            <div className="close-button">
               <BchatIconButton
-                iconType="trashCan"
-                iconSize={26}
-                iconColor="var(--pal-t-ff3e3e)"
-                onClick={() => setShowDeleteOptions(true)}
-                dataTestId="selection-delete"
+                iconType="xWithCircle"
+                iconSize={22}
+                iconColor="var(--pal-t-8d8d8d)"
+                onClick={onCloseOverlay}
+              />
+            </div>
+            <div className="seleted-count">
+              <span style={{ marginInlineEnd: '6px' }}>{selectedMessageIds.length}</span>
+              <span>{window.i18n('selected')}</span>
+            </div>
+          </Flex>
+          {(!isOnlyServerDeletable || canDeleteEveryone) && (
+            <BchatIconButton
+              iconType="trashCan"
+              iconSize={26}
+              iconColor="var(--pal-t-ff3e3e)"
+              onClick={() => setShowDeleteOptions(true)}
+              dataTestId="selection-delete"
+            />
+          )}
+        </>
+      ) : (
+        <>
+          <div className="selection-bar__actions">
+            {!isOnlyServerDeletable && (
+              <BchatButton
+                buttonType={BchatButtonType.Medium}
+                buttonColor={BchatButtonColor.Secondary}
+                text={deleteMessageButtonText}
+                onClick={onDeleteSelectedMessages}
               />
             )}
-          </>
-        ) : (
-          <>
-            <div className="selection-bar__actions">
-              {!isOnlyServerDeletable && (
-                <BchatButton
-                  buttonType={BchatButtonType.Medium}
-                  buttonColor={BchatButtonColor.Secondary}
-                  text={deleteMessageButtonText}
-                  onClick={onDeleteSelectedMessages}
-                />
-              )}
-              {canDeleteEveryone && (
-                <BchatButton
-                  buttonType={BchatButtonType.Medium}
-                  buttonColor={BchatButtonColor.Danger}
-                  text={deleteForEveryoneMessageButtonText}
-                  onClick={onDeleteSelectedMessagesForEveryone}
-                />
-              )}
-            </div>
-            <div className="selection-bar__dismiss">
-              <BchatIconButton
-                iconType="x"
-                iconSize={12}
-                iconColor="var(--pal-t-acacac)"
-                onClick={() => setShowDeleteOptions(false)}
+            {canDeleteEveryone && (
+              <BchatButton
+                buttonType={BchatButtonType.Medium}
+                buttonColor={BchatButtonColor.Danger}
+                text={deleteForEveryoneMessageButtonText}
+                onClick={onDeleteSelectedMessagesForEveryone}
               />
-            </div>
-          </>
-        )}
-      </div>
-    );
-  }
-
-  return (
-    <div className="message-selection-overlay">
-      <Flex container={true} alignItems="center">
-        <div className="close-button">
-          <BchatIconButton iconType="xWithCircle" iconSize={24} onClick={onCloseOverlay} />
-        </div>
-
-        <div className="seleted-count">
-          <span style={{ marginInlineEnd: '5px' }}>{selectedMessageIds.length}</span>
-          <span>{window.i18n('selected')}</span>
-        </div>
-      </Flex>
-
-      <div className="button-group">
-        {!isOnlyServerDeletable && (
-          <BchatButton
-            buttonType={BchatButtonType.Medium}
-            buttonColor={BchatButtonColor.Danger}
-            text={deleteMessageButtonText}
-            onClick={onDeleteSelectedMessages}
-            style={{ borderRadius: '40px', background: darkMode ? 'var(--pal-131313)' : '' }}
-          />
-        )}
-        {canDeleteEveryone && (
-          <BchatButton
-            buttonType={BchatButtonType.Medium}
-            buttonColor={BchatButtonColor.Red}
-            text={deleteForEveryoneMessageButtonText}
-            onClick={onDeleteSelectedMessagesForEveryone}
-            style={{ borderRadius: '40px' }}
-          />
-        )}
-      </div>
+            )}
+          </div>
+          <div className="selection-bar__dismiss">
+            <BchatIconButton
+              iconType="x"
+              iconSize={12}
+              iconColor="var(--pal-t-acacac)"
+              onClick={() => setShowDeleteOptions(false)}
+            />
+          </div>
+        </>
+      )}
     </div>
   );
 };
@@ -285,7 +245,7 @@ const ExpirationLength = (props: { expirationSettingName?: string; expirationSho
   return (
     <div className="module-conversation-header__expiration">
       <div className="module-conversation-header__expiration__clock-icon" />
-      {/* dark (Figma 1:7726): stopwatch with the short setting ("30m") over its lower right */}
+      {/* Figma 1:7726: stopwatch with the short setting ("30m") over its lower right */}
       <span className="expiration-badge" aria-hidden="true">
         <BchatIcon iconType="stopwatch" iconSize={22} iconColor="var(--pal-t-ebebeb)" />
         <span className="expiration-badge__text">{props.expirationShort}</span>
@@ -441,8 +401,8 @@ const ConversationHeaderTitle = () => {
     const count = String(memberCount);
     memberCountText = i18n('members', [count]);
   }
-  // verified BNS holder: "BNS" chip with the green verified mark after the name (dark, Figma
-  // 5296:21072); the mark is hidden in light
+  // verified BNS holder: "BNS" chip with the green verified mark after the name (Figma
+  // 5296:21072)
   const bnsTag = convoProps?.isBnsHolder ? (
     <span className="bns-tag">
       BNS

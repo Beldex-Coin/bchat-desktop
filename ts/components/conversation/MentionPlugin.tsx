@@ -19,15 +19,12 @@ export default function MentionPlugin({
   renderSuggestion,
   containerRef,
   draft,
-  darkMode,
   isSelected,
 }: {
   fetchUsers: (query: string) => Promise<any[]>;
   renderSuggestion: (user: any) => React.ReactNode;
   containerRef: React.RefObject<HTMLDivElement>;
   draft:string;
-  // dark theme (Figma 71:12012): the list spans the input box, left edges aligned
-  darkMode?: boolean;
   // members already mentioned in the draft get the highlighted row + ticked box
   isSelected?: (user: any) => boolean;
 }) {
@@ -36,7 +33,7 @@ export default function MentionPlugin({
   const [show, setShow] = useState(false);
   const [position, setPosition] = useState({ top: 0, left: 0 });
   const dropdownRef = useRef<HTMLDivElement>(null);
-  // dark: after a pick the list stays open so more members can be ticked, until the user types,
+  // After a pick the list stays open so more members can be ticked, until the user types,
   // moves the caret, clicks outside the list or presses Escape
   const pinnedRef = useRef(false);
   const MENTION_PICK_TAG = 'mention-pick';
@@ -45,11 +42,11 @@ export default function MentionPlugin({
     const container = containerRef.current;
     if (!container) return;
 
-    // dark: line the list up with the whole input box, not the text area inside it
-    const anchor = (darkMode && container.closest('.send-message-input')) || container;
+    // Line the list up with the whole input box, not the text area inside it
+    const anchor = container.closest('.send-message-input') || container;
     const rect = anchor.getBoundingClientRect();
 
-    const left = darkMode ? rect.left : rect.left + 10;
+    const left = rect.left;
     const top = rect.top; 
 
     setPosition({
@@ -185,12 +182,8 @@ export default function MentionPlugin({
     });
   }, [editor, fetchUsers]);
 
-  // dark: keep the list open with every member listed again after a pick
+  // Keep the list open with every member listed again after a pick
   const keepOpenAfterPick = () => {
-    if (!darkMode) {
-      setShow(false);
-      return;
-    }
     pinnedRef.current = true;
     void fetchUsers('').then((res: any) => {
       if (pinnedRef.current) {
@@ -200,7 +193,7 @@ export default function MentionPlugin({
   };
 
   useEffect(() => {
-    if (!show || !darkMode) {
+    if (!show) {
       return undefined;
     }
     const close = () => {
@@ -223,7 +216,7 @@ export default function MentionPlugin({
       document.removeEventListener('mousedown', onMouseDown);
       document.removeEventListener('keydown', onKeyDown);
     };
-  }, [show, darkMode]);
+  }, [show]);
 
   const insertMention = (user: any) => {
     editor.update(() => {
@@ -245,7 +238,7 @@ export default function MentionPlugin({
     keepOpenAfterPick();
   };
 
-  // Clicking a member that is already mentioned (ticked row, dark theme) takes the mention out
+  // Clicking a member that is already mentioned (ticked row) takes the mention out
   // again: every mention of that member is removed with the space typed after it, and so is the
   // "@..." that opened the list.
   const removeMention = (user: any) => {
@@ -310,12 +303,12 @@ export default function MentionPlugin({
         position: 'fixed',
         top: position.top,
         left: position.left,
-        width: darkMode ? 560 : 260,
+        width: 560,
         zIndex: 9999,
-        transform: darkMode ? 'translateY(calc(-100% - 7px))' : 'translateY(calc(-100% - 10px))',
+        transform: 'translateY(calc(-100% - 7px))',
       }}
-      // dark: keep the caret in the input while ticking several members
-      onMouseDown={darkMode ? e => e.preventDefault() : undefined}
+      // Keep the caret in the input while ticking several members
+      onMouseDown={e => e.preventDefault()}
     >
       {results.map((user: any) => (
         <div

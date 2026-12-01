@@ -36,7 +36,6 @@ import styled from 'styled-components';
 import IncomingMsgTailIcon from '../../../icon/IncomingMsgTailIcon';
 import OutgoingMsgTailIcon from '../../../icon/OutgoingMsgTailIcon';
 import { OutgoingMessageStatus } from './OutgoingMessageStatus';
-import { isNewDesign } from '../../../../theme/newDesign';
 
 
 export type MessageContentSelectorProps = Pick<
@@ -126,7 +125,6 @@ export const MessageContent = (props: Props) => {
       getMessageContentSelectorProps(state as any, props.messageId)
     );
   const statusProps = useSelector(state => getMessageStatusProps(state as any, props.messageId));
-  const isDark = isNewDesign();
   const [isMessageVisible, setMessageIsVisible] = useState(false);
   const scrollToLoadedMessage = useContext(ScrollToLoadedMessageContext);
   const [imageBroken, setImageBroken] = useState(false);
@@ -295,8 +293,8 @@ export const MessageContent = (props: Props) => {
     {isTailVisible &&!isIncoming && <StyledSvgWrapper className="msg-tail" style={{insetInlineEnd:0}}>
       <OutgoingMsgTailIcon/>
     </StyledSvgWrapper> }  
-    {/* Dark theme: status + time under the bubble instead of inside it */}
-    {isDark && !props.isDetailView && (
+    {/* Status + time under the bubble instead of inside it */}
+    {!props.isDetailView && (
       <div className={classNames('msg-meta', `msg-meta--${direction}`)}>
         {!isIncoming && (
           <OutgoingMessageStatus

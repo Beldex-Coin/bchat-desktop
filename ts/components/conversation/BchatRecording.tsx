@@ -2,16 +2,13 @@ import React from 'react';
 import classNames from 'classnames';
 import moment from 'moment';
 
-import { BchatIcon, BchatIconButton } from '../icon';
+import { BchatIcon } from '../icon';
 import autoBind from 'auto-bind';
 import MicRecorder from 'mic-recorder-to-mp3';
-import styled from 'styled-components';
 import { Constants } from '../../bchat';
 import { ToastUtils } from '../../bchat/utils';
 import { DEFAULT_MIN_AUDIO_MEMORY_SIZE, MAX_ATTACHMENT_FILESIZE_BYTES } from '../../bchat/constants';
 import { SendMessageButton } from './composition/CompositionButtons';
-import StopIcon from '../icon/StopIcon';
-import { CustomIconButton } from '../icon/CustomIconButton';
 import { updateIsCurrentlyRecording } from '../../state/ducks/userConfig';
 import { BchatQuotedMessageComposition } from './BchatQuotedMessageComposition';
 
@@ -19,8 +16,7 @@ interface Props {
   onExitVoiceNoteView: () => void;
   onLoadVoiceNoteView: () => void;
   sendVoiceMessage: (audioBlob: Blob) => Promise<void>;
-  darkMode?: boolean;
-  // dark theme: the composer's attach button, kept at the start of the bar while recording
+  // The composer's attach button, kept at the start of the bar while recording
   attachmentButton?: React.ReactNode;
 }
 
@@ -38,27 +34,6 @@ interface State {
 function getTimestamp() {
   return Date.now() / 1000;
 }
-
-// interface StyledFlexWrapperProps {
-//   marginHorizontal: string;
-// }
-
-/**
- * Generic wrapper for quickly passing in theme constant values.
- */
-const StyledFlexWrapper = styled.div`
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  // width:100%;
-  justify-content: space-between;
-  width: 65px;
-  .bchat-icon-button{
-    border-radius:30px;
-  }
-  
-  }
-`;
 
 export class BchatRecording extends React.Component<Props, State> {
   private recorder?: any;
@@ -102,7 +77,6 @@ export class BchatRecording extends React.Component<Props, State> {
     const hasRecordingAndPaused = !isRecording && !isPlaying;
     const hasRecording = !!this.audioElement?.duration && this.audioElement?.duration > 0;
     const actionPauseAudio = !isRecording && !isPaused && isPlaying;
-    const actionDefault = !isRecording && !hasRecordingAndPaused && !actionPauseAudio;
 
     // if we are recording, we base the time recording on our state values
     // if we are playing ( audioElement?.currentTime is !== 0, use that instead)
@@ -127,166 +101,80 @@ export class BchatRecording extends React.Component<Props, State> {
 
     const actionPauseFn = isPlaying ? this.pauseAudio : this.stopRecordingStream;
 
-    if (this.props.darkMode) {
-      // Dark theme (Figma 1:44434 recording, 1:44968 recorded): one bar with the status on the left
-      // (red record dot + timer / mic + position) and square outlined actions on the right.
-      return (
-        <div role="main" className="bchat-recording voice-recorder" tabIndex={0} onKeyDown={this.onKeyDown}>
-          <div className="send-message-input">
-            <BchatQuotedMessageComposition />
-            <div className="voice-recorder__bar">
-              {this.props.attachmentButton}
-              <div className="voice-recorder__status">
-                {isRecording ? (
-                  <>
-                    <BchatIcon iconType="recordingDot" iconSize={18} iconColor="var(--pal-t-ff3e3e)" />
-                    <span className="voice-recorder__time">{displayTimeString}</span>
-                  </>
-                ) : hasRecording ? (
-                  <>
-                    <BchatIcon iconType="recordMicrophone" iconSize={20} iconColor="var(--pal-t-ebebeb)" />
-                    <span className="voice-recorder__time">
-                      {displayTimeString + remainingTimeString}
-                    </span>
-                  </>
-                ) : null}
-              </div>
-              <div className="voice-recorder__actions">
-                {!isRecording && (
-                  <button
-                    type="button"
-                    className="voice-recorder__btn"
-                    aria-label={window.i18n('delete')}
-                    onClick={this.onDeleteVoiceMessage}
-                  >
-                    <BchatIcon iconType="trash" iconSize={20} iconColor="var(--pal-t-ff3e3e)" />
-                  </button>
-                )}
-                {isRecording && (
-                  <button
-                    type="button"
-                    className="voice-recorder__btn voice-recorder__btn--light"
-                    onClick={actionPauseFn}
-                  >
-                    {/* Figma 5296:20839: the dotted two-bar pause glyph */}
-                    <BchatIcon iconType="pause" iconSize={16} iconColor="var(--pal-t-ebebeb)" />
-                  </button>
-                )}
-                {actionPauseAudio && hasRecording && (
-                  <button
-                    type="button"
-                    className="voice-recorder__btn voice-recorder__btn--light"
-                    onClick={actionPauseFn}
-                  >
-                    <BchatIcon iconType="pause" iconSize={16} iconColor="var(--pal-t-ebebeb)" />
-                  </button>
-                )}
-                {hasRecordingAndPaused && hasRecording && (
-                  <button
-                    type="button"
-                    className="voice-recorder__btn voice-recorder__btn--play"
-                    onClick={() => void this.playAudio()}
-                  >
-                    <BchatIcon iconType="recordPlay" iconSize={20} iconColor="var(--pal-t-00bc33)" />
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-          <div
-            className={classNames(
-              'send-message-button',
-              !hasRecording && !isRecording && 'delete-button'
-            )}
-          >
-            {!isRecording && hasRecording && (
-              <SendMessageButton name="Send" onClick={this.onSendVoiceMessage} />
-            )}
-          </div>
-        </div>
-      );
-    }
-
+    // Figma 1:44434 recording, 1:44968 recorded): one bar with the status on the left
+    // (red record dot + timer / mic + position) and square outlined actions on the right.
     return (
-      <div role="main" className="bchat-recording" tabIndex={0} onKeyDown={this.onKeyDown}>
-      <div  className="send-message-input">
-        <BchatQuotedMessageComposition />
-        <div className="bchat-recording-box">
-
-          {hasRecording && !isRecording ? (
-            <div className={classNames('bchat-recording--timer', !isRecording && 'playback-timer')}>
-              <div className='bchat-recording--timer-micIcon'>
-                <BchatIcon
-                  iconType="recordMicrophone"
-                  iconSize={20}
-                // onClick={actionPauseFn}
-                // iconColor="#277AFB"
-                />
-              </div>
-              {displayTimeString + remainingTimeString}
+      <div role="main" className="bchat-recording voice-recorder" tabIndex={0} onKeyDown={this.onKeyDown}>
+        <div className="send-message-input">
+          <BchatQuotedMessageComposition />
+          <div className="voice-recorder__bar">
+            {this.props.attachmentButton}
+            <div className="voice-recorder__status">
+              {isRecording ? (
+                <>
+                  <BchatIcon iconType="recordingDot" iconSize={18} iconColor="var(--pal-t-ff3e3e)" />
+                  <span className="voice-recorder__time">{displayTimeString}</span>
+                </>
+              ) : hasRecording ? (
+                <>
+                  <BchatIcon iconType="recordMicrophone" iconSize={20} iconColor="var(--pal-t-ebebeb)" />
+                  <span className="voice-recorder__time">
+                    {displayTimeString + remainingTimeString}
+                  </span>
+                </>
+              ) : null}
             </div>
-          ) : null}
-
-          <div>
-             { isRecording ? (
-              <div className={classNames('bchat-recording--timer')}>
-                <div className="bchat-recording--timer-wrapper">
-                  <div className="bchat-recording--timer-light" />
-                </div>
-                {displayTimeString}
-              </div>
-            ) : null}
-          </div>
-          <div className="bchat-recording--actions">
-            <StyledFlexWrapper>
-              {actionPauseAudio  && hasRecording && (
-                <BchatIconButton
-                  iconType="pause"
-                  iconSize="medium"
-                  onClick={actionPauseFn}
-                  iconColor="#277AFB"
-                />
-              )}
-              {hasRecordingAndPaused &&  (
-                <BchatIconButton
-                  iconType="play"
-                  iconSize={14}
-                  onClick={()=>hasRecording && this.playAudio()}
-                  iconColor="var(--pal-t-f0f0f0)"
-                  btnBgColor="var(--pal-108d32)"
-                  padding="8px"
-                />
-              )}  
-              {!isRecording  && (
-                <BchatIconButton
-                  iconType="delete"
-                  iconSize="medium"
+            <div className="voice-recorder__actions">
+              {!isRecording && (
+                <button
+                  type="button"
+                  className="voice-recorder__btn"
+                  aria-label={window.i18n('delete')}
                   onClick={this.onDeleteVoiceMessage}
-                  iconColor="var(--pal-t-f0f0f0)"
-                  btnBgColor="var(--pal-ff3e3e)"
-                  padding="5px"
-                />
+                >
+                  <BchatIcon iconType="trash" iconSize={20} iconColor="var(--pal-t-ff3e3e)" />
+                </button>
               )}
-            </StyledFlexWrapper>
-
-            {actionDefault && <BchatIconButton iconType="microphone" iconSize={'huge'} />}
+              {isRecording && (
+                <button
+                  type="button"
+                  className="voice-recorder__btn voice-recorder__btn--light"
+                  onClick={actionPauseFn}
+                >
+                  {/* Figma 5296:20839: the dotted two-bar pause glyph */}
+                  <BchatIcon iconType="pause" iconSize={16} iconColor="var(--pal-t-ebebeb)" />
+                </button>
+              )}
+              {actionPauseAudio && hasRecording && (
+                <button
+                  type="button"
+                  className="voice-recorder__btn voice-recorder__btn--light"
+                  onClick={actionPauseFn}
+                >
+                  <BchatIcon iconType="pause" iconSize={16} iconColor="var(--pal-t-ebebeb)" />
+                </button>
+              )}
+              {hasRecordingAndPaused && hasRecording && (
+                <button
+                  type="button"
+                  className="voice-recorder__btn voice-recorder__btn--play"
+                  onClick={() => void this.playAudio()}
+                >
+                  <BchatIcon iconType="recordPlay" iconSize={20} iconColor="var(--pal-t-00bc33)" />
+                </button>
+              )}
+            </div>
           </div>
-          {isRecording && (
-            // <BchatIconButton
-            //   iconType="stop"
-            //   iconSize="medium"
-            //   iconColor={'#FF4538'}
-            //   onClick={actionPauseFn}
-            // />
-            <CustomIconButton customIcon={<StopIcon iconSize={30} />} onClick={actionPauseFn} />
+        </div>
+        <div
+          className={classNames(
+            'send-message-button',
+            !hasRecording && !isRecording && 'delete-button'
           )}
-        </div>
-        </div>
-        <div className={classNames('send-message-button',!hasRecording && !isRecording && 'delete-button' )}>
+        >
           {!isRecording && hasRecording && (
             <SendMessageButton name="Send" onClick={this.onSendVoiceMessage} />
-          ) 
-          }
+          )}
         </div>
       </div>
     );

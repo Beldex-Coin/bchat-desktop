@@ -24,7 +24,6 @@ import {
 } from './message/message-content/QuotedCode';
 import { useConversationUsernameOrShorten, useIsPrivate } from '../../hooks/useParamSelector';
 import { UserUtils } from '../../bchat/utils';
-import { isNewDesign } from '../../theme/newDesign';
 
 const QuotedMessageComposition = styled.div`
   width: 100%;
@@ -132,11 +131,10 @@ export const BchatQuotedMessageComposition = () => {
   const iconType = getIconType();
 
   const isGroupConversation = !useIsPrivate(quotedMessageProps?.convoId);
-  const isDark = isNewDesign();
   const authorName = useConversationUsernameOrShorten(quotedMessageProps?.author);
-  // dark, group chats (Figma 5296:5877): who wrote the quoted message, above its text
+  // group chats (Figma 5296:5877): who wrote the quoted message, above its text
   const quotedAuthor =
-    isDark && isGroupConversation && quotedMessageProps?.author
+    isGroupConversation && quotedMessageProps?.author
       ? UserUtils.isUsFromCache(quotedMessageProps.author)
         ? window.i18n('you')
         : authorName

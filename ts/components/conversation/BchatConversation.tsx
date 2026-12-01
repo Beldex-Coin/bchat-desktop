@@ -40,7 +40,7 @@ import { MIME } from '../../types';
 import { AttachmentTypeWithPath } from '../../types/Attachment';
 import { arrayBufferToObjectURL, AttachmentUtil, GoogleChrome } from '../../util';
 import { BchatButton, BchatButtonColor, BchatButtonType } from '../basic/BchatButton';
-import { AddNewContactInEmptyConvo, MessageView } from '../MainViewController';
+import { MessageView } from '../MainViewController';
 import { ConversationHeaderWithDetails, SelectionOverlay } from './ConversationHeader';
 // import { MessageDetail } from './message/message-item/MessageDetail';
 import {
@@ -62,7 +62,6 @@ import { BchatIcon } from '../icon';
 import styled from 'styled-components';
 import { ReactListModal } from '../dialog/ReactListModal';
 import { ProfileInfo } from '../BchatProfileInfo';
-import { isNewDesign } from '../../theme/newDesign';
 
 interface State {
   isDraggingFile: boolean;
@@ -202,21 +201,13 @@ export class BchatConversation extends React.Component<Props, State> {
         updateConfirmModal({
           title: window.i18n('warning'),
           message: window.i18n('warnSeedInMessage'),
-          okTheme: isNewDesign() ? BchatButtonColor.Primary : BchatButtonColor.Danger,
+          okTheme: BchatButtonColor.Primary,
           okText: window.i18n('send'),
           iconShow: true,
-          // dark: Figma 1:25893 amber warning triangle
+          // Figma 1:25893 amber warning triangle
           customIcon:
-            isNewDesign() ? (
+            (
               <BchatIcon iconType="warning" iconSize={26} iconColor="var(--pal-t-f0af13)" />
-            ) : (
-              <BchatIcon
-                iconType="warningCircle"
-                iconSize={30}
-                iconColor="var(--pal-t-f0af13)"
-                clipRule="evenodd"
-                fillRule="evenodd"
-              />
             ),
           onClickOk: () => {
             void sendAndScroll();
@@ -252,11 +243,11 @@ export class BchatConversation extends React.Component<Props, State> {
       reactListModalstate,
     } = this.props;
     const selectionMode = selectedMessages.length > 0;
-    // dark: while the Social Group overlay is open the main view shows its illustration (Figma 4:839)
-    if (isNewDesign() && focusedSection === SectionType.Opengroup) {
+    // While the Social Group overlay is open the main view shows its illustration (Figma 4:839)
+    if (focusedSection === SectionType.Opengroup) {
       return <MessageView variant="social" />;
     }
-    if (isNewDesign() && focusedSection === SectionType.Closedgroup) {
+    if (focusedSection === SectionType.Closedgroup) {
       return <MessageView variant="secret" />;
     }
     if (
@@ -265,9 +256,9 @@ export class BchatConversation extends React.Component<Props, State> {
       focusedSection !== SectionType.Opengroup &&
       focusedSection !== SectionType.NewChat
     ) {
-      // dark: the new-chat form lives in the left pane (LeftPaneMessageSection), so the main view
+      // The new-chat form lives in the left pane (LeftPaneMessageSection), so the main view
       // only shows the illustration + privacy note (Figma 1:56419)
-      return isNewDesign() ? <MessageView /> : <AddNewContactInEmptyConvo />;
+      return <MessageView />;
     }
     if (!selectedConversation || !messagesProps) {
       // return an empty message view

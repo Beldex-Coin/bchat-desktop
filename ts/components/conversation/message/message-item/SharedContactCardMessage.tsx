@@ -36,7 +36,6 @@ import { updateConfirmModal } from '../../../../state/ducks/modalDialog';
 import { BchatButtonColor } from '../../../basic/BchatButton';
 import { useConversationBnsHolder } from '../../../../hooks/useParamSelector';
 import { SpacerSM } from '../../../basic/Text';
-import { isNewDesign } from '../../../../theme/newDesign';
 
 export const SharedContactCardMessage = (props: PropsForSharedContact) => {
   const {
@@ -58,9 +57,6 @@ export const SharedContactCardMessage = (props: PropsForSharedContact) => {
 
   const quotedMessageToAnimate = useSelector(getQuotedMessageToAnimate);
   const shouldHighlightMessage = useSelector(getShouldHighlightMessage);
-  // the old light design tinted an incoming card in More Info; the new design keeps the chat bubble
-  const isDarkAndMoreInfo = !isNewDesign() && isDetailView && contentProps?.direction === 'incoming';
-  const isDarkTheme = isNewDesign();
   const isQuotedMessageToAnimate = quotedMessageToAnimate === props.messageId;
   const sharedContactNameList: string[] = JSON.parse(name || '[]');
   const sharedContactAddressList: string[] = JSON.parse(address || '[]');
@@ -181,7 +177,6 @@ export const SharedContactCardMessage = (props: PropsForSharedContact) => {
           <div className={classNames(`inviteWrapper-${contentProps?.direction}`)}>
             <SharedContactWrapper
               className={classNames(classes)}
-              isDarkAndMoreInfo={isDarkAndMoreInfo}
             >
               <ContactMessageWrapper>
                 <MessageQuote messageId={props.messageId} />
@@ -199,9 +194,9 @@ export const SharedContactCardMessage = (props: PropsForSharedContact) => {
                           />
                         {userName}
                       </UserNameWrapper>
-                      {/* dark (Figma 5296:48164): several contacts show only "Liya and 2 others" - the
+                      {/* Figma 5296:48164: several contacts show only "Liya and 2 others" - the
                           first contact's BChat ID would read as if it were the only one */}
-                      {!(isDarkTheme && sharedContactNameList.length > 1) && (
+                      {!(sharedContactNameList.length > 1) && (
                         <span
                           className="group-type"
                           style={{ fontSize: `${FontSizeChanger(14)}px`, marginTop: '5px' }}
@@ -216,8 +211,8 @@ export const SharedContactCardMessage = (props: PropsForSharedContact) => {
                 <SpacerSM />
                 {!isDetailView && (
                   <div className={classNames('timeStamp', `timeStamp-${contentProps?.direction}`)}>
-                    {/* dark: the delivery status (sending / sent / read) beside the time, like other messages */}
-                    {isDarkTheme && contentProps?.direction === 'outgoing' && (
+                    {/* The delivery status (sending / sent / read) beside the time, like other messages */}
+                    {contentProps?.direction === 'outgoing' && (
                       <OutgoingMessageStatus underBubble={true} status={selected?.status} dataTestId="msg-status-outgoing" />
                     )}
                     <bdi>{moment(contentProps?.timestamp).format('hh:mm A')}</bdi>
@@ -284,9 +279,8 @@ const Wrapper = styled.div`
   }
 `;
 
-const SharedContactWrapper = styled.div<{ isDarkAndMoreInfo?: boolean }>`
+const SharedContactWrapper = styled.div`
   padding: 0;
-  background-color: ${props => (props.isDarkAndMoreInfo ? 'var(--pal-t-202329)' : '')};
   cursor: unset !important;
   .group-details {
     cursor: unset !important;

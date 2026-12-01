@@ -17,7 +17,6 @@ import React from 'react';
 import { updateConfirmModal } from '../state/ducks/modalDialog';
 import { BchatButtonColor } from '../components/basic/BchatButton';
 import SaveToStorageIcon from '../components/icon/SaveToStorageIcon';
-import { isNewDesign } from '../theme/newDesign';
 
 /**
  * The logic for sending attachments is as follow:
@@ -395,16 +394,9 @@ type SaveAttachmentArgs = {
 };
 
 /**
- * Dark theme asks first (Figma 5296:11054 "Save to Storage?" - downloads folder icon, No / Yes);
- * the light theme saves straight away as before.
+ * Asks first (Figma 5296:11054 "Save to Storage?" - downloads folder icon, No / Yes).
  */
 export const saveAttachmentToDisk = async (args: SaveAttachmentArgs) => {
-  const isDark = isNewDesign();
-  if (!isDark) {
-    await saveAttachmentToDiskWithoutConfirm(args);
-    return;
-  }
-
   const onClickClose = () => {
     window.inboxStore?.dispatch(updateConfirmModal(null));
   };

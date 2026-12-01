@@ -16,7 +16,6 @@ import {
   removeStagedAttachmentInConversation,
 } from '../../state/ducks/stagedAttachments';
 import { getSelectedConversationKey } from '../../state/selectors/conversations';
-import { isNewDesign } from '../../theme/newDesign';
 
 type Props = {
   attachments: Array<AttachmentType>;
@@ -29,7 +28,6 @@ const IMAGE_HEIGHT = 120;
 
 export const StagedAttachmentList = (props: Props) => {
   const { attachments, onAddAttachment, onClickAttachment } = props;
-  const darkMode = isNewDesign();
 
   const dispatch = useDispatch();
   const conversationKey = useSelector(getSelectedConversationKey);
@@ -72,9 +70,9 @@ export const StagedAttachmentList = (props: Props) => {
             const { contentType } = attachment;
             if (isImageTypeSupported(contentType) || isVideoTypeSupported(contentType)) {
               const imageKey = getUrl(attachment) || attachment.fileName || index;
-              // dark: any staged image / video opens the big preview (Figma 1:49963)
+              // Any staged image / video opens the big preview (Figma 1:49963)
               const clickCallback =
-                attachments.length > 1 || darkMode ? onClickAttachment : undefined;
+                onClickAttachment;
 
               return (
                 <Image
@@ -110,7 +108,7 @@ export const StagedAttachmentList = (props: Props) => {
             );
           })}
         </div>
-        {allVisualAttachments ? <StagedPlaceholderAttachment onClick={onAddAttachment}  darkMode={darkMode} /> : null}
+        {allVisualAttachments ? <StagedPlaceholderAttachment onClick={onAddAttachment} /> : null}
       </div>
     </div>
   );

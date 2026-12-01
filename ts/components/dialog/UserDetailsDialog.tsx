@@ -12,7 +12,6 @@ import { SpacerLG, SpacerMD, SpacerSM } from '../basic/Text';
 import { BchatWrapperModal } from '../BchatWrapperModal';
 import { Flex } from '../basic/Flex';
 import { BchatIconButton } from '../icon';
-import { isNewDesign } from '../../theme/newDesign';
 
 type Props = {
   conversationId: string;
@@ -24,10 +23,9 @@ type Props = {
 export const UserDetailsDialog = (props: Props) => {
   // const [isEnlargedImageShown, setIsEnlargedImageShown] = useState(false);
   const convo = getConversationController().get(props.conversationId);
-  const isDark = isNewDesign();
   // group admin (opened from their message in a group): the crown on the picture's corner and the
   // green ADMIN tag under the name
-  const showAdmin = isDark && !!props.isAdmin;
+  const showAdmin = !!props.isAdmin;
   // const size = isEnlargedImageShown ? AvatarSize.HUGE : AvatarSize.XL;
   function closeDialog() {
     window.inboxStore?.dispatch(updateUserDetailsModal(null));

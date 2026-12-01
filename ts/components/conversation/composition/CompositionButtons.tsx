@@ -4,10 +4,8 @@ import { BchatToolTip } from '../../leftpane/ActionsPanel';
 import MicrophoneIcon from '../../icon/MicrophoneIcon';
 import { CustomIconButton } from '../../icon/CustomIconButton';
 import PaperPlaneIcon from '../../icon/PaperPlaneIcon';
-import { isNewDesign } from '../../../theme/newDesign';
 
 export const AddStagedAttachmentButton = (props: { onClick: () => void }) => {
-  const darkMode = isNewDesign();
   return (
     <div
       className="attachment-box"
@@ -17,19 +15,13 @@ export const AddStagedAttachmentButton = (props: { onClick: () => void }) => {
       onClick={props.onClick}
     >
       <BchatToolTip effect="solid" />
-      {darkMode ? (
-        // Dark theme (Figma 5296:30566 "Attach"): the "Add New" glyph - a thin outlined square with a
-        // "+" in it - on its own, no box behind it (the box only appears on hover / menu open)
-        <svg className="attachment-box__glyph" viewBox="-0.4 -0.4 12.57 12.57" aria-hidden="true">
-          <path
-            fillRule="evenodd"
-            d="M0 0V11.769H11.769V0H0ZM0.692 0.692H11.077V11.077H0.692V0.692ZM5.525 2.783V5.538H2.769V6.231H5.525V8.986H6.217V6.231H8.973V5.538H6.217V2.783H5.525Z"
-            fill="currentColor"
-          />
-        </svg>
-      ) : (
-        <BchatIcon iconSize={24} iconType="attachment" iconColor="var(--color-icon)" />
-      )}
+      <svg className="attachment-box__glyph" viewBox="-0.4 -0.4 12.57 12.57" aria-hidden="true">
+        <path
+          fillRule="evenodd"
+          d="M0 0V11.769H11.769V0H0ZM0.692 0.692H11.077V11.077H0.692V0.692ZM5.525 2.783V5.538H2.769V6.231H5.525V8.986H6.217V6.231H8.973V5.538H6.217V2.783H5.525Z"
+          fill="currentColor"
+        />
+      </svg>
     </div>
   );
 };
@@ -49,14 +41,13 @@ export const StartRecordingButton = (props: { onClick: () => void }) => {
 // eslint-disable-next-line react/display-name
 export const ToggleEmojiButton = React.forwardRef<HTMLDivElement, { onClick: () => void }>(
   (props, ref) => {
-    const darkMode = isNewDesign();
     return (
       <BchatIconButton
-        // dark (suggestion 9037:52750): the square smiley, a little bigger than the attach box glyph
-        iconType={darkMode ? 'emojiSquare' : 'emoji'}
+        // Figma suggestion 9037:52750: the square smiley, a little bigger than the attach box glyph
+        iconType={'emojiSquare'}
         ref={ref}
         iconColor="var(--pal-t-acacac)"
-        iconSize={darkMode ? 24 : 'huge'}
+        iconSize={24}
         // borderRadius="300px"
      
         // iconPadding="6px"
@@ -68,33 +59,16 @@ export const ToggleEmojiButton = React.forwardRef<HTMLDivElement, { onClick: () 
 );
 
 export const SendMessageButton = (props: { onClick: () => void; name?: string}) => {
-  const darkMode = isNewDesign();
-  if (darkMode) {
-    // Dark theme (Figma 5296:20844): the paper plane on the 60px light square
-    return (
-      <div
-        className="send-plane"
-        role="button"
-        aria-label={window.i18n('send')}
-        data-testid="send-message-button"
-        onClick={props.onClick}
-      >
-        <PaperPlaneIcon size={34} />
-      </div>
-    );
-  }
+  // Figma 5296:20844: the paper plane on the 60px light square
   return (
-    <div  onClick={props.onClick}>
-        <BchatIconButton
-          iconType="send"
-          flipInRtl={true}
-          // iconColor="#fff"
-          iconSize={30}
-          padding="15px 13px"
-          onClick={props.onClick}
-          
-          dataTestId="send-message-button"
-        />
+    <div
+      className="send-plane"
+      role="button"
+      aria-label={window.i18n('send')}
+      data-testid="send-message-button"
+      onClick={props.onClick}
+    >
+      <PaperPlaneIcon size={34} />
     </div>
   );
 };

@@ -13,7 +13,6 @@ import { BchatSettingsItemWrapper } from './BchatSettingListItem';
 import { useDispatch } from 'react-redux';
 import { SettingMiniModal } from '../../state/ducks/modalDialog';
 import { BchatIcon } from '../icon';
-import { isNewDesign } from '../../theme/newDesign';
 
 const fontSizeOptions = () => [
     { value: 'Small', label: window.i18n('small') },
@@ -39,7 +38,6 @@ export const ChangeChatFontSetting = (props: { onSliderChange?: (value: number) 
     // const zoomSize=options.filter((item)=>item.value===currentValueFromSettings)
     const [value, setValue] = useState(currentValueFromSettings);
     const dispatch = useDispatch();
-    const isDark = isNewDesign();
 
     const handleSlider = (valueToForward: any) => {
         props?.onSliderChange?.(valueToForward);
@@ -70,16 +68,12 @@ export const ChangeChatFontSetting = (props: { onSliderChange?: (value: number) 
                 <div>
                     {fontSizeOptions().find(option => option.value === value)?.label ?? window.i18n('small')}
                 </div>
-                {isDark ? (
-                    <BchatIcon
-                        iconSize={20}
-                        iconType="chevronDown"
-                        strokeColor="var(--pal-t-ebebeb)"
-                        strokeWidth="1.125"
-                    />
-                ) : (
-                    <BchatIcon iconSize="small" iconType="chevron" iconRotation={270} flipInRtl={true} />
-                )}
+                <BchatIcon
+                      iconSize={20}
+                      iconType="chevronDown"
+                      strokeColor="var(--pal-t-ebebeb)"
+                      strokeWidth="1.125"
+                  />
             </div>
         </BchatSettingsItemWrapper>
     );

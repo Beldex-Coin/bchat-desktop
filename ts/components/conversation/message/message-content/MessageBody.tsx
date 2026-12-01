@@ -14,7 +14,6 @@ import { LinkPreviews } from '../../../../util/linkPreviews';
 import { BchatButtonColor } from '../../../basic/BchatButton';
 import { BchatIcon } from '../../../icon/BchatIcon';
 import React from 'react';
-import { isNewDesign } from '../../../../theme/newDesign';
 
 const linkify = LinkifyIt();
 
@@ -287,22 +286,19 @@ const Linkify = (props: LinkifyProps): JSX.Element => {
     const openLink = () => {
       void shell.openExternal(url);
     };
-    const isDark = isNewDesign();
 
     dispatch(
       updateConfirmModal({
         title: window.i18n('linkVisitWarningTitle'),
-        // dark (Figma 5296:6628): the link in #ebebeb on the grey message (the message is HTML, so
+        // Figma 5296:6628: the link in #ebebeb on the grey message (the message is HTML, so
         // the link's own characters are escaped)
-        message: isDark
-          ? window.i18n('linkVisitWarningMessage', [
+        message: window.i18n('linkVisitWarningMessage', [
               `<span class="confirm-highlight">${String(url)
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;')}</span>`,
-            ])
-          : window.i18n('linkVisitWarningMessage', url),
+            ]),
         okText: window.i18n('openLink'),
         cancelText: window.i18n('editMenuCopy'),
         showExitIcon: true,
@@ -316,10 +312,10 @@ const Linkify = (props: LinkifyProps): JSX.Element => {
         onClickCancel: () => {
           MessageInteraction.copyBodyToClipboard(url);
         },
-        // dark (Figma 5296:6640 / 5296:6647): the open-link arrow 11.3 -> 15px, the copy pages
+        // Figma 5296:6640 / 5296:6647: the open-link arrow 11.3 -> 15px, the copy pages
         // 13.1 -> 18px tall
-        okIcon: { icon: 'openLinkBtn', size: isDark ? 15 : 12 },
-        cancelIcon: { icon: 'copy', size: isDark ? 18 : 15 },
+        okIcon: { icon: 'openLinkBtn', size: 15 },
+        cancelIcon: { icon: 'copy', size: 18 },
       })
     );
   }, []);

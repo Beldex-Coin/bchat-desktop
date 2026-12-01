@@ -6,16 +6,14 @@ import {
   useConversationBnsHolder,
   useConversationUsernameOrShorten,
 } from '../hooks/useParamSelector';
-import CheckBoxTickIcon from './icon/CheckBoxTickIcon';
 import { BchatIcon } from './icon';
-import { isNewDesign } from '../theme/newDesign';
 
 
 export const MemberListItem = (props: {
   pubkey: string;
   isSelected: boolean;
   removeMem?:boolean;
-  // dark theme: the light Figma square checkboxes (Group Info add / remove members) instead of
+  // The light Figma square checkboxes (Group Info add / remove members) instead of
   // the green select box used by the other contact pickers
   lightCheckbox?: boolean;
   onlyList?: boolean;
@@ -54,7 +52,6 @@ export const MemberListItem = (props: {
   }
 
   const selectionValidation=removeMem? !onlyList && !isSelected :!onlyList  &&isSelected
-  const isDark = isNewDesign();
   return (
     <div
       className={classNames(
@@ -79,7 +76,7 @@ export const MemberListItem = (props: {
         <span className="bchat-member-item__name" style={{ marginInlineEnd: '5px' }}>
           {validateMemberName(memberName)}
         </span>
-        {isAdmin && isDark && (
+        {isAdmin && (
           // admin crown after the name (Figma crown)
           <span className="bchat-member-item__crown">
             <BchatIcon iconType="crown" iconSize={19} iconColor="#ffa200" />
@@ -88,7 +85,7 @@ export const MemberListItem = (props: {
       </div>
       {!onlyList && !isAdmin && (
         <span className={classNames('bchat-member-item__checkmark', selectionValidation && 'selected')}>
-          {isDark && (removeMem || lightCheckbox) ? (
+          {(removeMem || lightCheckbox) ? (
             // Add / remove members in Group Info (Figma 5296:31580): light outlined square, filled
             // light square with a cut-out tick when ticked
             <BchatIcon
@@ -96,8 +93,8 @@ export const MemberListItem = (props: {
               iconSize={selectionValidation ? 21 : 19}
               iconColor="var(--pal-t-ebebeb)"
             />
-          ) : isDark ? (
-            // Dark theme (Figma 1:8154): square box, green fill with a black tick when selected
+          ) : (
+            // Figma 1:8154: square box, green fill with a black tick when selected
             <span
               className={classNames(
                 'select-box',
@@ -109,10 +106,6 @@ export const MemberListItem = (props: {
                 <BchatIcon iconType="check" iconSize={14} strokeColor="var(--pal-t-0a0a0a)" strokeWidth="2" />
               )}
             </span>
-          ) : selectionValidation ? (
-            <CheckBoxTickIcon iconSize={26} />
-          ) : (
-            <BchatIcon iconType={'checkBox'} clipRule="evenodd" fillRule="evenodd" iconSize={26} />
           )}
         </span>
       )}

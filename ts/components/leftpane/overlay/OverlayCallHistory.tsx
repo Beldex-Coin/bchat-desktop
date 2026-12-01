@@ -19,7 +19,6 @@ import styled from 'styled-components';
 import { getHasIncomingCall, getHasOngoingCall } from '../../../state/selectors/call';
 import { callRecipient } from '../../../interactions/conversationInteractions';
 import { Avatar, AvatarSize } from '../../avatar/Avatar';
-import { isNewDesign } from '../../../theme/newDesign';
 
 const style: any = {
   'missed-call': {
@@ -165,11 +164,10 @@ const ContactList = (props: any) => {
 };
 
 const SearchEmptyScreen = () => {
-  const isDark = isNewDesign();
   return (
     <SearchEmptyWrapper>
       <Flex container={true} flexDirection="column" justifyContent="center" alignItems="center">
-        <ContactEmptyIcon isDark={isDark} />
+        <ContactEmptyIcon />
         <StyledSpan>{window.i18n('noContactsYet')}</StyledSpan>
       </Flex>
     </SearchEmptyWrapper>

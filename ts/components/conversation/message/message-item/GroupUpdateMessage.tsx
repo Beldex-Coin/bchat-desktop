@@ -9,7 +9,6 @@ import { ReadableMessage } from './ReadableMessage';
 import { arrayContainsUsOnly } from '../../../../models/message';
 import { useConversationsUsernameWithQuoteOrFullPubkey } from '../../../../hooks/useParamSelector';
 import { LottieAnimation } from '../../../basic/LottieAnimation';
-import { isNewDesign } from '../../../../theme/newDesign';
 
 // This component is used to display group updates in the conversation view.
 
@@ -87,9 +86,9 @@ export const GroupUpdateMessage = (props: PropsForGroupUpdate) => {
       <NotificationBubble notificationText={ChangeItem(change)} 
       // iconType="users" 
       />
-      {/* dark: a fresh "joined the group" notice gets a burst of confetti, once
+      {/* A fresh "joined the group" notice gets a burst of confetti, once
           (images/animations/Joined_Confetti.json) */}
-      {change.type === 'add' && isNewDesign() && Date.now() - (receivedAt || 0) < 60 * 1000 && (
+      {change.type === 'add' && Date.now() - (receivedAt || 0) < 60 * 1000 && (
         <LottieAnimation name="Joined_Confetti" loop={false} className="group-joined-confetti" />
       )}
     </ReadableMessage>

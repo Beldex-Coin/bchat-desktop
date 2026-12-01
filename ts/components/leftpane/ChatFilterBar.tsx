@@ -1,8 +1,6 @@
-import { useEffect } from 'react';
 import classNames from 'classnames';
 import { getConversationController } from '../../bchat/conversations';
 import { LottieAnimation } from '../basic/LottieAnimation';
-import { isNewDesign } from '../../theme/newDesign';
 
 export type ChatFilter = 'all' | 'social' | 'groups';
 
@@ -29,22 +27,9 @@ export function conversationMatchesFilter(conversationId: string, filter: ChatFi
 
 /**
  * All / Social / Groups pills above the Chats list (Figma node 28:9763).
- * Dark theme only: hidden in light theme, and it resets the filter to "all"
- * when the theme leaves dark so the list is never left filtered with no visible control.
  */
 export const ChatFilterBar = (props: { value: ChatFilter; onChange: (value: ChatFilter) => void }) => {
   const { value, onChange } = props;
-  const isDark = isNewDesign();
-
-  useEffect(() => {
-    if (!isDark && value !== 'all') {
-      onChange('all');
-    }
-  }, [isDark, value, onChange]);
-
-  if (!isDark) {
-    return null;
-  }
 
   return (
     <div className="chat-filters" role="tablist">
@@ -65,7 +50,7 @@ export const ChatFilterBar = (props: { value: ChatFilter; onChange: (value: Chat
 };
 
 /**
- * Dark theme: shown under the pills when "Social" or "Groups" has nothing in it (Figma 328:6136
+ * Shown under the pills when "Social" or "Groups" has nothing in it (Figma 328:6136
  * "empty_social"): just the two-bubble artwork, centred in the list area.
  */
 export const ChatFilterEmpty = (_props: { filter: ChatFilter }) => {

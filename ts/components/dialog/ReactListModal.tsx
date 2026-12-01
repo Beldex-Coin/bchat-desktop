@@ -32,7 +32,6 @@ import { BchatButton, BchatButtonColor, BchatButtonType } from '../basic/BchatBu
 import { getReactListDialog } from '../../state/selectors/modal';
 import { useConversationBnsHolder } from '../../hooks/useParamSelector';
 import { SpacerSM } from '../basic/Text';
-import { isNewDesign } from '../../theme/newDesign';
 
 interface Props {
   messageId: string;
@@ -199,7 +198,6 @@ const ReactionSenderItem = ({
   onRemove,
 }: ReactionSenderItemProps) => {
   const isBnsHolder = useConversationBnsHolder(sender);
-  const darkMode = isNewDesign();
   return (
     <StyledReactionSender
       className="react-list__row"
@@ -235,8 +233,8 @@ const ReactionSenderItem = ({
         >
           {emoji}
         </span>
-        {/* dark (Figma 5296:43796): small chamfered "Remove" chip right after your reaction */}
-        {sender === me && darkMode && (
+        {/* Figma 5296:43796: small chamfered "Remove" chip right after your reaction */}
+        {sender === me && (
           <button type="button" className="react-list__remove" onClick={() => onRemove(emoji)}>
             <BchatIcon iconType="trash" iconSize={14} iconColor="var(--pal-t-acacac)" />
             <span>{window.i18n('remove')}</span>
@@ -245,7 +243,7 @@ const ReactionSenderItem = ({
       </Flex>
 
       <Flex container alignItems="center">
-        {sender === me && !darkMode && (
+        {sender === me && false && (
           <BchatButton
             buttonType={BchatButtonType.BrandOutline}
             buttonColor={BchatButtonColor.Secondary}
@@ -286,7 +284,6 @@ export const ReactListModal = (props: Props): ReactElement => {
   const me = UserUtils.getOurPubKeyStrFromCache();
 
   const msgProps = useSelector((state: StateType) => getMessageReactsProps(state, messageId));
-  const darkMode = isNewDesign();
   const modalRef = useRef<HTMLDivElement | null>(null);
 
   const reactedDetailList = useMemo(() => {
@@ -398,7 +395,7 @@ export const ReactListModal = (props: Props): ReactElement => {
               flexDirection={'row'}
               alignItems={'center'}
               justifyContent="space-between"
-              bdColor={darkMode ? '#4b4b64' : 'var(--pal-t-acacac)'}
+              bdColor={'#4b4b64'}
             >
               <Flex container={true} flexDirection={'row'} alignItems={'center'}>
                 <StyledAllButton
@@ -420,7 +417,7 @@ export const ReactListModal = (props: Props): ReactElement => {
               <span className="light-only-inline">
                 <BchatIconButton iconType="x" iconSize={'large'} onClick={handleClose} />
               </span>
-              {/* dark: the square close used by the other sheets (Figma 5296:43701) */}
+              {/* The square close used by the other sheets (Figma 5296:43701) */}
               <button
                 type="button"
                 className="close-square react-list__close"

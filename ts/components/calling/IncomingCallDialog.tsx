@@ -8,10 +8,8 @@ import { CallManager } from '../../bchat/utils';
 import { callTimeoutMs } from '../../bchat/utils/calling/CallManager';
 import { getHasIncomingCall, getHasIncomingCallFrom } from '../../state/selectors/call';
 import { Avatar, AvatarSize } from '../avatar/Avatar';
-import { SpacerLG, SpacerSM } from '../basic/Text';
 import { BchatIcon } from '../icon';
 import { useModuloWithTripleDots } from '../../hooks/useModuloWithTripleDots';
-import { isNewDesign } from '../../theme/newDesign';
 
 
 export const CallWindow = styled.div`
@@ -27,34 +25,11 @@ export const CallWindow = styled.div`
   border: var(--bchat-border);
 `;
 
-const IncomingCallAvatarContainer = styled.div`
-    width: 134px;
-    margin: auto;
-`;
-const UserName = styled.div`
-  font-size: 24px;
-  font-style: normal;
-  font-weight: 500;
-  line-height: normal;
-  text-align: center;
-   padding: 0 0 1rem 0;
-`;
-const IncomingTxt = styled.div`
-  color: var(--color-hop-txt);
-  text-align: center;
-  font-family: Poppins;
-  font-size: 16px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: normal;
-`;
 export const IncomingCallDialog = () => {
   const hasIncomingCall = useSelector(getHasIncomingCall);
   const incomingCallFromPubkey = useSelector(getHasIncomingCallFrom);
   const isBnsHolder = useConversationBnsHolder(incomingCallFromPubkey);
-  const modulatedStr = useModuloWithTripleDots(window.i18n('incoming'), 3, 1000);
   const modulatedVoiceStr = useModuloWithTripleDots(window.i18n('incomingVoiceCall'), 3, 1000);
-  const isDark = isNewDesign();
 
   useEffect(() => {
     let timeout: NodeJS.Timeout;
@@ -96,97 +71,47 @@ export const IncomingCallDialog = () => {
   if (!hasIncomingCall || !incomingCallFromPubkey) {
      return null;
   }
-  if (isDark) {
-    return (
-      <div className="bchat-dialog modal">
-        <div className="bchat-modal incoming-call incoming-call--card">
-          <button
-            type="button"
-            className="close-square"
+  return (
+    <div className="bchat-dialog modal">
+      <div className="bchat-modal incoming-call incoming-call--card">
+        <button
+          type="button"
+          className="close-square"
+          onClick={handleDeclineIncomingCall}
+          aria-label={window.i18n('close')}
+        >
+          <BchatIcon
+            iconType="x"
+            iconSize={11}
+            iconColor="var(--pal-t-0b0b0b)"
+            fillRule="evenodd"
+            clipRule="evenodd"
+          />
+        </button>
+        <div className="incoming-call__avatar">
+          <Avatar size={AvatarSize.XL} pubkey={incomingCallFromPubkey} isBnsHolder={isBnsHolder} />
+        </div>
+        <div className="incoming-call__name">{from}</div>
+        <div className="incoming-call__status">{modulatedVoiceStr}</div>
+        <div className="incoming-call__actions">
+          <div
+            className="hangingBtn hangingBtn--decline"
+            role="button"
+            aria-label={window.i18n('reject')}
             onClick={handleDeclineIncomingCall}
-            aria-label={window.i18n('close')}
           >
-            <BchatIcon
-              iconType="x"
-              iconSize={11}
-              iconColor="var(--pal-t-0b0b0b)"
-              fillRule="evenodd"
-              clipRule="evenodd"
-            />
-          </button>
-          <div className="incoming-call__avatar">
-            <Avatar size={AvatarSize.XL} pubkey={incomingCallFromPubkey} isBnsHolder={isBnsHolder} />
+            <span className="call-label">{window.i18n('reject')}</span>
           </div>
-          <div className="incoming-call__name">{from}</div>
-          <div className="incoming-call__status">{modulatedVoiceStr}</div>
-          <div className="incoming-call__actions">
-            <div
-              className="hangingBtn hangingBtn--decline"
-              role="button"
-              aria-label={window.i18n('reject')}
-              onClick={handleDeclineIncomingCall}
-            >
-              <span className="call-label">{window.i18n('reject')}</span>
-            </div>
-            <div
-              className="hangingBtn hangingBtn--accept"
-              role="button"
-              aria-label={window.i18n('accept')}
-              onClick={handleAcceptIncomingCall}
-            >
-              <span className="call-label">{window.i18n('accept')}</span>
-            </div>
+          <div
+            className="hangingBtn hangingBtn--accept"
+            role="button"
+            aria-label={window.i18n('accept')}
+            onClick={handleAcceptIncomingCall}
+          >
+            <span className="call-label">{window.i18n('accept')}</span>
           </div>
         </div>
       </div>
-    );
-  }
-
-  if (hasIncomingCall) {
-    return (
-
-      <div className="bchat-dialog modal">
-        <div className="bchat-modal incoming-call">
-          <div style={{width:'400px'}}>
-          <IncomingCallAvatarContainer>
-            <SpacerLG />
-              <Avatar size={AvatarSize.XXL} pubkey={incomingCallFromPubkey}  isBnsHolder={isBnsHolder} /> 
-            
-          </IncomingCallAvatarContainer>
-          <UserName>{from}</UserName>
-          <IncomingTxt>{modulatedStr}</IncomingTxt>
-          <SpacerSM />
-          <div className="bchat-modal__button-group">
-            <div
-              className="hangingBtn hangingBtn--decline"
-              role="button"
-              aria-label={window.i18n('decline')}
-              style={{
-                backgroundColor: '#FC3B3B',
-              }}
-              onClick={handleDeclineIncomingCall}
-            >
-              <BchatIcon iconSize={27} iconType="hangup" clipRule="evenodd" fillRule="evenodd" />
-              <span className="call-label">{window.i18n('decline')}</span>
-            </div>
-            <SpacerLG/>
-            <div
-              className="hangingBtn hangingBtn--accept"
-              role="button"
-              aria-label={window.i18n('accept')}
-              style={{
-                backgroundColor: 'var(--pal-108d32)',
-              }}
-              onClick={handleAcceptIncomingCall}
-            >
-              <BchatIcon iconSize={27} iconType="hangIn" clipRule="evenodd" fillRule="evenodd" />
-              <span className="call-label">{window.i18n('accept')}</span>
-            </div>
-          </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-  return null;
+    </div>
+  );
 };

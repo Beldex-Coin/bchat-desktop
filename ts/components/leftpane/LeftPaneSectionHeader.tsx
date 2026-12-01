@@ -42,7 +42,6 @@ import { updateIsOnline,
 } from '../../state/ducks/onion';
 import { useConversationBnsHolder } from '../../hooks/useParamSelector';
 import { NewChatMenu } from './NewChatMenu';
-import { isNewDesign } from '../../theme/newDesign';
 // import { OnionPaths } from '../../bchat/onions';
 // import { getOurPubKeyStrFromCache } from '../../bchat/utils/User';
 // import ReactTooltip from 'react-tooltip';
@@ -68,7 +67,6 @@ export const LeftPaneSectionHeader = () => {
   const IsVerifyBnsCalled = useSelector(getIsVerifyBnsCalled);
   const showBackButton = isMessageRequestOverlay && isMessageSection;
   const isBnsHolder = useConversationBnsHolder(getOurPubKeyStrFromCache());
-  const isDark = isNewDesign();
   useEffect(() => {
     if (isOnline && !IsVerifyBnsCalled) {
       isLinkedBchatIDWithBnsForDeamon();
@@ -93,10 +91,7 @@ export const LeftPaneSectionHeader = () => {
     case SectionType.Message:
       label = isMessageRequestOverlay
         ? window.i18n('messageRequests')
-        : isDark
-        ? window.i18n('chatsHeader')
-        : // : window.i18n('messagesHeader');
-          'BChat';
+        : window.i18n('chatsHeader');
 
       break;
     default:
@@ -217,7 +212,7 @@ export const LeftPaneSectionHeader = () => {
             {/* <IsOnline /> */}
           </div>
           <Moon />
-          {isDark && isMessageSection && !isMessageRequestOverlay && <NewChatMenu />}
+          {isMessageSection && !isMessageRequestOverlay && <NewChatMenu />}
           {/* <Settings /> */}
 
           {/* {isMessageSection && !isMessageRequestOverlay && (
@@ -241,14 +236,10 @@ export const LeftPaneSectionHeader = () => {
 };
 
 /**
- * Dark theme only: "Chats" title bar with the "+" new-chat menu, shown above the search
+ * "Chats" title bar with the "+" new-chat menu, shown above the search
  * in the chat list (the classic header isn't rendered in the message section).
  */
 export const ChatsHeader = () => {
-  const isDark = isNewDesign();
-  if (!isDark) {
-    return null;
-  }
   return (
     <div className="chats-header">
       <h1 className="chats-header__title">{window.i18n('chatsHeader')}</h1>

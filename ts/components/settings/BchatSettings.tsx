@@ -27,7 +27,6 @@ import { useDispatch } from 'react-redux';
 import { showSettingsSection } from '../../state/ducks/section';
 import { BchatLanguageScreen } from './BchatLanguageScreen';
 import { LottieAnimation } from '../basic/LottieAnimation';
-import { isNewDesign } from '../../theme/newDesign';
 
 
 
@@ -105,95 +104,50 @@ export const PasswordLock = ({
   pwdLockError: string | null;
   validatePasswordLock: () => Promise<boolean>;
 }) => {
-  const darkMode = isNewDesign();
   const dispatch = useDispatch();
   // the caret goes straight into the password field whenever the lock shows (Recovery Phrase opened
   // from the settings list, not only when the settings screen first opens)
   useEffect(() => focusSoon(() => document.getElementById('password-lock-input')), []);
-  // dark theme (Figma 1:32666): 435x277 -> 580px card - green lock, Inter title, one 526x80 field,
   // Cancel (back to Chat settings) / Continue. The input keeps its id: validatePasswordLock and the
   // Enter-key handler read it by id.
-  if (darkMode) {
-    return (
-      <div className="password-lock-page">
-        <div className="password-lock-card">
-          {/* the lock animates (images/animations): a wobble while waiting, red after a wrong
-              password */}
-          <span className="password-lock-card__icon" aria-hidden="true">
-            <LottieAnimation
-              key={pwdLockError || 'idle'}
-              name={pwdLockError ? 'Incorrect_PIN' : 'No_PIN'}
-              loop={false}
-              className="password-lock-lottie"
-            />
-          </span>
-          <div className="password-lock-card__title">{window.i18n('password')}</div>
-          <input
-            type="password"
-            id="password-lock-input"
-            className="password-lock-card__input"
-            defaultValue=""
-            placeholder={window.i18n('enterPassword')}
-            autoFocus={true}
-            data-testid="password-lock-input"
-          />
-          <div className="password-lock-card__buttons">
-            <BchatButton
-              text={window.i18n('cancel')}
-              buttonType={BchatButtonType.Brand}
-              buttonColor={BchatButtonColor.Secondary}
-              onClick={() => dispatch(showSettingsSection(BchatSettingCategory.Chat))}
-            />
-            <BchatButton
-              className="bchat-button--glow"
-              text={window.i18n('continue')}
-              buttonType={BchatButtonType.Brand}
-              buttonColor={BchatButtonColor.Primary}
-              onClick={validatePasswordLock}
-            />
-          </div>
-        </div>
-      </div>
-    );
-  }
   return (
-    <div className="bchat-settings__password-lock">
-      <div className='bchat-settings__password-lock-box'>
-       <div style={{borderRadius:'16px',overflow:'hidden'}}>
-       <div className="subBox">
-          <img src={darkMode?'images/bchat/passwordIcon.svg':'images/bchat/passwordIconWhite.svg'} width={"130px"} height={"130px"}></img>
-          <div className='subtext'>{window.i18n('password')}</div>
-          <input
-            type="password"
-            id="password-lock-input"
-            defaultValue=""
-            placeholder={window.i18n('enterPassword')}
-            // style={{height:'60px' }}
-            data-testid="password-lock-input"
+    <div className="password-lock-page">
+      <div className="password-lock-card">
+        {/* the lock animates (images/animations): a wobble while waiting, red after a wrong
+            password */}
+        <span className="password-lock-card__icon" aria-hidden="true">
+          <LottieAnimation
+            key={pwdLockError || 'idle'}
+            name={pwdLockError ? 'Incorrect_PIN' : 'No_PIN'}
+            loop={false}
+            className="password-lock-lottie"
           />
-
-          {/* {pwdLockError && <div className="bchat-label warningBg">{pwdLockError}</div>} */}
-          {/* <div className="confirm-Button">
+        </span>
+        <div className="password-lock-card__title">{window.i18n('password')}</div>
+        <input
+          type="password"
+          id="password-lock-input"
+          className="password-lock-card__input"
+          defaultValue=""
+          placeholder={window.i18n('enterPassword')}
+          autoFocus={true}
+          data-testid="password-lock-input"
+        />
+        <div className="password-lock-card__buttons">
           <BchatButton
-            buttonType={BchatButtonType.BrandOutline}
-            buttonColor={BchatButtonColor.Green}
-            text={window.i18n('ok')}
-            onClick={validatePasswordLock}
+            text={window.i18n('cancel')}
+            buttonType={BchatButtonType.Brand}
+            buttonColor={BchatButtonColor.Secondary}
+            onClick={() => dispatch(showSettingsSection(BchatSettingCategory.Chat))}
           />
-        </div> */}
-        </div>
-        <div className='bchat-modal-footer'>
           <BchatButton
-            text={window.i18n('ok')}
+            className="bchat-button--glow"
+            text={window.i18n('continue')}
             buttonType={BchatButtonType.Brand}
             buttonColor={BchatButtonColor.Primary}
-            // disabled={okButton?.disabled}
             onClick={validatePasswordLock}
-          // dataTestId={okButton?.dataTestId ? okButton.dataTestId : "Bchat-confirm-ok-button"}
-          // style={{ width: '120px', height: '35px' }}
           />
         </div>
-       </div>
       </div>
     </div>
   );

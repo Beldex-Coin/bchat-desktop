@@ -7,7 +7,6 @@ import { SectionType, showLeftPaneSection, showSettingsSection } from '../../sta
 import { updateConfirmModal } from '../../state/ducks/modalDialog';
 import { BchatButtonColor } from '../../components/basic/BchatButton';
 import { BchatIcon } from '../../components/icon';
-import { isNewDesign } from '../../theme/newDesign';
 
 // if you push a toast manually with toast...() be sure to set the type attribute of the BchatToast component
 export function pushToastError(id: string, title: string, description?: string) {
@@ -183,7 +182,7 @@ export function pushedMissedCallNotApproved(displayName: string) {
 }
 
 /**
- * Dark theme (Figma 5296:11888): "Call Permission Required!" popup - the setting's name and
+ * Figma 5296:11888: "Call Permission Required!" popup - the setting's name and
  * "Privacy Settings" picked out in the message, Cancel / Settings (opens the Privacy settings).
  */
 function showCallPermissionPopup() {
@@ -213,16 +212,7 @@ function showCallPermissionPopup() {
 }
 
 export function pushVideoCallPermissionNeeded() {
-  if (isNewDesign()) {
-    showCallPermissionPopup();
-    return;
-  }
-  pushToastInfo(
-    'videoCallPermissionNeeded',
-    window.i18n('cameraPermissionNeededTitle'),
-    window.i18n('cameraPermissionNeeded'),
-    openPrivacySettings
-  );
+  showCallPermissionPopup();
 }
 
 export function pushAudioPermissionNeeded() {

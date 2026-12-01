@@ -26,7 +26,6 @@ import { Flex } from '../basic/Flex';
 import { BchatButtonColor } from '../basic/BchatButton';
 import { getSodiumRenderer } from '../../bchat/crypto';
 import { LottieAnimation } from '../basic/LottieAnimation';
-import { isNewDesign } from '../../theme/newDesign';
 
 interface State {
   profileName: string;
@@ -161,7 +160,7 @@ export class EditProfileDialog extends React.Component<{}, State> {
                     dataTestId="modal-close-button"
                   />
                 </span>
-                {/* dark theme: plain X in the light square (Figma 1:51366), like the other popups */}
+                {/* Plain X in the light square (Figma 1:51366), like the other popups */}
                 <span className="dark-only-inline">
                   <BchatIconButton iconType="x" iconSize={12} iconColor="var(--pal-t-0b0b0b)" onClick={this.closeDialog} />
                 </span>
@@ -171,8 +170,7 @@ export class EditProfileDialog extends React.Component<{}, State> {
             {(viewDefault || viewQR) && this.renderDefaultView()}
             {viewEdit && this.renderEditView()}
             {this.renderBnsVerified(isBnsHolder)}
-            {/* dark theme: Show IDs / Show QR segmented tabs (Figma 1:51366); the footer toggle is
-                hidden in dark. Hidden outside dark by the stylesheet. */}
+            {/* Show IDs / Show QR segmented tabs (Figma 1:51366) */}
             <div className="id-tabs" role="tablist">
               <button
                 role="tab"
@@ -213,9 +211,9 @@ export class EditProfileDialog extends React.Component<{}, State> {
         <div className="avatar-center" style={{ marginInlineStart: "25px" }}>
           <div className="avatar-center-inner">
             {this.renderAvatar()}
-            {/* dark: a verified account's rosette is drawn in with its ring
+            {/* A verified account's rosette is drawn in with its ring
                 (images/animations/BNS_Tick.json) in place of the still badge */}
-            {isNewDesign() && !!this.convo?.attributes?.isBnsHolder && (
+            {!!this.convo?.attributes?.isBnsHolder && (
               <LottieAnimation name="BNS_Tick" loop={false} className="profile-bns-tick" />
             )}
             <div

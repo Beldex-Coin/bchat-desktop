@@ -84,7 +84,6 @@ import { openCallHistory } from '../../state/ducks/callHistory';
 import { useConversationBnsHolder } from '../../hooks/useParamSelector';
 import { LocalizerKeys } from '../../types/LocalizerKeys';
 import { NewChatMenuList, useDismissOnOutside } from './NewChatMenu';
-import { isNewDesign } from '../../theme/newDesign';
 import { getTheme } from '../../state/selectors/theme';
 
 const Section = (props: {
@@ -98,14 +97,12 @@ const Section = (props: {
   const { type, isHiddenSubMenus, setIsHiddenSubMenus } = props;
   const focusedSection = useSelector(getFocusedSection);
   const isSelected = focusedSection === props.type;
-  // Dark theme swaps in the new icon set; colour comes from the button via currentColor.
-  const isDark = isNewDesign();
-  // Dark theme: hovering the Chats button opens the New Chat / Secret Group / Social Group flyout
+  // Hovering the Chats button opens the New Chat / Secret Group / Social Group flyout
   // (Figma 234:248). It is position:fixed because the rail clips overflow. The flyout is a child of
   // the button box, so moving the mouse onto it keeps it open; leaving both closes it after a short
   // grace period (so crossing a pixel gap doesn't close it).
   const [flyoutPos, setFlyoutPos] = useState<{ top: number; side: number } | null>(null);
-  // dark theme: where the glass hover label sits (beside the hovered rail button)
+  // Where the glass hover label sits (beside the hovered rail button)
   const [tipPos, setTipPos] = useState<{ top: number; side: number } | null>(null);
   const showTip = (button: HTMLElement) => {
     const rect = button.getBoundingClientRect();
@@ -219,9 +216,7 @@ const Section = (props: {
           className={classNames(isSelected ? 'isSelected-icon-box' : 'icon-box')}
           ref={flyoutRef}
           onMouseLeave={() => {
-            if (isDark) {
-              scheduleFlyoutClose();
-            }
+            scheduleFlyoutClose();
           }}
           onMouseEnter={cancelFlyoutClose}
         >
@@ -231,19 +226,13 @@ const Section = (props: {
             // data-offset="{'top':0}"
             className="btnView"
             onMouseEnter={e => {
-              if (isDark) {
-                openFlyout(e.currentTarget);
-              }
+              openFlyout(e.currentTarget);
             }}
             onClick={() => {
               void handleClick();
             }}
           >
-            {isDark ? (
-              <BchatIcon iconSize={28} iconType="chatBubble" iconColor="currentColor" />
-            ) : (
-              <BchatIcon iconSize={31} iconType={'chatBubble'} />
-            )}
+            <BchatIcon iconSize={28} iconType="chatBubble" iconColor="currentColor" />
             {unreadMessageCount !== 0 ? (
               <div className="unreadCountChatIcon">
                 {unreadMessageCount <= 99 ? unreadToShow : <span>99+</span>}
@@ -255,7 +244,7 @@ const Section = (props: {
               <DisplayTitle titleKey={'allChats'} top={'186px'} />
             </section>
           )}
-          {isDark && flyoutPos && (
+          {flyoutPos && (
             <div
               className="nav-rail-flyout"
               style={{ top: flyoutPos.top, insetInlineStart: flyoutPos.side }}
@@ -340,7 +329,6 @@ const Section = (props: {
           </div>
         </div>
       );
-       {/* *****call history feature implement in future release***** */}
     // case SectionType.CallHistory:
     //   return (
     //     <div className={classNames(isSelected ? 'isSelected-icon-box' : 'icon-box')}>
@@ -363,40 +351,22 @@ const Section = (props: {
             className="btnView"
             onClick={() => handleClick()}
             onMouseEnter={e => {
-              if (isDark) {
-                showTip(e.currentTarget);
-              }
+              showTip(e.currentTarget);
             }}
             onMouseLeave={() => setTipPos(null)}
           >
-            {isDark ? (
-              <BchatIcon iconSize={28} iconType="gear" iconColor="currentColor" />
-            ) : (
-              <BchatIcon
-                iconSize={31}
-                // dataTestId="settings-section"
-                iconType={'gear'}
-              />
-            )}
+            <BchatIcon iconSize={28} iconType="gear" iconColor="currentColor" />
           </div>
-          {isDark ? (
-            tipPos && (
-              <div
-                className="nav-rail-tip"
-                style={{ top: tipPos.top + 11, insetInlineStart: tipPos.side + 9 }}
-              >
-                {window.i18n('settingsHeader')}
-              </div>
-            )
-          ) : (
-            <section className="d-visiblity ">
-              <DisplayTitle titleKey={'settingsHeader'} top={'278px'} />
-            </section>
+          {tipPos && (
+            <div
+              className="nav-rail-tip"
+              style={{ top: tipPos.top + 11, insetInlineStart: tipPos.side + 9 }}
+            >
+              {window.i18n('settingsHeader')}
+            </div>
           )}
         </div>
       );
-
-   
 
     default:
       return null;
@@ -588,7 +558,6 @@ export const ActionsPanel = () => {
   const pathCon = useSelector(getIsOnline);
   // const isOnline=window.getGlobalOnlineStatus();
   const isOnline = useNetworkStatus();
-  const darkMode = isNewDesign();
   // the theme actually selected (the switcher marks it)
   const isDarkSelected = useSelector(getTheme) === 'dark';
 
@@ -730,8 +699,8 @@ export const ActionsPanel = () => {
             >
               <BchatIcon
                 iconType={'sun'}
-                iconSize={darkMode ? 22 : 24}
-                iconColor={darkMode ? 'currentColor' : 'var(--pal-t-333333)'}
+                iconSize={22}
+                iconColor={'currentColor'}
               />
             </div>
 
@@ -742,8 +711,8 @@ export const ActionsPanel = () => {
             >
               <BchatIcon
                 iconType={'moon'}
-                iconSize={darkMode ? 22 : 24}
-                iconColor={darkMode ? 'currentColor' : '#A7A7BA'}
+                iconSize={22}
+                iconColor={'currentColor'}
               />
             </div>
           </div>
@@ -756,18 +725,13 @@ export const ActionsPanel = () => {
         <NetWorkStatusWrapper className="network-status">
           {!isOnline && !pathCon && (
             <div className="offline-msg">
-              {darkMode ? (
-                // Figma 5296:22174: the thin red triangle, 15 -> 20px
-                <BchatIcon
-                  iconType="warningOutline"
-                  iconSize={20}
-                  iconColor="var(--pal-t-ff3e3e)"
-                  strokeColor="var(--pal-t-ff3e3e)"
-                  strokeWidth="0.75"
-                />
-              ) : (
-                <BchatIcon iconType={'warning'} iconSize={'huge'} iconColor={'#FF3C3C'} />
-              )}
+              <BchatIcon
+                iconType="warningOutline"
+                iconSize={20}
+                iconColor="var(--pal-t-ff3e3e)"
+                strokeColor="var(--pal-t-ff3e3e)"
+                strokeWidth="0.75"
+              />
               <span className="txt">
                 {window.i18n('errConenctionStatus')}
               </span>

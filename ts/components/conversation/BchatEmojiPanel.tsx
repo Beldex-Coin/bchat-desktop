@@ -25,7 +25,7 @@ const pickerProps: FixedPickerProps = {
   skinTonePosition: 'preview',
 };
 
-// Dark theme composer panel (Figma 71:7429, 321x423 -> 428x564): category tabs on top with a green
+// Composer emoji panel (Figma 71:7429, 321x423 -> 428x564): category tabs on top with a green
 // underline, a square search field, 9 emoji per row at 24px on a 44px pitch, mono section titles,
 // no preview footer or skin-tone picker, two rows of recent emoji.
 const darkComposerPickerProps: FixedPickerProps = {
@@ -245,10 +245,6 @@ export const StyledEmojiPanel = styled.div<{ isModal: boolean; theme: 'light' | 
   }
 `;
 
-// const isDark = () => {
-//   const darkMode =  isNewDesign();
-//   return darkMode;
-// };
 const categoryIcons = {
   frequent: {
     svg: `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22" fill="none">
@@ -322,7 +318,6 @@ const categoryIcons = {
 // eslint-disable-next-line react/display-name
 export const BchatEmojiPanel = forwardRef<HTMLDivElement, Props>((props: Props, ref) => {
   const { onEmojiClicked, show, isModal = false } = props;
-  // const darkMode = isNewDesign();
   const theme = useSelector(getTheme);
   const pickerRef = ref as MutableRefObject<HTMLDivElement>;
 

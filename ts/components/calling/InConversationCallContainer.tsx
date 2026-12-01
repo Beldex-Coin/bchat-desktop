@@ -24,104 +24,9 @@ import moment from 'moment';
 import { BchatSpinner } from '../basic/BchatSpinner';
 import { getSelectedConversation } from '../../state/selectors/conversations';
 import { getConversationController } from '../../bchat/conversations';
-import { Flex } from '../basic/Flex';
-import { SpacerLG, SpacerXS } from '../basic/Text';
 import { BchatIcon, BchatIconButton } from '../icon';
 import classNames from 'classnames';
-import { isNewDesign } from '../../theme/newDesign';
 
-const VideoContainer = styled.div<{ isJustifyCenter?: boolean,isCallModalExpandView?:boolean, isPortrait?: boolean; }>`
-
-  height: 100%;
-
-  width:${props =>
-    props.isCallModalExpandView && props.isPortrait
-      ? '36%':
-      props.isPortrait && !props.isCallModalExpandView
-      ?'491px':'100%'};
-  z-index: 0;
-  display: flex;
-  align-items: center;
-  justify-content: ${({ isJustifyCenter }) => (isJustifyCenter ? 'center' : 'flex-end')};
-  // padding-top: 30px; // leave some space at the top for the connecting/duration of the current call
-  ${props => props.isPortrait && !props.isCallModalExpandView && `max-height:374px;overflow:hidden;`};
-  // max-height:${props => (props.isPortrait && !props.isCallModalExpandView ? '374px' : 'unset')} ;
-  // overflow:${props => (props.isPortrait && !props.isCallModalExpandView ? 'hidden' : 'unset')};
-  border-radius: 15px;
-`;
-const StyledLocalVideoContainer = styled.div<{
-  isCallModalExpandView?: boolean;
-  isTurnOnRemoteVideo?: boolean;
-  isTurnOnLocalVideo?: boolean;
- 
-}>`
-//  height:${props => (props.isCallModalExpandView && props.isTurnOnLocalVideo ? '80%' : '100%')};
- height:${props =>
-   props.isCallModalExpandView && props.isTurnOnRemoteVideo && props.isTurnOnLocalVideo
-     ? '38%'
-     : props.isTurnOnRemoteVideo && props.isTurnOnLocalVideo
-     ? '29%'
-     :props.isTurnOnLocalVideo
-      ?"60%"
-     : '80%'};
-  width:${props =>
-      props.isCallModalExpandView && props.isTurnOnRemoteVideo && props.isTurnOnLocalVideo
-      ? '18%'
-      : props.isTurnOnRemoteVideo && props.isTurnOnLocalVideo
-      ? '29%'
-      :props.isTurnOnLocalVideo
-      ?"35%"
-      : '100%'};
-  z-index: 0;
-  display: flex;
-  justify-content:${props =>
-    props.isTurnOnRemoteVideo || props.isTurnOnLocalVideo ? 'center' : 'flex-start'};
-  align-items:${props => !props.isCallModalExpandView && props.isTurnOnRemoteVideo? 'flex-end':'center' };
-  padding-bottom:${props => !props.isCallModalExpandView && props.isTurnOnRemoteVideo? '10px':'unset' };
-  position:${props =>
-    props.isTurnOnRemoteVideo || props.isTurnOnLocalVideo ? 'absolute' : 'unset'}; 
-  inset-inline-end:${props =>
-    props.isCallModalExpandView && props.isTurnOnRemoteVideo && props.isTurnOnLocalVideo
-      ? '-18px'
-      : props.isTurnOnRemoteVideo && props.isTurnOnLocalVideo
-      ? '5%'
-      : '2px'};
-  bottom:${props =>
-    props.isCallModalExpandView && props.isTurnOnRemoteVideo && props.isTurnOnLocalVideo
-      ? 'unset'
-      : props.isTurnOnRemoteVideo && props.isTurnOnLocalVideo
-      ? '24%'
-      : 'unset'};
-     
-      ${props =>
-        props.isCallModalExpandView && props.isTurnOnRemoteVideo && props.isTurnOnLocalVideo && 
-   ` min-width: 228px;
-    max-height: 278px;`
-      }
-
-  
-  
-`;
-const InConvoCallWindow = styled.div`
-  padding: 1rem;
-  // display: flex;
-
-  // background-color: var(--color-inbox-background);
-
-  // flex-shrink: 1;
-  // min-height: 80px;
-  // align-items: center;
-  // flex-grow: 1;
-
-  border-radius: 15px;
-  background-color: var(--color-hop-bg);
-  height: 100%;
-  // margin-top: 20px;
-`;
-
-const RelativeCallWindow = styled.div`
-  position: relative;
-`;
 
 export const CenteredAvatarInConversation = styled.div<{
   isCallModalExpandView?: boolean;
@@ -248,11 +153,8 @@ export const InConversationCallContainer = () => {
   const videoRefLocal = useRef<HTMLVideoElement>(null);
   const ourPubkey = UserUtils.getOurPubKeyStrFromCache();
   const conversation = getConversationController().get(ourPubkey);
-  const isDark = isNewDesign();
-  const avatarBgColor = isDark ? 'var(--pal-131313)' : 'var(--pal-t-ffffff)';
 
   const [isCallModalExpandView, setIsCallModalExpandView] = useState(false);
-  const [isPortrait,setPortrait]=useState(false)
 
   const {
     currentConnectedAudioInputs,
@@ -294,26 +196,6 @@ export const InConversationCallContainer = () => {
     }
   }, [ remoteStream, videoRefRemote, videoRefLocal]);
 
-  useEffect(() => {
-    if (!videoRefRemote.current) return;
-  
-    const videoEl = videoRefRemote.current;
-  
-    const handleVideoResize = () => {
-      if (!videoEl.videoWidth || !videoEl.videoHeight) return;
-      if (videoEl.videoWidth < videoEl.videoHeight) {
-        setPortrait(true);  // portrait
-      } else {
-        setPortrait(false); // landscape
-      }
-    };
-  
-    // Run once when metadata is loaded
-    videoEl.addEventListener("loadedmetadata", handleVideoResize);
-    return () => {
-      videoEl.removeEventListener("loadedmetadata", handleVideoResize);
-    };
-  }, [remoteStream]);
   if (isInFullScreen && videoRefRemote.current) {
     // disable this video element so the one in fullscreen is the only one playing audio
     videoRefRemote.current.muted = true;
@@ -330,192 +212,90 @@ export const InConversationCallContainer = () => {
     }
     return memberName;
   };
-  const isJustifyCenter =(!remoteStreamVideoIsMuted || !localStreamVideoIsMuted)
 
-  if (isDark) {
-    const hasRemoteVideo = !remoteStreamVideoIsMuted;
-    const hasLocalVideo = !localStreamVideoIsMuted;
-    const remoteName = validateMemberName(
-      selectedConversation?.profileName || selectedConversation?.id
-    );
+  const hasRemoteVideo = !remoteStreamVideoIsMuted;
+  const hasLocalVideo = !localStreamVideoIsMuted;
+  const remoteName = validateMemberName(
+    selectedConversation?.profileName || selectedConversation?.id
+  );
 
-    return (
-      <div
-        className={classNames(
-          'call-card',
-          isCallModalExpandView ? 'call-card--expanded' : 'call-card--compact',
-          hasRemoteVideo && 'call-card--remote-video',
-          hasLocalVideo && 'call-card--local-video'
+  return (
+    <div
+      className={classNames(
+        'call-card',
+        isCallModalExpandView ? 'call-card--expanded' : 'call-card--compact',
+        hasRemoteVideo && 'call-card--remote-video',
+        hasLocalVideo && 'call-card--local-video'
+      )}
+    >
+      <div className="call-card__toggle">
+        <BchatIconButton
+          iconType={isCallModalExpandView ? 'callCardCompress' : 'callCardExpand'}
+          iconSize={isCallModalExpandView ? 26 : 24}
+          onClick={() => setIsCallModalExpandView(!isCallModalExpandView)}
+        />
+      </div>
+      <div className="call-card__stage">
+        <StyledVideoElement
+          className="call-card__remote-video"
+          ref={videoRefRemote}
+          autoPlay={true}
+          isVideoMuted={remoteStreamVideoIsMuted}
+        />
+        {hasRemoteVideo && remoteAudioIsMuted && (
+          <CallMuteMark className="call-card__mute--remote-video" />
         )}
-      >
-        <div className="call-card__toggle">
-          <BchatIconButton
-            iconType={isCallModalExpandView ? 'callCardCompress' : 'callCardExpand'}
-            iconSize={isCallModalExpandView ? 26 : 24}
-            onClick={() => setIsCallModalExpandView(!isCallModalExpandView)}
-          />
-        </div>
-        <div className="call-card__stage">
+        {!hasRemoteVideo && (
+          <div className="call-card__person call-card__person--remote">
+            <span className="call-card__avatar">
+              <Avatar
+                size={AvatarSize.XL}
+                pubkey={ongoingCallPubkey}
+                isBnsHolder={selectedConversation?.isBnsHolder}
+              />
+              {remoteAudioIsMuted && <CallMuteMark />}
+            </span>
+            <div className="call-card__name">{remoteName}</div>
+          </div>
+        )}
+        <div className="call-card__self">
           <StyledVideoElement
-            className="call-card__remote-video"
-            ref={videoRefRemote}
+            ref={videoRefLocal}
             autoPlay={true}
-            isVideoMuted={remoteStreamVideoIsMuted}
+            muted={true}
+            isVideoMuted={localStreamVideoIsMuted}
           />
-          {hasRemoteVideo && remoteAudioIsMuted && (
-            <CallMuteMark className="call-card__mute--remote-video" />
-          )}
-          {!hasRemoteVideo && (
-            <div className="call-card__person call-card__person--remote">
+          {hasLocalVideo && isAudioMuted && <CallMuteMark className="call-card__mute--tile" />}
+          {!hasLocalVideo && (
+            <div className="call-card__person">
               <span className="call-card__avatar">
                 <Avatar
                   size={AvatarSize.XL}
-                  pubkey={ongoingCallPubkey}
-                  isBnsHolder={selectedConversation?.isBnsHolder}
+                  pubkey={ourPubkey}
+                  isBnsHolder={conversation?.attributes?.isBnsHolder}
                 />
-                {remoteAudioIsMuted && <CallMuteMark />}
+                {isAudioMuted && <CallMuteMark />}
               </span>
-              <div className="call-card__name">{remoteName}</div>
+              <div className="call-card__name">
+                {validateMemberName(conversation.attributes.profileName)}
+              </div>
             </div>
           )}
-          <div className="call-card__self">
-            <StyledVideoElement
-              ref={videoRefLocal}
-              autoPlay={true}
-              muted={true}
-              isVideoMuted={localStreamVideoIsMuted}
-            />
-            {hasLocalVideo && isAudioMuted && <CallMuteMark className="call-card__mute--tile" />}
-            {!hasLocalVideo && (
-              <div className="call-card__person">
-                <span className="call-card__avatar">
-                  <Avatar
-                    size={AvatarSize.XL}
-                    pubkey={ourPubkey}
-                    isBnsHolder={conversation?.attributes?.isBnsHolder}
-                  />
-                  {isAudioMuted && <CallMuteMark />}
-                </span>
-                <div className="call-card__name">
-                  {validateMemberName(conversation.attributes.profileName)}
-                </div>
-              </div>
-            )}
-          </div>
         </div>
-        <CallWindowControls
-          currentConnectedAudioInputs={currentConnectedAudioInputs}
-          currentConnectedCameras={currentConnectedCameras}
-          isAudioMuted={isAudioMuted}
-          currentConnectedAudioOutputs={currentConnectedAudioOutputs}
-          isAudioOutputMuted={isAudioOutputMuted}
-          localStreamVideoIsMuted={localStreamVideoIsMuted}
-          remoteStreamVideoIsMuted={remoteStreamVideoIsMuted}
-          isFullScreen={isInFullScreen}
-          selectedName={remoteName}
-          isCallModalExpandView={isCallModalExpandView}
-          onToggleExpand={() => setIsCallModalExpandView(!isCallModalExpandView)}
-        />
       </div>
-    );
-  }
-
-  return (
-    <div className={classNames('voiceCall', isCallModalExpandView && 'expandView')}>
-      <InConvoCallWindow>
-        <Flex container={true} justifyContent={'flex-end'}>
-          <BchatIconButton
-            iconType={isCallModalExpandView ? 'callCollapse' : 'callExpand'}
-            iconSize={30}
-            onClick={() => {setIsCallModalExpandView(!isCallModalExpandView)}}
-          />
-        </Flex>
-        <RelativeCallWindow>
-          <Flex
-            container={true}
-            justifyContent="center"
-            alignItems="center"
-            padding={'16px 0 0 0'}
-            height={isCallModalExpandView ? 'calc(100vh - 315px)' : 'unset'}
-          >
-            <VideoContainer isJustifyCenter={isJustifyCenter} isPortrait={isPortrait} isCallModalExpandView={isCallModalExpandView}>
-              <StyledVideoElement
-                ref={videoRefRemote}
-                autoPlay={true}
-                isVideoMuted={remoteStreamVideoIsMuted}
-                width={isPortrait ?"100%":'90%'}
-                height={"100%"}
-                isCallModalExpandView={isCallModalExpandView}
-              />
-              {remoteStreamVideoIsMuted && (
-                <CenteredAvatarInConversation isCallModalExpandView={isCallModalExpandView }>
-                    <Avatar
-                      size={isCallModalExpandView ? AvatarSize.XXXL : AvatarSize.XXL}
-                      pubkey={ongoingCallPubkey}
-                      isBnsHolder={selectedConversation?.isBnsHolder}
-                    />
-                  <SpacerXS />
-                  <UserNameTxt className="call-name">
-                    {validateMemberName(
-                      selectedConversation?.profileName || selectedConversation?.id
-                    )}
-                  </UserNameTxt>
-                </CenteredAvatarInConversation>
-              )}
-            </VideoContainer>
-            <StyledLocalVideoContainer
-              isCallModalExpandView={isCallModalExpandView}
-              isTurnOnRemoteVideo={!remoteStreamVideoIsMuted}
-              isTurnOnLocalVideo={!localStreamVideoIsMuted}
-              
-            >
-              <StyledVideoElement
-                ref={videoRefLocal}
-                autoPlay={true}
-                muted={true}
-                isVideoMuted={localStreamVideoIsMuted}
-                width="100%"
-                height="100%"
-                isCallModalExpandView={isCallModalExpandView}
-              />
-              {localStreamVideoIsMuted && (
-                <CenteredAvatarInConversation
-                  isCallModalExpandView={isCallModalExpandView}
-                  isNeedBgColor={
-                    !remoteStreamVideoIsMuted && localStreamVideoIsMuted 
-                  }
-                  avatarBgColor={avatarBgColor}
-                >
-                    <Avatar
-                      size={isCallModalExpandView ? AvatarSize.XXXL : AvatarSize.XXL}
-                      pubkey={ourPubkey}
-                      isBnsHolder={conversation?.attributes?.isBnsHolder}
-                    />
-                  <SpacerXS />
-                  <UserNameTxt className="call-name">
-                    {validateMemberName(conversation.attributes.profileName)}
-                  </UserNameTxt>
-                </CenteredAvatarInConversation>
-              )}
-            </StyledLocalVideoContainer>
-          </Flex>
-          <SpacerLG />
-          <CallWindowControls
-            currentConnectedAudioInputs={currentConnectedAudioInputs}
-            currentConnectedCameras={currentConnectedCameras}
-            isAudioMuted={isAudioMuted}
-            currentConnectedAudioOutputs={currentConnectedAudioOutputs}
-            isAudioOutputMuted={isAudioOutputMuted}
-            localStreamVideoIsMuted={localStreamVideoIsMuted}
-            remoteStreamVideoIsMuted={remoteStreamVideoIsMuted}
-            isFullScreen={isInFullScreen}
-            selectedName={validateMemberName(
-              selectedConversation?.profileName || selectedConversation?.id
-            )}
-            isCallModalExpandView={isCallModalExpandView}
-          />
-        </RelativeCallWindow>
-      </InConvoCallWindow>
+      <CallWindowControls
+        currentConnectedAudioInputs={currentConnectedAudioInputs}
+        currentConnectedCameras={currentConnectedCameras}
+        isAudioMuted={isAudioMuted}
+        currentConnectedAudioOutputs={currentConnectedAudioOutputs}
+        isAudioOutputMuted={isAudioOutputMuted}
+        localStreamVideoIsMuted={localStreamVideoIsMuted}
+        remoteStreamVideoIsMuted={remoteStreamVideoIsMuted}
+        isFullScreen={isInFullScreen}
+        selectedName={remoteName}
+        isCallModalExpandView={isCallModalExpandView}
+        onToggleExpand={() => setIsCallModalExpandView(!isCallModalExpandView)}
+      />
     </div>
   );
 };

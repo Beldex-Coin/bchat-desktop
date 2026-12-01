@@ -21,7 +21,6 @@ import { CenteredAvatarInConversation, UserNameTxt } from './InConversationCallC
 import { Avatar, AvatarSize } from '../avatar/Avatar';
 import { SpacerXS } from '../basic/Text';
 import classNames from 'classnames';
-import { isNewDesign } from '../../theme/newDesign';
 
 const CallInFullScreenVisible = styled.div<{ bgColor: string }>`
   position: absolute;
@@ -65,8 +64,7 @@ export const CallInFullScreenContainer = () => {
   const selectedConversation = useSelector(getSelectedConversation);
   const ourPubkey = UserUtils.getOurPubKeyStrFromCache();
   const [isPortrait, setPortrait] = useState(false);
-  const isDark = isNewDesign();
-  const avatarBgColor = isDark ? 'var(--pal-131313)' : 'var(--pal-t-ffffff)';
+  const avatarBgColor = 'var(--pal-131313)';
 
   const {
     remoteStream,
@@ -159,10 +157,10 @@ export const CallInFullScreenContainer = () => {
   const selectedConvoColor = getBgColor(selectedConversation?.id, ourPubkeyColor);
 
   return (
-    // call-fullscreen*: dark theme hooks (video letterboxed on ink, name / controls / hang-up bar
+    // call-fullscreen*: style hooks (video letterboxed on ink, name / controls / hang-up bar
     // along the bottom, our camera above its inline-end corner)
     <CallInFullScreenVisible
-      className={classNames('blur-layer', isDark && 'call-fullscreen')}
+      className={classNames('blur-layer', 'call-fullscreen')}
       bgColor={`linear-gradient(${selectedConvoColor},${ourPubkeyColor})`}
     >
       <StyledVideoElement
@@ -184,7 +182,7 @@ export const CallInFullScreenContainer = () => {
           autoPlay={true}
           isVideoMuted={localStreamVideoIsMuted}
         />
-        {localStreamVideoIsMuted && !isDark && (
+        {localStreamVideoIsMuted && false && (
           <CenteredAvatarInConversation
             isNeedBgColor={!remoteStreamVideoIsMuted && localStreamVideoIsMuted}
             avatarBgColor={avatarBgColor}

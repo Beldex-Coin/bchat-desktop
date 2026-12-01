@@ -10,7 +10,6 @@ import { BchatSettingCategory } from '../settings/BchatSettings';
 // import { ActionPanelOnionStatusLight } from '../dialog/OnionStatusPathDialog';
 import { hideMultipleSelection } from '../../state/ducks/userConfig';
 import { SpacerLG } from '../basic/Text';
-import { isNewDesign } from '../../theme/newDesign';
 //  import {  onionPathModal,} from '../../state/ducks/modalDialog';
 //  import {OnionPathModal} from "../../components/dialog/OnionStatusPathDialog";
 
@@ -82,13 +81,12 @@ const LeftPaneSettingsCategoryRow = () =>
     // const { id, title,icon} = item;
     const dispatch = useDispatch();
     const focusedSettingsSection = useSelector(getFocusedSettingsSection);
-    const darkMode = isNewDesign();
 
     // const isMessageRequestSetting = id === BchatSettingCategory.MessageRequests;
 
     // const dataTestId = `${title.toLowerCase()}-settings-menu-item`;
     const dataTestId = `settings-menu-item`;
-    const iconColor=darkMode?'#E0E0E0':'#3E4A53';
+    const iconColor='#E0E0E0';
 
     return (
       <>
@@ -115,10 +113,10 @@ const LeftPaneSettingsCategoryRow = () =>
           >
             <i className="left-pane-setting-category-list-item-icons">
               <BchatIcon
-                iconSize={darkMode ? 24 : 20}
+                iconSize={24}
                 iconType={item.icon}
                 iconColor={
-                  item.id === BchatSettingCategory.ClearData ? 'var(--pal-t-ff3e3e)' : darkMode ? 'var(--pal-t-ebebeb)' : iconColor
+                  item.id === BchatSettingCategory.ClearData ? 'var(--pal-t-ff3e3e)' : 'var(--pal-t-ebebeb)'
                 }
                 strokeWidth={item.icon === 'languages' ? '0.75' : undefined}
               />

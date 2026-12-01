@@ -17,7 +17,6 @@ import IncomingMsgTailIcon from '../../../icon/IncomingMsgTailIcon';
 import OutgoingMsgTailIcon from '../../../icon/OutgoingMsgTailIcon';
 import { ScrollToLoadedMessageContext } from '../../BchatMessagesListContainer';
 import { FontSizeChanger } from '../../../settings/ChangeChatFontSetting';
-import { isNewDesign } from '../../../../theme/newDesign';
 
 export const PaymentMessage = (props: PropsForPayment) => {
 
@@ -28,7 +27,6 @@ export const PaymentMessage = (props: PropsForPayment) => {
   const scrollToLoadedMessage = useContext(ScrollToLoadedMessageContext);
   const quotedMessageToAnimate = useSelector(getQuotedMessageToAnimate);
   const shouldHighlightMessage = useSelector(getShouldHighlightMessage);
-  const isDarkTheme = isNewDesign();
   const statusProps = useSelector(state => getMessageStatusProps(state as any, props.messageId));
   const isQuotedMessageToAnimate = quotedMessageToAnimate === props.messageId;
 
@@ -152,8 +150,8 @@ export const PaymentMessage = (props: PropsForPayment) => {
                 <HindTxt />
               </div>
               <div className={classNames('timeStamp', `timeStamp-${direction}`)}>
-                {/* dark: the delivery status (sending / sent / read) beside the time, like other messages */}
-                {isDarkTheme && direction === 'outgoing' && (
+                {/* The delivery status (sending / sent / read) beside the time, like other messages */}
+                {direction === 'outgoing' && (
                   <OutgoingMessageStatus underBubble={true} status={statusProps?.status} dataTestId="msg-status-outgoing" />
                 )}
                 <bdi>{moment(contentProps?.timestamp).format('hh:mm A')}</bdi>

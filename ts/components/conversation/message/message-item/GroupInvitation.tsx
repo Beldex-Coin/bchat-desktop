@@ -25,7 +25,6 @@ import IncomingMsgTailIcon from '../../../icon/IncomingMsgTailIcon';
 import OutgoingMsgTailIcon from '../../../icon/OutgoingMsgTailIcon';
 import { ScrollToLoadedMessageContext } from '../../BchatMessagesListContainer';
 import { FontSizeChanger } from '../../../settings/ChangeChatFontSetting';
-import { isNewDesign } from '../../../../theme/newDesign';
 
 
 export interface Room {
@@ -47,7 +46,6 @@ export const GroupInvitation = (props: PropsForGroupInvitation) => {
 
   const quotedMessageToAnimate = useSelector(getQuotedMessageToAnimate);
   const shouldHighlightMessage = useSelector(getShouldHighlightMessage);
-  const isDarkTheme = isNewDesign();
   const isQuotedMessageToAnimate = quotedMessageToAnimate === props.messageId;
 
   useLayoutEffect(() => {
@@ -154,8 +152,8 @@ export const GroupInvitation = (props: PropsForGroupInvitation) => {
                 {props.url}
               </span>
               <div className={classNames('timeStamp', `timeStamp-${contentProps?.direction}`)}>
-                {/* dark: the delivery status (sending / sent / read) beside the time, like other messages */}
-                {isDarkTheme && contentProps?.direction === 'outgoing' && (
+                {/* The delivery status (sending / sent / read) beside the time, like other messages */}
+                {contentProps?.direction === 'outgoing' && (
                   <OutgoingMessageStatus underBubble={true} status={selected?.status} dataTestId="msg-status-outgoing" />
                 )}
                 <bdi>{moment(contentProps?.timestamp).format('hh:mm A')}</bdi>

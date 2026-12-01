@@ -5,7 +5,7 @@ import { ToastUtils, UserUtils } from '../../bchat/utils';
 import _ from 'lodash';
 import { SpacerLG, Text } from '../basic/Text';
 import { updateGroupMembersModal } from '../../state/ducks/modalDialog';
-import { BchatButton, BchatButtonColor } from '../basic/BchatButton';
+import { BchatButtonColor } from '../basic/BchatButton';
 import { MemberListItem } from '../MemberListItem';
 import { BchatWrapperModal } from '../BchatWrapperModal';
 import { useDispatch } from 'react-redux';
@@ -15,7 +15,6 @@ import useKey from 'react-use/lib/useKey';
 import { useSet } from '../../hooks/useSet';
 import { getConversationController } from '../../bchat/conversations';
 import { initiateClosedGroupUpdate } from '../../bchat/group/closed-group';
-import { isNewDesign } from '../../theme/newDesign';
 
 type Props = {
   conversationId: string;
@@ -170,7 +169,6 @@ export const UpdateGroupMembersDialog = (props: Props) => {
   );
 
   const dispatch = useDispatch();
-  const isDark = isNewDesign();
 
   if (!convoProps || !convoProps.isGroup || convoProps.isPublic) {
     throw new Error('UpdateGroupMembersDialog invalid convoProps');
@@ -225,71 +223,42 @@ export const UpdateGroupMembersDialog = (props: Props) => {
   };
 
   const showNoMembersMessage = existingMembers.length === 0;
-  const okText = window.i18n('ok');
-  const cancelText = window.i18n('cancel');
   // const titleText = window.i18n('updateGroupDialogTitle', [convoProps.name || '']);
   const titleText = window.i18n('groupMembers');
 
-
-  if (isDark) {
-    // Figma 5296:46344: same card as Remove Moderators - boxed list, chamfered rows, Close / Remove
-    return (
-      <BchatWrapperModal
-        title={titleText}
-        onClose={closeDialog}
-        additionalClassName="card-dialog moderators-dialog group-members-dialog"
-        okButton={
-          weAreAdmin
-            ? { text: window.i18n('remove'), onClickOkHandler: onClickOK, color: BchatButtonColor.Primary }
-            : { text: window.i18n('close'), onClickOkHandler: closeDialog, color: BchatButtonColor.Secondary }
-        }
-        cancelButton={{
-          status: weAreAdmin,
-          text: window.i18n('close'),
-          color: BchatButtonColor.Secondary,
-          onClickCancelHandler: closeDialog,
-        }}
-      >
-        <div className="moderator-removeModeratorBox">
-          {showNoMembersMessage ? (
-            <p>{window.i18n('noMembersInThisGroup')}</p>
-          ) : (
-            <div className="innerBox">
-              <div className="memberListBox">
-                <ClassicMemberList
-                  convoId={conversationId}
-                  onSelect={onAdd}
-                  onUnselect={onRemove}
-                  selectedMembers={membersToKeepWithUpdate}
-                />
-                <ZombiesList convoId={conversationId} />
-              </div>
-            </div>
-          )}
-        </div>
-      </BchatWrapperModal>
-    );
-  }
-
+  // Figma 5296:46344: same card as Remove Moderators - boxed list, chamfered rows, Close / Remove
   return (
-    <BchatWrapperModal title={titleText} onClose={closeDialog}>
-      <div className="group-member-list__selection" style={{paddingTop:"10px"}}>
-        <ClassicMemberList
-          convoId={conversationId}
-          onSelect={onAdd}
-          onUnselect={onRemove}
-          selectedMembers={membersToKeepWithUpdate}
-        />
-      </div>
-      <ZombiesList convoId={conversationId} />
-      {showNoMembersMessage && <p>{window.i18n('noMembersInThisGroup')}</p>}
-
-      <SpacerLG />
-
-      <div className="bchat-modal__button-group">
-        <BchatButton text={cancelText} onClick={closeDialog} buttonColor={BchatButtonColor.White}/>
-        {weAreAdmin && (
-          <BchatButton text={okText} onClick={onClickOK} buttonColor={BchatButtonColor.Green} />
+    <BchatWrapperModal
+      title={titleText}
+      onClose={closeDialog}
+      additionalClassName="card-dialog moderators-dialog group-members-dialog"
+      okButton={
+        weAreAdmin
+          ? { text: window.i18n('remove'), onClickOkHandler: onClickOK, color: BchatButtonColor.Primary }
+          : { text: window.i18n('close'), onClickOkHandler: closeDialog, color: BchatButtonColor.Secondary }
+      }
+      cancelButton={{
+        status: weAreAdmin,
+        text: window.i18n('close'),
+        color: BchatButtonColor.Secondary,
+        onClickCancelHandler: closeDialog,
+      }}
+    >
+      <div className="moderator-removeModeratorBox">
+        {showNoMembersMessage ? (
+          <p>{window.i18n('noMembersInThisGroup')}</p>
+        ) : (
+          <div className="innerBox">
+            <div className="memberListBox">
+              <ClassicMemberList
+                convoId={conversationId}
+                onSelect={onAdd}
+                onUnselect={onRemove}
+                selectedMembers={membersToKeepWithUpdate}
+              />
+              <ZombiesList convoId={conversationId} />
+            </div>
+          </div>
         )}
       </div>
     </BchatWrapperModal>

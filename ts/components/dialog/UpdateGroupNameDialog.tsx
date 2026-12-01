@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-misused-promises */
 import React from 'react';
 import { Avatar, AvatarSize } from '../avatar/Avatar';
-import { SpacerLG, SpacerMD } from '../basic/Text';
 import { updateGroupNameModal } from '../../state/ducks/modalDialog';
 import autoBind from 'auto-bind';
 import { ConversationModel } from '../../models/conversation';
@@ -13,7 +12,6 @@ import { initiateClosedGroupUpdate } from '../../bchat/group/closed-group';
 import { pickFileForAvatar } from '../../types/attachments/VisualAttachment';
 import {  BchatIconButton } from '../icon';
 import { ToastUtils } from '../../bchat/utils';
-import { isNewDesign } from '../../theme/newDesign';
 
 type Props = {
   conversationId: string;
@@ -76,10 +74,7 @@ export class UpdateGroupNameDialog extends React.Component<Props, State> {
   public render() {
     const okText = window.i18n('ok');
     const cancelText = window.i18n('cancel');
-    const isDark = isNewDesign();
-    const titleText = isDark
-      ? window.i18n('changeGroupName')
-      : window.i18n('updateGroupDialogTitle', [this.convo.getName() || window.i18n('unknown')]);
+    const titleText = window.i18n('changeGroupName');
 
     const isAdmin = this.convo.isPublic()
       ? false // disable editing of opengroup rooms as we don't handle them for now
@@ -91,7 +86,7 @@ export class UpdateGroupNameDialog extends React.Component<Props, State> {
         showHeader={true}
         showExitIcon={false}
         additionalClassName={
-          isDark ? 'update-group-dialog card-dialog card-dialog--rename' : 'update-group-dialog card-dialog'
+          'update-group-dialog card-dialog card-dialog--rename'
         }
         okButton={{
           text: okText,
@@ -107,9 +102,8 @@ export class UpdateGroupNameDialog extends React.Component<Props, State> {
         }}
        
       >
-       <div style={isDark ? undefined : { minWidth: '400px' }}>
+       <div style={undefined}>
         {this.renderAvatar()}
-        {!isDark && <SpacerMD />}
 
         {isAdmin ? (
           <div className="groupNameBox">
@@ -125,24 +119,15 @@ export class UpdateGroupNameDialog extends React.Component<Props, State> {
               autoFocus={true}
               data-testid="group-name-input"
             />
-            {isDark ? (
-              <BchatIconButton
-                onClick={() => this.setState({ groupName: '' })}
-                iconType={'xWithSquare'}
-                iconSize={24}
-                iconColor="var(--pal-t-ebebeb)"
-              />
-            ) : (
-              <BchatIconButton
-                onClick={() => this.setState({ groupName: '' })}
-                iconType={'xWithCircle'}
-                iconSize={24}
-              />
-            )}{' '}
+            <BchatIconButton
+              onClick={() => this.setState({ groupName: '' })}
+              iconType={'xWithSquare'}
+              iconSize={24}
+              iconColor="var(--pal-t-ebebeb)"
+            />{' '}
           </div>
         ) : null}
        </div>
-        {!isDark && <SpacerLG />}
       </BchatWrapperModal>
     );
   }

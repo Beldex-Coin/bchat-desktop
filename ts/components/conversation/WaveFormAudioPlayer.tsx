@@ -9,11 +9,9 @@ import { isAudio } from '../../types/Attachment';
 import { useAudioPlayer } from '../basic/AudioPlayerContext';
 import WaveformBars from './WaveformBar';
 import { Flex } from '../basic/Flex';
-import { SpacerSM } from '../basic/Text';
 import { BchatIconButton } from '../icon';
 import classNames from 'classnames';
 import { debounce } from 'lodash';
-import { isNewDesign } from '../../theme/newDesign';
 
 interface Props {
   src: string;
@@ -39,7 +37,6 @@ const WaveFormAudioPlayerWithEncryptedFile: React.FC<Props> = ({
   const nextMessageToPlayId = useSelector(getNextMessageToPlayId);
   const isCurrentlyRecording = useSelector(getIsCurrentlyRecording);
   const autoPlaySetting = useSelector(getAudioAutoplay);
-  const darkMode = isNewDesign();
   const { currentPlayingId, playAudio, pauseAudio, seekTo, audioRef,handleAudioEnded } = useAudioPlayer();
   const isSameMessage = messageId == currentPlayingId;
   const [isPlaying, setIsPlaying] = useState(isSameMessage ? !audioRef.current?.audio?.current.paused:false);
@@ -48,16 +45,12 @@ const WaveFormAudioPlayerWithEncryptedFile: React.FC<Props> = ({
   const [progressTime,setProgressTime] =useState(audioRef.current?.audio?.current.currentTime);
 
   const isDraggingRef = useRef(false);
-  // Dark theme follows the new design (Figma 1:47233): grey (received) / green (sent) bars,
+  // Figma 1:47233: grey (received) / green (sent) bars,
   // played part in white.
-  const waveColor = darkMode
-    ? direction === 'incoming'
+  const waveColor = direction === 'incoming'
       ? 'var(--pal-t-737373)'
-      : 'var(--pal-t-1bb51e)'
-    : direction === 'incoming'
-    ? 'var(--pal-t-acacac)'
-    : '#1C581C';
-  const progressColor = darkMode ? 'var(--pal-t-f4f4f4)' : direction === 'incoming' ? '#2F8FFF' : '#C0FFC9';
+      : 'var(--pal-t-1bb51e)';
+  const progressColor = 'var(--pal-t-f4f4f4)';
   const beepRef = useRef<HTMLAudioElement | null>(null);
   const isManualTriggerForPause=useRef<boolean>(false)
   const audioContextDuration=isSameMessage?audioRef.current?.audio?.current.duration:duration;
@@ -251,47 +244,32 @@ const debouncedPlayNextMessage = useMemo(() =>
   ?progressTime / Math.max(audioContextDuration , 0)
   : 0
 
-  // dark/white: the speed chip only shows while the note plays (or once the speed was changed); the
+  // The speed chip only shows while the note plays (or once the speed was changed); the
   // bars give it their room so the time stays inside the bubble
-  const showSpeedChip = !darkMode || (isSameMessage && isPlaying) || playbackSpeed !== 1;
+  const showSpeedChip = (isSameMessage && isPlaying) || playbackSpeed !== 1;
 
   return (
     <div
       className={classNames(
         'audio-message',
         `audio-message--${direction}`,
-        darkMode && showSpeedChip && 'audio-message--with-speed'
+        showSpeedChip && 'audio-message--with-speed'
       )}
       dir="ltr"
     >
       <Flex container justifyContent="center" alignItems="center" height="30px" margin="10px 0">
         <span className="audio-play-btn">
-          {darkMode ? (
-            // Figma 18:7359: 26px play button - green on received voice notes, white on sent ones;
-            // while playing, the two rounded pause bars (Figma 5296:22800)
-            <BchatIconButton
-              iconType={isPlaying ? 'pauseBars' : 'play'}
-              iconSize={12}
-              iconColor="var(--pal-t-0b0b0b)"
-              onClick={() => handlePlayPause(true)}
-              btnRadius="50%"
-              btnBgColor={direction === 'incoming' ? 'var(--pal-00bc33)' : 'var(--pal-t-f4f4f4)'}
-              padding="7px"
-            />
-          ) : (
-            <BchatIconButton
-              iconType={isPlaying ? 'pause' : 'play'}
-              iconSize="medium"
-              iconColor="var(--pal-t-f0f0f0)"
-              onClick={() => handlePlayPause(true)}
-              btnRadius="40px"
-              btnBgColor="#2F8FFF"
-              padding="7px"
-            />
-          )}
+          <BchatIconButton
+            iconType={isPlaying ? 'pauseBars' : 'play'}
+            iconSize={12}
+            iconColor="var(--pal-t-0b0b0b)"
+            onClick={() => handlePlayPause(true)}
+            btnRadius="50%"
+            btnBgColor={direction === 'incoming' ? 'var(--pal-00bc33)' : 'var(--pal-t-f4f4f4)'}
+            padding="7px"
+          />
         </span>
-        {!darkMode && <SpacerSM />}
-        {/* dark: the speed chip only shows while the note plays (or once the speed was changed) */}
+        {/* The speed chip only shows while the note plays (or once the speed was changed) */}
         {showSpeedChip && (
           <div
             role="button"
@@ -301,11 +279,10 @@ const debouncedPlayNextMessage = useMemo(() =>
             {playbackSpeed}x
           </div>
         )}
-        {!darkMode && <SpacerSM />}
         <WaveformBars
-          width={darkMode ? (showSpeedChip ? 140 : 185) : 300}
-          barWidth={darkMode ? 2 : undefined}
-          gap={darkMode ? 1 : undefined}
+          width={showSpeedChip ? 140 : 185}
+          barWidth={2}
+          gap={1}
           peaks={peaks}
           progress={barProgressValue}
           onMouseDown={handleSeekStart}
@@ -318,7 +295,7 @@ const debouncedPlayNextMessage = useMemo(() =>
         />
         <div
           className="audio-message__time"
-          style={darkMode ? undefined : { wordBreak: 'keep-all', width: '40px', marginLeft: '5px' }}
+          style={undefined}
         >
           {remainingTime}
         </div>

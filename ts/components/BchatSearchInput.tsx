@@ -5,7 +5,6 @@ import { clearSearch, search, updateSearchTerm } from '../state/ducks/search';
 import { getConversationsCount } from '../state/selectors/conversations';
 import { cleanSearchTerm } from '../util/cleanSearchTerm';
 import { BchatIcon, BchatIconButton } from './icon';
-import { isNewDesign } from '../theme/newDesign';
 
 
 const doTheSearch = (dispatch: Dispatch<any>, cleanedTerm: string) => {
@@ -39,7 +38,6 @@ export const BchatSearchInput = () => {
   const dispatch = useDispatch();
 
   const convoCount = useSelector(getConversationsCount);
-  const isDark = isNewDesign();
 
   // just after onboard we only have a conversation 
   if (convoCount < 1) {
@@ -59,7 +57,7 @@ export const BchatSearchInput = () => {
           setCurrentSearchTerm(inputValue);
           updateSearch(dispatch, inputValue);
         }}
-        placeholder={window.i18n(isDark ? 'searchChatsPlaceholder' : 'searchFor...')}
+        placeholder={window.i18n('searchChatsPlaceholder')}
         maxLength={26}
         
         // placeholder={'Search people and groups'}

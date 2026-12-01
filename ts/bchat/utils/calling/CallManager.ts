@@ -44,7 +44,6 @@ import {
 } from '../../../state/ducks/section';
 import moment from 'moment';
 import { openCallHistory } from '../../../state/ducks/callHistory';
-import { isNewDesign } from '../../../theme/newDesign';
 
 export type InputItem = { deviceId: string; label: string };
 
@@ -1399,17 +1398,13 @@ export async function handleMissedCall(
   const oneMinuteAgo = currentDate.subtract(1, 'minutes');
   const timeValidation = momentTimestamp?.isSameOrAfter(oneMinuteAgo);
 
-  const isDark = isNewDesign();
-
   switch (reason) {
     case 'permissions':
       timeValidation &&
         window.inboxStore?.dispatch(
           updateConfirmModal({
             title: window.i18n('callMissedTitle'),
-            message: isDark
-              ? missedCallPermissionHtml(displayname)
-              : window.i18n('callMissedCausePermission', [displayname]),
+            message: missedCallPermissionHtml(displayname),
             okTheme: BchatButtonColor.Primary,
             onClickOk: async () => {
               openPrivacySettings();
@@ -1418,9 +1413,7 @@ export async function handleMissedCall(
               window.inboxStore?.dispatch(updateConfirmModal(null));
             },
             iconShow: true,
-            ...(isDark
-              ? { customIcon: createElement(MissedCallIcon, { iconSize: 27 }) }
-              : { bchatIcon: 'callMissedConfirm', iconSize: 30 }),
+            customIcon: createElement(MissedCallIcon, { iconSize: 27 }),
           })
         );
       // the Call Missed popup above already says this - no toast with the same text as well

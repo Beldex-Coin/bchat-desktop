@@ -9,14 +9,13 @@ import { BchatButton, BchatButtonColor, BchatButtonType } from '../basic/BchatBu
 import { BchatWrapperModal } from '../BchatWrapperModal';
 import { getConversationController } from '../../bchat/conversations';
 import { BchatSpinner } from '../basic/BchatSpinner';
-import { isNewDesign } from '../../theme/newDesign';
 
 type Props = {
   reaction: string;
   messageId: string;
 };
 
-const StyledReactClearAllContainer = styled(Flex)<{ darkMode: boolean }>`
+const StyledReactClearAllContainer = styled(Flex)`
   margin: var(--margins-lg);
 
   p {
@@ -40,7 +39,6 @@ export const ReactClearAllModal = (props: Props): ReactElement => {
   const { reaction, messageId } = props;
   const msgProps = useSelector((state: StateType) => getMessageReactsProps(state, messageId));
   const dispatch = useDispatch();
-  const darkMode = isNewDesign();
   const [clearingInProgress, setClearingInProgress] = useState(false);
 
   if (!msgProps) {
@@ -63,7 +61,7 @@ export const ReactClearAllModal = (props: Props): ReactElement => {
     }
   };
 
-  const confirmButtonColor = darkMode ? BchatButtonColor.Green : BchatButtonColor.Secondary;
+  const confirmButtonColor = BchatButtonColor.Green;
 
   const handleClose = () => {
     dispatch(updateReactClearAllModal(null));
@@ -75,7 +73,7 @@ export const ReactClearAllModal = (props: Props): ReactElement => {
       showHeader={false}
       onClose={handleClose}
     >
-      <StyledReactClearAllContainer container={true} flexDirection={'column'} darkMode={darkMode} alignItems="center">
+      <StyledReactClearAllContainer container={true} flexDirection={'column'} alignItems="center">
         <p>
           {window.i18n('clearAllReactions', [reaction])}
         </p>

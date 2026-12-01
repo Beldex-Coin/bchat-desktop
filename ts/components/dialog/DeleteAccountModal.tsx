@@ -5,18 +5,13 @@ import { ed25519Str } from '../../bchat/onions/onionPath';
 import { forceNetworkDeletion } from '../../bchat/apis/snode_api/SNodeAPI';
 import { forceSyncConfigurationNowIfNeeded } from '../../bchat/utils/syncUtils';
 import { updateConfirmModal, updateDeleteAccountModal } from '../../state/ducks/modalDialog';
-import { BchatButton, BchatButtonColor } from '../basic/BchatButton';
-import { BchatHtmlRenderer } from '../basic/BchatHTMLRenderer';
+import { BchatButtonColor } from '../basic/BchatButton';
 // import { BchatSpinner } from '../basic/BchatSpinner';
-import { BchatWrapperModal } from '../BchatWrapperModal';
 
 import * as Data from '../../data/data';
 import { deleteAllLogs } from '../../node/logs';
-import { BchatIcon } from '../icon/BchatIcon';
-import { SpacerSM } from '../basic/Text';
 import { clearFailedSendRegistry } from '../../bchat/sending/FailedSendRetry';
 import { ConfirmCard } from './ConfirmCard';
-import { isNewDesign } from '../../theme/newDesign';
 
 
 export const deleteDbLocally = async (deleteType?: string) => {
@@ -156,8 +151,6 @@ async function deleteEverythingAndNetworkData() {
 
 export const DeleteAccountModal = () => {
   const [isLoading, setIsLoading] = useState(false);
-  const [deleteDeviceOnly, setDeleteDeviceOnly] = useState(false);
-  const [deleteEverythingWithNetwork, setDeleteEverythingWithNetwork] = useState(false);
 
   const dispatch = useDispatch();
 
@@ -196,162 +189,70 @@ export const DeleteAccountModal = () => {
     dispatch(updateDeleteAccountModal(null));
   }, []);
 
-  // ---- dark theme: Figma 1:38280 choice card, then 1:28188 / 1:29337 confirmation ----
-  const isDark = isNewDesign();
   const [clearStep, setClearStep] = useState<'choose' | 'device' | 'network'>('choose');
   const closeIfIdle = () => {
     if (!isLoading) {
       onClickCancelHandler();
     }
   };
-  useKey('Escape', () => isDark && closeIfIdle(), undefined, [isDark, isLoading]);
+  useKey('Escape', () => closeIfIdle(), undefined, [true, isLoading]);
 
-  if (isDark) {
-    let card: JSX.Element;
-    if (clearStep === 'device') {
-      card = (
-        <ConfirmCard
-          icon="erase"
-          iconSize={31}
-          title={window.i18n('clearAllDataTitle')}
-          message={window.i18n('clearDeviceDataConfirm')}
-          secondaryText={window.i18n('cancel')}
-          onSecondary={closeIfIdle}
-          dangerText={window.i18n('clear')}
-          onDanger={() => void onDeleteEverythingLocallyOnly()}
-          loading={isLoading}
-        />
-      );
-    } else if (clearStep === 'network') {
-      card = (
-        <ConfirmCard
-          icon="avatarX"
-          evenOdd={true}
-          title={window.i18n('deleteEntireAccount')}
-          message={window.i18n('clearNetworkDataConfirm')}
-          secondaryText={window.i18n('cancel')}
-          onSecondary={closeIfIdle}
-          dangerText={window.i18n('clear')}
-          onDanger={() => void onDeleteEverythingAndNetworkData()}
-          loading={isLoading}
-        />
-      );
-    } else {
-      card = (
-        <ConfirmCard
-          className="confirm-card--choice"
-          icon="erase"
-          iconSize={33}
-          title={window.i18n('clearAllData')}
-          message={window.i18n('deleteAccountWarning')}
-          secondaryText={window.i18n('deviceOnly')}
-          onSecondary={() => setClearStep('device')}
-          dangerText={window.i18n('entireAccount')}
-          onDanger={() => setClearStep('network')}
-        />
-      );
-    }
-    return (
-      <div className="bchat-dialog modal confirm-overlay">
-        <div
-          className="bchat-confirm-wrapper"
-          onMouseDown={e => {
-            if (e.target === e.currentTarget) {
-              closeIfIdle();
-            }
-          }}
-        >
-          {card}
-        </div>
-      </div>
+  let card: JSX.Element;
+  if (clearStep === 'device') {
+    card = (
+      <ConfirmCard
+        icon="erase"
+        iconSize={31}
+        title={window.i18n('clearAllDataTitle')}
+        message={window.i18n('clearDeviceDataConfirm')}
+        secondaryText={window.i18n('cancel')}
+        onSecondary={closeIfIdle}
+        dangerText={window.i18n('clear')}
+        onDanger={() => void onDeleteEverythingLocallyOnly()}
+        loading={isLoading}
+      />
+    );
+  } else if (clearStep === 'network') {
+    card = (
+      <ConfirmCard
+        icon="avatarX"
+        evenOdd={true}
+        title={window.i18n('deleteEntireAccount')}
+        message={window.i18n('clearNetworkDataConfirm')}
+        secondaryText={window.i18n('cancel')}
+        onSecondary={closeIfIdle}
+        dangerText={window.i18n('clear')}
+        onDanger={() => void onDeleteEverythingAndNetworkData()}
+        loading={isLoading}
+      />
+    );
+  } else {
+    card = (
+      <ConfirmCard
+        className="confirm-card--choice"
+        icon="erase"
+        iconSize={33}
+        title={window.i18n('clearAllData')}
+        message={window.i18n('deleteAccountWarning')}
+        secondaryText={window.i18n('deviceOnly')}
+        onSecondary={() => setClearStep('device')}
+        dangerText={window.i18n('entireAccount')}
+        onDanger={() => setClearStep('network')}
+      />
     );
   }
-
   return (
-    <BchatWrapperModal
-      title={window.i18n('clearAllData')}
-      // onClose={onClickCancelHandler}
-      okButton={{
-        text: window.i18n('close'),
-        onClickOkHandler: onClickCancelHandler
-      }}
-      iconShow={true}
-      customIcon={<BchatIcon iconType="clearDataIcon" iconSize={26} />}
-      isloading={isLoading}
-    >
-      {/* <div className="bchat-modal__centered"> */}
-      <SpacerSM/>
-        <div className='bchat-modal__deleteAccountModal'>
-          <div className='fontSemiBold'>
-            {window.i18n('deleteAccountWarning')}
-            <span>{window.i18n('dialogClearAllDataDeletionQuestion')}</span>
-          </div>
-
-          <div className="buttons">
-            <BchatButton
-              text={window.i18n('deviceOnly')}
-              buttonColor={deleteDeviceOnly ? BchatButtonColor.Danger : BchatButtonColor.Enable}
-              onClick={() => {
-                setDeleteDeviceOnly(true);
-                setDeleteEverythingWithNetwork(false);
-
-              }}
-              // disabled={deleteEverythingWithNetwork || deleteDeviceOnly}
-              style={{ marginInlineEnd: '25px', minWidth: '240px', height: '55px',fontWeight: 500 }}
-              iconType={deleteDeviceOnly ? "circle" : undefined}
-              iconSize="tiny"
-            />
-            <BchatButton
-              text={window.i18n('entireAccount')}
-              buttonColor={deleteEverythingWithNetwork ? BchatButtonColor.Danger : BchatButtonColor.Enable}
-              onClick={() => {
-                setDeleteEverythingWithNetwork(true);
-                setDeleteDeviceOnly(false);
-              }}
-              // disabled={deleteEverythingWithNetwork || deleteDeviceOnly}
-              style={{ marginInlineEnd: '12px', minWidth: '240px', height: '55px',fontWeight: 500 }}
-              iconType={deleteEverythingWithNetwork ? "circle" : undefined}
-              iconSize="tiny"
-            />
-          </div>
-          {deleteEverythingWithNetwork && (
-            <BchatHtmlRenderer
-              tag="span"
-              className="bchat-confirm-main-message"
-              html={window.i18n('areYouSureDeleteEntireAccount')}
-            />
-          )}
-
-          {deleteDeviceOnly && (
-            <BchatHtmlRenderer
-              tag="span"
-              className="bchat-confirm-main-message"
-              html={window.i18n('areYouSureDeleteDeviceOnly')}
-            />
-          )}
-          {(deleteDeviceOnly || deleteEverythingWithNetwork) && (
-
-            <div className="buttons" style={{ marginInlineStart: '110px', height: "90px", marginBottom: '10px' }}>
-
-              <BchatButton
-                text={window.i18n('iAmSure')}
-                buttonColor={BchatButtonColor.Primary}
-                onClick={() => {
-                  if (deleteDeviceOnly) {
-                    void onDeleteEverythingLocallyOnly();
-                  } else if (deleteEverythingWithNetwork) {
-                    void onDeleteEverythingAndNetworkData();
-                  }
-                }}
-                // disabled={isLoading}
-                style={{ marginInlineEnd: '25px', minWidth: '240px', height: '55px' }}
-              />
-            </div>
-          )}
-        </div>
-
-        {/* <BchatSpinner loading={isLoading} /> */}
-      {/* </div> */}
-    </BchatWrapperModal>
+    <div className="bchat-dialog modal confirm-overlay">
+      <div
+        className="bchat-confirm-wrapper"
+        onMouseDown={e => {
+          if (e.target === e.currentTarget) {
+            closeIfIdle();
+          }
+        }}
+      >
+        {card}
+      </div>
+    </div>
   );
 };

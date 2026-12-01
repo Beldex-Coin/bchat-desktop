@@ -23,10 +23,8 @@ import {
 } from '../../../../state/selectors/conversations';
 import { saveAttachmentToDisk } from '../../../../util/attachmentsUtil';
 import { BchatIcon } from '../../../icon';
-import CopyIcon from '../../../icon/CopyIcon';
 import { updateMessageMoreInfoModal } from '../../../../state/ducks/modalDialog';
 import { useClickAway } from 'react-use';
-import { isNewDesign } from '../../../../theme/newDesign';
 // import { useConversationUsername } from '../../../../hooks/useParamSelector';
 // import classNames from 'classnames';
 
@@ -95,8 +93,6 @@ export const MessageContextMenu = (props: Props) => {
   const { messageId, contextMenuId, acceptUrl, txnId,disableRightClicked } = props;
   // const convoName = useConversationUsername(convoId);
   const isPrivate = useSelector(getSelectedConversation)?.isPrivate;
-  // dark theme: Figma 71:12824 line icons
-  const isDark = isNewDesign();
   const isOutgoing = direction === 'outgoing';
   const showRetry = status === 'error' && isOutgoing;
   const isSent = status === 'sent' || status === 'read'; // a read message should be replyable
@@ -226,36 +222,24 @@ export const MessageContextMenu = (props: Props) => {
       <Menu id={contextMenuId} onVisibilityChange={onVisibilityChange} animation="fade">
         {attachments?.length ? (
           <Item onClick={saveAttachment}>
-            {isDark ? (
-              <BchatIcon iconType="downloadAttachment" iconSize={20} iconColor="var(--pal-t-ebebeb)" />
-            ) : (
-              <BchatIcon iconType={'downloadAttachment'} iconSize={18} />
-            )}
+            <BchatIcon iconType="downloadAttachment" iconSize={20} iconColor="var(--pal-t-ebebeb)" />
             <span style={{ marginInlineStart: '10px' }}>{window.i18n('downloadAttachment')}</span>
           </Item>
         ) : null}
         {copyTitle && !isDeleted && (
           <Item onClick={() => copyText()}>
-            {isDark ? (
-              <BchatIcon iconType="copy" iconSize={18} iconColor="var(--pal-t-ebebeb)" />
-            ) : (
-              <CopyIcon color={'var(--color-text)'} iconSize={18} />
-            )}
+            <BchatIcon iconType="copy" iconSize={18} iconColor="var(--pal-t-ebebeb)" />
             <span style={{ marginInlineStart: '10px' }}>{copyTitle}</span>
           </Item>
         )}
         {(isSent || !isOutgoing) && !isDeleted && (
           <Item onClick={onReply}>
-            {isDark ? (
-              <BchatIcon iconType="reply" iconSize={18} iconColor="var(--pal-t-ebebeb)" />
-            ) : (
-              <BchatIcon iconType={'reply'} iconSize={18} />
-            )}
+            <BchatIcon iconType="reply" iconSize={18} iconColor="var(--pal-t-ebebeb)" />
             <span style={{ marginInlineStart: '10px' }}>{window.i18n('replyToMessage')}</span>
           </Item>
         )}
-        {/* dark theme: Figma 71:12824 "Forward" */}
-        {isDark && !isDeleted && (text || attachments?.length) ? (
+        {/* Figma 71:12824 "Forward" */}
+        {!isDeleted && (text || attachments?.length) ? (
           <Item onClick={onForward}>
             <BchatIcon iconType="forwardMessage" iconSize={20} iconColor="var(--pal-t-ebebeb)" />
             <span style={{ marginInlineStart: '10px' }}>{window.i18n('forward')}</span>
@@ -263,22 +247,14 @@ export const MessageContextMenu = (props: Props) => {
         ) : null}
         {!isPublic && !isPrivate && (
           <Item onClick={onShowDetail}>
-            {isDark ? (
-              <BchatIcon iconType="info" iconSize={17} iconColor="var(--pal-t-ebebeb)" />
-            ) : (
-              <BchatIcon iconType={'infoCircle'} iconSize={18} />
-            )}
+            <BchatIcon iconType="info" iconSize={17} iconColor="var(--pal-t-ebebeb)" />
             <span style={{ marginInlineStart: '10px' }}>{window.i18n('moreInformation')} </span>
           </Item>
         )}
         {showRetry ? (
           <Item onClick={onRetry}>
             {' '}
-            {isDark ? (
-              <BchatIcon iconType="resend" iconSize={16} iconColor="var(--pal-t-ebebeb)" />
-            ) : (
-              <BchatIcon iconType={'resend'} iconSize={18} />
-            )}
+            <BchatIcon iconType="resend" iconSize={16} iconColor="var(--pal-t-ebebeb)" />
             <span style={{ marginInlineStart: '10px' }}>{window.i18n('resend')} </span>
           </Item>
         ) : null}
@@ -286,11 +262,7 @@ export const MessageContextMenu = (props: Props) => {
           <>
             <Item onClick={onSelect}>
               {' '}
-              {isDark ? (
-                <BchatIcon iconType="tickBoxCurve" iconSize={16} iconColor="var(--pal-t-ebebeb)" />
-              ) : (
-                <BchatIcon iconType={'tickBoxCurve'} iconSize={18} />
-              )}
+              <BchatIcon iconType="tickBoxCurve" iconSize={16} iconColor="var(--pal-t-ebebeb)" />
               <span style={{ marginInlineStart: '10px' }}>{selectMessageText}</span>
             </Item>
           </>
@@ -298,11 +270,7 @@ export const MessageContextMenu = (props: Props) => {
         {isDeletable && !isPublic ? (
           <>
             <Item onClick={onDelete}>
-              {isDark ? (
-                <BchatIcon iconType="delete" iconSize={18} iconColor="var(--pal-t-ff3e3e)" />
-              ) : (
-                <BchatIcon iconType={'delete'} iconSize={18} iconColor="var(--pal-t-ff3e3e)" />
-              )}
+              <BchatIcon iconType="delete" iconSize={18} iconColor="var(--pal-t-ff3e3e)" />
               <span style={{ marginInlineStart: '10px', color: 'var(--pal-t-ff3e3e)' }}>
                 {deleteMessageJustForMeText}
               </span>

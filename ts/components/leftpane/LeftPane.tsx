@@ -21,7 +21,6 @@ import { getDirectContacts } from '../../state/selectors/conversations';
 import { OverlayMessage } from './overlay/OverlayMessage';
 import { OverlayCallHistory } from './overlay/OverlayCallHistory';
 import { getTheme } from '../../state/selectors/theme';
-import { isNewDesign } from '../../theme/newDesign';
 // import { BchatIcon } from '../icon/BchatIcon';
 
 
@@ -51,7 +50,6 @@ const InnerLeftPaneMessageSection = () => {
   const directContact = useSelector(getDirectContacts);
   // pending requests (read or not) keep the chats section - and its requests banner - visible
   const conversationRequestsUnread = useSelector(getConversationRequests).length;
-  const isDark = isNewDesign();
 
   return (
     // tslint:disable-next-line: use-simple-attributes
@@ -63,7 +61,6 @@ const InnerLeftPaneMessageSection = () => {
       overlayMode={overlayMode}
       directContact={directContact}
       conversationRequestsUnread={conversationRequestsUnread}
-      darkMode={isDark}
     />
   );
 };
@@ -104,9 +101,9 @@ const LeftPaneSection = () => {
 };
 
 export const LeftPane = () => {
-  const darkMode = useSelector(getTheme);
+  const theme = useSelector(getTheme);
   return (
-    <BchatTheme mode={darkMode}>
+    <BchatTheme mode={theme}>
       <div className="module-left-pane-bchat">
         <div className="module-left-pane">
            <ActionsPanel />

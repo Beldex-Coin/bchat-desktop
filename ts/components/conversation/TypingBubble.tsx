@@ -1,10 +1,8 @@
 // import React from 'react';
 
-import { TypingAnimation } from './TypingAnimation';
 import { LottieAnimation } from '../basic/LottieAnimation';
 import styled from 'styled-components';
 import { ConversationTypeEnum } from '../../models/conversation';
-import { isNewDesign } from '../../theme/newDesign';
 
 interface TypingBubbleProps {
   avatarPath?: string;
@@ -37,12 +35,7 @@ export const TypingBubble = (props: TypingBubbleProps) => {
 
   return (
     <TypingBubbleContainer {...props}>
-      {isNewDesign() ? (
-        // dark: the three-square typing animation (images/animations/Typing_indicator.json)
-        <LottieAnimation name="Typing_indicator" className="typing-lottie" />
-      ) : (
-        <TypingAnimation />
-      )}
+      <LottieAnimation name="Typing_indicator" className="typing-lottie" />
     </TypingBubbleContainer>
   );
 };

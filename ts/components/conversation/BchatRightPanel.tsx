@@ -52,7 +52,6 @@ import { BchatButtonColor } from '../basic/BchatButton';
 import { MenuWrapper } from '../menu/Menu';
 import { updateConfirmModal } from '../../state/ducks/modalDialog';
 import { MIME } from '../../types';
-import { isNewDesign } from '../../theme/newDesign';
 // import { useClickAway } from 'react-use';
 
 async function getMediaGalleryProps(
@@ -339,7 +338,6 @@ export const BchatRightPanelWithDetails = () => {
   const { addTo, removeFrom, uniqueValues: membersToKeepWithUpdate } = useSet<string>(
     existingMembers
   );
-  const darkMode = isNewDesign();
   // const { uniqueValues: selectedContacts } = useSet<string>();
   // const zoomLevel = window.getSettingValue('zoom-factor-setting');
   useEffect(() => {
@@ -430,11 +428,7 @@ export const BchatRightPanelWithDetails = () => {
         deleteGroupByConvoId(id, username);
       }
     : () => {
-        showLeaveGroupByConvoId(
-          id,
-          username,
-          <BchatIcon iconType="leaveGroup" iconColor="var(--pal-t-ff3e3e)" iconSize={30} />
-        );
+        showLeaveGroupByConvoId(id, username);
       };
 
   const handleCopy = () => {
@@ -614,7 +608,7 @@ export const BchatRightPanelWithDetails = () => {
                       iconSize={16}
                       iconColor="var(--pal-t-00bc33)"
                       onClick={() => {
-                        // dark: rename in the "Change group name" popup (Figma 1:63151)
+                        // Rename in the "Change group name" popup (Figma 1:63151)
                         void showUpdateGroupNameByConvoId(id);
                       }}
                       dataTestId="edit-group-name-icon"
@@ -778,7 +772,7 @@ export const BchatRightPanelWithDetails = () => {
                           onClick={() => onClickOK()}
                         />
                       </span>
-                      {/* dark (Figma 1:62093): small grey cancel square + green confirm square */}
+                      {/* Figma 1:62093: small grey cancel square + green confirm square */}
                       <span className="dark-only-inline member-actions">
                         <span
                           className="mini-square mini-square--cancel"
@@ -928,9 +922,9 @@ export const BchatRightPanelWithDetails = () => {
               <BchatIconButton
                 iconType={'KeyboardBackspaceArrow'}
                 iconSize={28}
-                iconColor={darkMode ? 'var(--pal-t-acacac)' : '#3E4A53'}
-                fillRule={darkMode ? 'evenodd' : undefined}
-                clipRule={darkMode ? 'evenodd' : undefined}
+                iconColor={'var(--pal-t-acacac)'}
+                fillRule={'evenodd'}
+                clipRule={'evenodd'}
               />
             </span>
             <span className="group-settings-header-titleTxt">{`${window.i18n('media')} & ${window.i18n('documents')}`}</span>

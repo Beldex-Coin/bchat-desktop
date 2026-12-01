@@ -56,7 +56,6 @@ import {
 } from '../../../state/selectors/conversations';
 import { AttachmentUtil } from '../../../util';
 import { Flex } from '../../basic/Flex';
-import { CaptionEditor } from '../../CaptionEditor';
 import { StagedAttachmentList } from '../StagedAttachmentList';
 import { StagedAttachmentPreview } from '../StagedAttachmentPreview';
 import { createPortal } from 'react-dom';
@@ -74,7 +73,6 @@ import {
   // updateShareContactModal,
 } from '../../../state/ducks/modalDialog';
 import { BchatButton, BchatButtonColor, BchatButtonType } from '../../basic/BchatButton';
-import { BchatIcon } from '../../icon/BchatIcon';
 import classNames from 'classnames';
 // import MicrophoneIcon from '../../icon/MicrophoneIcon';
 import { SpacerLG, SpacerSM } from '../../basic/Text';
@@ -139,7 +137,6 @@ import {
 import MicrophoneAccessIcon from '../../icon/MicrophoneAccessIcon';
 import AttachmentPermissionIcon from '../../icon/AttachmentPermissionIcon';
 import { Storage } from '../../../util/storage';
-import { isNewDesign } from '../../../theme/newDesign';
 
 /** set once the user allowed attachments to reach their files (asked the first time only) */
 const ATTACHMENT_PERMISSION_KEY = 'attachment-permission-granted';
@@ -201,7 +198,6 @@ interface Props {
   quotedMessageProps?: ReplyingToMessageProps;
   stagedAttachments: Array<StagedAttachmentType>;
   onChoseAttachments: (newAttachments: Array<File>) => void;
-  darkMode?: boolean;
 }
 
 interface State {
@@ -459,8 +455,7 @@ class CompositionBoxInner extends React.Component<Props, State> {
   private renderRecordingView() {
     return (
       <BchatRecording
-        darkMode={!!this.props.darkMode}
-        attachmentButton={this.props.darkMode ? this.renderAttachmentMenu() : undefined}
+        attachmentButton={this.renderAttachmentMenu()}
         sendVoiceMessage={this.sendVoiceMessage}
         onLoadVoiceNoteView={() => void this.onLoadVoiceNoteView()}
         onExitVoiceNoteView={this.onExitVoiceNoteView}
@@ -502,13 +497,13 @@ class CompositionBoxInner extends React.Component<Props, State> {
         height="90px"
         className="blocked-contact-actions"
       >
-        {/* dark: the messages go, the contact stays (Figma 5296:9862 Clear Chat confirm) */}
+        {/* The messages go, the contact stays (Figma 5296:9862 Clear Chat confirm) */}
         <BchatButton
           buttonType={BchatButtonType.Brand}
           buttonColor={BchatButtonColor.Danger}
-          text={window.i18n(this.props.darkMode ? 'clearChat' : 'deleteContact')}
+          text={window.i18n('clearChat')}
           onClick={() =>
-            this.props.darkMode ? clearChatByConvoIdWithConfirmation(convoId) : this.deleteContact()
+            clearChatByConvoIdWithConfirmation(convoId)
           }
         />
         <SpacerLG />
@@ -551,7 +546,7 @@ class CompositionBoxInner extends React.Component<Props, State> {
                       alignItems="center"
                       onClick={this.onChooseAttachment}
                     >
-                      <MediaFileIcon mono={!!this.props.darkMode} />
+                      <MediaFileIcon mono={true} />
                       <span>{window.i18n('mediaFiles')}</span>
                     </Flex>
                     <SpacerSM />
@@ -562,7 +557,7 @@ class CompositionBoxInner extends React.Component<Props, State> {
                       alignItems="center"
                       onClick={this.onChooseContacts}
                     >
-                      <ContactsIcon mono={!!this.props.darkMode} />
+                      <ContactsIcon mono={true} />
                       <span>{window.i18n('contactsHeader')}</span>
                     </Flex>
                   </div>
@@ -596,11 +591,7 @@ class CompositionBoxInner extends React.Component<Props, State> {
           this.renderBlockedContactBottoms()
         ) : (
           <>
-            {/* Dark theme: the attach button lives inside the input (Figma 234:294) */}
-            {!this.props.darkMode &&
-              typingEnabled &&
-              !this.state.showRecordingView &&
-              this.renderAttachmentMenu()}
+            {/* The attach button lives inside the input (Figma 234:294) */}
             <input
               className="hidden"
               placeholder={window.i18n('attachment')}
@@ -639,7 +630,7 @@ class CompositionBoxInner extends React.Component<Props, State> {
                     style={{ minHeight: '60px' }}
                     padding="10px 0"
                   >
-                    {this.props.darkMode && typingEnabled && this.renderAttachmentMenu()}
+                    {typingEnabled && this.renderAttachmentMenu()}
                     <div className="send-message-input__emoji-overlay">
                       {typingEnabled && (
                         <StyledEmojiPanelContainer
@@ -791,16 +782,13 @@ class CompositionBoxInner extends React.Component<Props, State> {
               renderSuggestion={(user: any) =>
                 renderUserMentionRow(
                   user,
-                  this.props.darkMode ? isMentionedInDraft(this.state.draft, user.id) : undefined
+                  isMentionedInDraft(this.state.draft, user.id)
                 )
               }
               containerRef={this.containerRef}
               draft={this.state.draft}
-              darkMode={!!this.props.darkMode}
               isSelected={
-                this.props.darkMode
-                  ? (user: any) => isMentionedInDraft(this.state.draft, user.id)
-                  : undefined
+                (user: any) => isMentionedInDraft(this.state.draft, user.id)
               }
             />
 
@@ -896,7 +884,7 @@ class CompositionBoxInner extends React.Component<Props, State> {
 
   private renderStagedLinkPreview(): JSX.Element | null {
     // Don't generate link previews if user has turned them off
-    if (!(window.getSettingValue('link-preview-setting') || false)) {
+    if (!(window.getSettingValue('link-preview-setting'))) {
       return null;
     }
     this.fetchUsersForGroup('');
@@ -1029,39 +1017,13 @@ class CompositionBoxInner extends React.Component<Props, State> {
   }
 
   private renderCaptionEditor(attachment?: AttachmentType) {
-    if (attachment && this.props.darkMode) {
-      return this.renderStagedPreview(attachment);
-    }
     if (attachment) {
-      const onSave = (caption: string) => {
-        // eslint-disable-next-line no-param-reassign
-        attachment.caption = caption;
-        ToastUtils.pushToastInfo('saved', window.i18n('saved'));
-        // close the lightbox on save
-        this.setState({
-          showCaptionEditor: undefined,
-        });
-      };
-
-      const url = attachment.videoUrl || attachment.url;
-      return (
-        <CaptionEditor
-          attachment={attachment}
-          url={url}
-          onSave={onSave}
-          caption={attachment.caption}
-          onClose={() => {
-            this.setState({
-              showCaptionEditor: undefined,
-            });
-          }}
-        />
-      );
+      return this.renderStagedPreview(attachment);
     }
     return null;
   }
 
-  // Dark theme (Figma 1:49963): the clicked staged image / video shows big over the messages,
+  // Figma 1:49963: the clicked staged image / video shows big over the messages,
   // with previous / next between the staged visual attachments and no caption field.
   private renderStagedPreview(attachment: AttachmentType) {
     const visual = (this.props.stagedAttachments || []).filter(
@@ -1437,16 +1399,8 @@ class CompositionBoxInner extends React.Component<Props, State> {
           },
           closeAfterInput: false,
           iconShow: true,
-          customIcon: this.props.darkMode ? (
+          customIcon: (
             <MicrophoneAccessIcon />
-          ) : (
-            <BchatIcon
-              iconType={'microphone'}
-              iconSize={30}
-              iconColor="var(--color-icon)"
-              fillRule="evenodd"
-              clipRule="evenodd"
-            />
           ),
         })
       );
@@ -1512,7 +1466,6 @@ const mapStateToProps = (state: StateType) => {
     selectedConversationKey: getSelectedConversationKey(state),
     typingEnabled: getIsTypingEnabled(state),
     isMe: getIsSelectedNoteToSelf(state),
-    darkMode: isNewDesign(),
   };
 };
 

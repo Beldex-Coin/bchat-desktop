@@ -6,9 +6,8 @@ import { searchMessagesInConversation } from '../../data/data';
 import { cleanSearchTerm } from '../../util/cleanSearchTerm';
 import { openConversationToSpecificMessage } from '../../state/ducks/conversations';
 import { BchatIcon, BchatIconButton } from '../icon';
-import { isNewDesign } from '../../theme/newDesign';
 
-// Search inside the open conversation (dark theme only, Figma 1:45529): a search icon in
+// Search inside the open conversation (Figma 1:45529): a search icon in
 // the header opens a boxed field with a clear button and down / up arrows that step through the
 // matching messages (newest first), jumping to and highlighting each one.
 const goToMessage = (conversationKey: string, messageId?: string) => {
@@ -75,7 +74,6 @@ const applySearchHighlights = (text: string) => {
 };
 
 export const ConversationSearch = () => {
-  const isDark = isNewDesign();
   const convoId = useSelector(getSelectedConversationKey);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -155,7 +153,7 @@ export const ConversationSearch = () => {
   // keep the matches highlighted while the search is open - re-applied whenever the message list
   // changes (scrolling loads more, jumping to a result re-renders it)
   useEffect(() => {
-    if (!isDark || !open || !query.trim()) {
+    if (!open || !query.trim()) {
       clearSearchHighlights();
       return undefined;
     }
@@ -177,9 +175,9 @@ export const ConversationSearch = () => {
       observer?.disconnect();
       clearSearchHighlights();
     };
-  }, [isDark, open, query, convoId]);
+  }, [open, query, convoId]);
 
-  if (!isDark || !convoId) {
+  if (!convoId) {
     return null;
   }
 

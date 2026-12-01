@@ -16,14 +16,13 @@ import { BchatWrapperModal } from '../../../BchatWrapperModal';
 import { useDispatch, useSelector } from 'react-redux';
 import { updateMessageMoreInfoModal } from '../../../../state/ducks/modalDialog';
 // import { getMessageTextProps } from '../../../../state/selectors/conversations';
-import { SpacerSM, SpacerXS } from '../../../basic/Text';
+import { SpacerSM } from '../../../basic/Text';
 import {
   getSortedMessagesTypesOfSelectedConversation,
   isGroupConversation,
 } from '../../../../state/selectors/conversations';
 import { BchatIcon } from '../../../icon';
 import { UserUtils } from '../../../../bchat/utils';
-import { isNewDesign } from '../../../../theme/newDesign';
 
 const AvatarItem = (props: { pubkey: string }) => {
   const { pubkey } = props;
@@ -120,8 +119,6 @@ export const MessageMoreInfoModal = (props: MessagePropsDetails) => {
     messageId,
     contacts
   } = props;
-  const contactlist=contacts.length?[contacts[0]]:contacts;
-  const isDark = isNewDesign();
   const ourPubkey = UserUtils.getOurPubKeyStrFromCache();
   const fromPubkey = direction === 'incoming' ? contacts[0]?.pubkey || props.convoId : ourPubkey;
   const toPubkey = contacts[0]?.pubkey || props.convoId;
@@ -166,7 +163,7 @@ export const MessageMoreInfoModal = (props: MessagePropsDetails) => {
           disabled: false,
         }}
       >
-        {/* dark theme: square close in the corner (Figma 1:50390); hidden in light */}
+        {/* Square close in the corner (Figma 1:50390) */}
         <button
           className="close-square"
           onClick={() => dispatch(updateMessageMoreInfoModal(null))}
@@ -215,29 +212,16 @@ export const MessageMoreInfoModal = (props: MessagePropsDetails) => {
             </tbody>
           </table>
           <SpacerSM />
-          {isDark ? (
-            // Figma 5296:24280 / 5296:23558: a received message shows who it is From; a sent one
-            // shows From (us) and To (the contact, or the group itself when there is no per-member
-            // recipient list).
-            <>
-              <div className="module-message-detail__direction_label">{i18n('from')}</div>
-              <ContactsItem contacts={[toDetailContact(fromPubkey)]} />
-              {direction !== 'incoming' && toPubkey ? (
-                <>
-                  <div className="module-message-detail__direction_label">{i18n('to')}</div>
-                  <ContactsItem contacts={[toDetailContact(toPubkey)]} />
-                </>
-              ) : null}
-            </>
-          ) : (
-            <>
-              {props.contacts.length ? (
-                <div className='module-message-detail__direction_label'> {direction === 'incoming' ? i18n('from') : i18n('to')}</div>
-              ): null}
-              <SpacerXS />
-              <ContactsItem contacts={contactlist} />
-            </>
-          )}
+          <>
+            <div className="module-message-detail__direction_label">{i18n('from')}</div>
+            <ContactsItem contacts={[toDetailContact(fromPubkey)]} />
+            {direction !== 'incoming' && toPubkey ? (
+              <>
+                <div className="module-message-detail__direction_label">{i18n('to')}</div>
+                <ContactsItem contacts={[toDetailContact(toPubkey)]} />
+              </>
+            ) : null}
+          </>
         </div>
       </BchatWrapperModal>
     </div>

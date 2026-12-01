@@ -6,7 +6,6 @@ import { BchatIconButton } from '../icon/BchatIconButton';
 import { toggleMultipleSelection } from '../../state/ducks/userConfig';
 import { getMultipleSelection } from '../../state/selectors/userConfig';
 import { getBlockedPubkeys } from '../../state/selectors/conversations';
-import { isNewDesign } from '../../theme/newDesign';
 // import { getConversationController } from '../../bchat/conversations';
 // import { useUpdate } from 'react-use';
 
@@ -27,7 +26,6 @@ export const SettingsHeader = (props: Props) => {
   // let color: any;
   const multipleSelectionValue = useSelector(getMultipleSelection);
   const blockedNumbers = useSelector(getBlockedPubkeys);
-  const isDark = isNewDesign();
 
   // const temp=useSelector(state=>state)
   // useEffect(() => {
@@ -55,7 +53,7 @@ export const SettingsHeader = (props: Props) => {
         <div className="bchat-settings-header-selectionBox">
           {multipleSelectionValue ? (
             <BchatIconButton
-              iconSize={isDark ? 32 : 'large'}
+              iconSize={32}
               iconType="markAllDone"
               onClick={() => {
                 dispatch(toggleMultipleSelection());
@@ -63,7 +61,7 @@ export const SettingsHeader = (props: Props) => {
             />
           ) : (
             <BchatIconButton
-              iconSize={isDark ? 27 : 'large'}
+              iconSize={27}
               iconType="markAll"
               onClick={() => {
                 dispatch(toggleMultipleSelection());

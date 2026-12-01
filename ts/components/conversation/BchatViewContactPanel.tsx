@@ -10,7 +10,6 @@ import {
   showViewContactPanelTypes,
   updateViewContactPanel,
 } from '../../state/ducks/conversations';
-import ContactBubbleChatIcon from '../icon/ContactBubbleChatIcon';
 import { Avatar, AvatarSize } from '../avatar/Avatar';
 import { useDispatch } from 'react-redux';
 import { updateConfirmModal } from '../../state/ducks/modalDialog';
@@ -18,7 +17,6 @@ import { BchatButtonColor } from '../basic/BchatButton';
 import { getConversationController } from '../../bchat/conversations';
 import { ConversationTypeEnum } from '../../models/conversation';
 import { useConversationBnsHolder } from '../../hooks/useParamSelector';
-import { isNewDesign } from '../../theme/newDesign';
 
 type ContactListProps = {
   pubkey: any;
@@ -29,7 +27,7 @@ type ContactListProps = {
 
 export const BchatViewContactPanel = (props: showViewContactPanelTypes) => {
   const {isIncoming, names, addresses } = props;
-  const iconColor = isNewDesign() ? 'white' : '#C5C5C5';
+  const iconColor = 'white';
   const dispatch = useDispatch();
 
   const openConverstation=async(pubKey:string)=>{
@@ -81,7 +79,7 @@ export const BchatViewContactPanel = (props: showViewContactPanelTypes) => {
             <span className="light-only-inline">
               <BchatIconButton iconType={'xWithCircle'} iconSize={26} iconColor="var(--color-text)" />
             </span>
-            {/* dark theme: Figma 71:10208 light-grey X in a #222 square */}
+            {/* Figma 71:10208 light-grey X in a #222 square */}
             <span className="dark-only-inline">
               <BchatIcon iconType="x" iconSize={12} iconColor="var(--pal-t-acacac)" />
             </span>
@@ -105,9 +103,8 @@ export const BchatViewContactPanel = (props: showViewContactPanelTypes) => {
 };
 
 const ContactList = (props:ContactListProps) => {
-  const { pubkey, userName, iconColor,openConfirmModal } = props;
+  const { pubkey, userName, openConfirmModal } = props;
   const isBnsHolder=useConversationBnsHolder(pubkey);
-  const isDark = isNewDesign();
   const validUserName =
     userName.length >= 65 ? userName.slice(0, 8) + '.....' + userName.slice(-8) : userName;
   return (
@@ -130,12 +127,7 @@ const ContactList = (props:ContactListProps) => {
         </Flex>
 
          <div style={{ cursor: 'pointer' }} onClick={()=>openConfirmModal(pubkey)}>
-          {isDark ? (
-            // dark (Figma 5296:48483): the green speech bubble with three dots, 16.5 -> 22px
-            <BchatIcon iconType="messageDots" iconSize={22} iconColor="var(--pal-t-00bc33)" />
-          ) : (
-            <ContactBubbleChatIcon color={iconColor} />
-          )}
+          <BchatIcon iconType="messageDots" iconSize={22} iconColor="var(--pal-t-00bc33)" />
         </div>
       </div>
       <SpacerXS />

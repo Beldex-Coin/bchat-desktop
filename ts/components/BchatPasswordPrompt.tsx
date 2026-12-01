@@ -10,7 +10,6 @@ import { BchatButton, BchatButtonColor, BchatButtonType } from './basic/BchatBut
 import { Flex } from './basic/Flex';
 import { ConfirmCard } from './dialog/ConfirmCard';
 import { LottieAnimation } from './basic/LottieAnimation';
-import { isNewDesign } from '../theme/newDesign';
 // import { ToastUtils } from '../bchat/utils';
 
 interface State {
@@ -85,11 +84,9 @@ class BchatPasswordPromptInner extends React.PureComponent<{}, State> {
           id="password-prompt-input"
           type={this.state.PasswordVisible ?"password":''}
           defaultValue=""
-          // dark theme (Figma 71:15363): "Enter your password"; light keeps "Enter Password"
+          // Figma 71:15363: "Enter your password"
           placeholder={
-            isNewDesign()
-              ? window.i18n('enterPassword')
-              : window.i18n('password')
+            window.i18n('enterPassword')
           }
           minLength={4}
           maxLength={26}
@@ -153,7 +150,7 @@ class BchatPasswordPromptInner extends React.PureComponent<{}, State> {
                 <div className="password-lock-light">
                   <LockImg />
                 </div>
-                {/* dark: the lock animates (images/animations) - a wobble while waiting, red and
+                {/* The lock animates (images/animations) - a wobble while waiting, red and
                     shaking after a wrong password (replayed on every attempt) */}
                 <span className="password-lock" aria-hidden="true">
                   <LottieAnimation
@@ -165,12 +162,12 @@ class BchatPasswordPromptInner extends React.PureComponent<{}, State> {
                 </span>
 
                 <div className={infoAreaClass}>
-                  {/* dark theme (Figma 71:15363): one-line "Enter Password" title */}
+                  {/* Figma 71:15363: one-line "Enter Password" title */}
                   <h1>
                     <span className="light-only-inline">{window.i18n('passwordViewTitle')}</span>
                     <span className="dark-only-inline">{window.i18n('password')}</span>
                   </h1>
-                  {/* dark theme: Figma 174:23 subtitle */}
+                  {/* Figma 174:23 subtitle */}
                   <p className="password-subtitle">{window.i18n('deviceEncryptedAtRest')}</p>
                 </div>
                 {spinner || featureElement}
@@ -179,7 +176,7 @@ class BchatPasswordPromptInner extends React.PureComponent<{}, State> {
             ) : (
               <>
                 {clearDataView}
-                {/* dark theme: Figma 71:15512 "clear_data" card */}
+                {/* Figma 71:15512 "clear_data" card */}
                 <ConfirmCard
                   className="confirm-card--gate"
                   icon="warning"
@@ -202,7 +199,7 @@ class BchatPasswordPromptInner extends React.PureComponent<{}, State> {
               {' '}
               {buttonGroup}
             </div>
-            {/* dark theme: Figma 174:23 - opens the same clear-data step as "Reset database" */}
+            {/* Figma 174:23 - opens the same clear-data step as "Reset database" */}
             {!this.state.clearDataView && (
               <div className="password-forgot" role="button" onClick={this.initClearDataView}>
                 {window.i18n('forgotRestoreWithSeed')}

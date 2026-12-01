@@ -8,10 +8,9 @@ import { useDisableDrag } from '../../hooks/useDisableDrag';
 import { useEncryptedFileFetch } from '../../hooks/useEncryptedFileFetch';
 import { showLightBox } from '../../state/ducks/conversations';
 import { GoogleChrome } from '../../util';
-import { BchatIcon, BchatIconButton, BchatIconType } from '../icon';
+import { BchatIcon } from '../icon';
 import * as MIME from '../../types/MIME';
 import { isUndefined } from 'lodash';
-import { isNewDesign } from '../../theme/newDesign';
 
 const Colors = {
   TEXT_SECONDARY: '#bbb',
@@ -141,81 +140,36 @@ interface IconButtonProps {
 }
 
 const IconButton = ({ onClick, type }: IconButtonProps) => {
-  const isDark = isNewDesign();
   const clickHandler = (): void => {
     if (!onClick) {
       return;
     }
     onClick();
   };
-  // dark theme (Figma 1:49963): square controls - grey prev, green next, light close,
+  // Figma 1:49963: square controls - grey prev, green next, light close,
   // grey download
-  if (isDark) {
-    return (
-      <span
-        className={`lightbox-btn lightbox-btn--${type}`}
-        role="button"
-        onClick={e => {
-          e.stopPropagation();
-          clickHandler();
-        }}
-      >
-        {type === 'close' ? (
-          <BchatIcon iconType="x" iconSize={12} iconColor="var(--pal-t-0b0b0b)" fillRule="evenodd" clipRule="evenodd" />
-        ) : type === 'save' ? (
-          <BchatIcon iconType="download" iconSize={15} iconColor="var(--pal-t-ebebeb)" />
-        ) : (
-          <BchatIcon
-            iconType="backArrow"
-            iconSize={22}
-            iconRotation={type === 'next' ? 180 : 0}
-            iconColor={type === 'next' ? 'var(--pal-t-00bc33)' : 'var(--pal-t-acacac)'}
-          />
-        )}
-      </span>
-    );
-  }
-  let iconRotation = 0;
-  let iconType: BchatIconType;
-  let iconColor = 'white';
-  let iconSize: any = 'huge';
-  switch (type) {
-    case 'next':
-      iconType = 'forwardArrow';
-      iconSize = 58;
-      iconColor = 'var(--pal-t-108d32)';
-      break;
-    case 'previous':
-      iconType = 'forwardArrow';
-      iconRotation = 180;
-      // iconColor = '#4e4e71';
-      iconSize = 58;
-      break;
-    case 'close':
-      iconType = 'exit';
-      iconSize = 40;
-      iconColor = '#BABABA';
-      break;
-    case 'save':
-      iconType = 'upload';
-      iconSize = 40;
-      iconColor = '#00b200';
-      break;
-    default:
-      throw new TypeError(`Invalid button type: ${type}`);
-  }
-
   return (
-    <BchatIconButton
-      iconType={iconType}
-      iconSize={iconSize}
-      iconRotation={iconRotation}
-      // the lightbox has a dark background
-      iconColor={iconColor}
-      onClick={clickHandler}
-      clipRule="evenodd"
-      fillRule="evenodd"
-    />
+    <span
+      className={`lightbox-btn lightbox-btn--${type}`}
+      role="button"
+      onClick={e => {
+        e.stopPropagation();
+        clickHandler();
+      }}
+    >
+      {type === 'close' ? (
+        <BchatIcon iconType="x" iconSize={12} iconColor="var(--pal-t-0b0b0b)" fillRule="evenodd" clipRule="evenodd" />
+      ) : type === 'save' ? (
+        <BchatIcon iconType="download" iconSize={15} iconColor="var(--pal-t-ebebeb)" />
+      ) : (
+        <BchatIcon
+          iconType="backArrow"
+          iconSize={22}
+          iconRotation={type === 'next' ? 180 : 0}
+          iconColor={type === 'next' ? 'var(--pal-t-00bc33)' : 'var(--pal-t-acacac)'}
+        />
+      )}
+    </span>
   );
 };
 

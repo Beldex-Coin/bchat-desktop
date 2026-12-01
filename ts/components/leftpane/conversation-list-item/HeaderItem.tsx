@@ -17,13 +17,11 @@ import { BchatIcon } from '../../icon';
 import { ContextConversationId } from './ConversationListItem';
 import { UserItem } from './UserItem';
 import { LottieAnimation } from '../../basic/LottieAnimation';
-import { isNewDesign } from '../../../theme/newDesign';
 
 const NotificationSettingIcon = (props: { isMessagesSection: boolean }) => {
   const convoId = useContext(ContextConversationId);
   const convoSetting = useConversationPropsById(convoId)?.currentNotificationSetting;
 
-  const isDark = isNewDesign();
   if (!props.isMessagesSection) {
     return null;
   }
@@ -32,11 +30,9 @@ const NotificationSettingIcon = (props: { isMessagesSection: boolean }) => {
     case 'all':
       return null;
     case 'disabled':
-      // dark (Figma 1:16721): 13.5 -> 18px #ACACAC
-      return isDark ? (
+      // Figma 1:16721: 13.5 -> 18px #ACACAC
+      return (
         <BchatIcon iconType="mute" iconColor="var(--pal-t-acacac)" iconSize={18} />
-      ) : (
-        <BchatIcon iconType="mute" iconColor={'#A7A7BA'} iconSize="medium" />
       );
     case 'mentions_only':
       return <BchatIcon iconType="bell" iconColor={'var(--color-text-subtle)'} iconSize="medium" />;
@@ -80,21 +76,20 @@ const ListItemIcons = () => {
   const isMessagesSection = useSelector(getFocusedSection) === SectionType.Message;
   const conversationId = useContext(ContextConversationId);
   const isPinned = useIsPinned(conversationId);
-  const isDark = isNewDesign();
   const isBlocked = !!useConversationPropsById(conversationId)?.isBlocked;
 
   const pinIcon =
     isMessagesSection && isPinned ? (
       <PinWrapper className="pin-badge">
-        <BchatIcon iconType="pin" iconColor={isDark ? 'var(--pal-t-0b0b0b)' : 'var(--pal-t-f0f0f0)'} iconSize={14} />
+        <BchatIcon iconType="pin" iconColor={'var(--pal-t-0b0b0b)'} iconSize={14} />
       </PinWrapper>
     ) : null;
   return (
     <StyledConversationListItemIconWrapper>
       {pinIcon}
-      {/* dark: a blocked contact's row carries the red block-person mark, drawn in once
+      {/* A blocked contact's row carries the red block-person mark, drawn in once
           (images/animations/Block_person.json) */}
-      {isDark && isBlocked && (
+      {isBlocked && (
         <LottieAnimation name="Block_person" loop={false} className="row-blocked-mark" />
       )}
       <NotificationSettingIcon isMessagesSection={isMessagesSection} />

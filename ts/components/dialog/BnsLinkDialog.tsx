@@ -11,7 +11,6 @@ import { isLinkedBchatIDWithBnsForDeamon, linkBns } from '../conversation/BnsVer
 import { SpacerLG, SpacerMD, SpacerSM } from '../basic/Text';
 import { createPortal } from 'react-dom';
 import { LottieAnimation } from '../basic/LottieAnimation';
-import { isNewDesign } from '../../theme/newDesign';
 import { useEnterKey } from '../../hooks/useEnterKey';
 
 export const BnsLinkDialog = () => {
@@ -24,9 +23,7 @@ export const BnsLinkDialog = () => {
   const [isVerify, setIsVerify] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [verifyError,setVerifyError]=useState(false);
-  const ourNumber = UserUtils.getOurPubKeyStrFromCache(); // get our bchat id
-  const darkMode = isNewDesign();
-  const regexForBnsName = /^(?!-)[A-Za-z0-9-]+(?<!-)\.bdx$/;
+  const ourNumber = UserUtils.getOurPubKeyStrFromCache();  const regexForBnsName = /^(?!-)[A-Za-z0-9-]+(?<!-)\.bdx$/;
   const i18n = window.i18n;
   function closeDialog() {
     window.inboxStore?.dispatch(bnsLinkModal(null));
@@ -76,19 +73,13 @@ export const BnsLinkDialog = () => {
     return (
       <div style={{ textAlign: 'center' }}>
         <div>
-          {darkMode ? (
-            // the verified badge drawn in with its sparks (images/animations/Badge_popup.json), and
-            // a confetti burst over the whole window (Confetti_BNS.json), both once
-            <>
-              <LottieAnimation name="Badge_popup" loop={false} className="bns-success-badge" />
-              {createPortal(
-                <LottieAnimation name="Confetti_BNS" loop={false} fit="cover" className="bns-confetti" />,
-                document.body
-              )}
-            </>
-          ) : (
-            <img src={'images/bchat/linked_bns_white.gif'} style={{ width: '120px', height: '120px' }} />
-          )}
+          <>
+            <LottieAnimation name="Badge_popup" loop={false} className="bns-success-badge" />
+            {createPortal(
+              <LottieAnimation name="Confetti_BNS" loop={false} fit="cover" className="bns-confetti" />,
+              document.body
+            )}
+          </>
         </div>
         <div className="linked_bns">{i18n('bnsLinkedSuccessfully')}</div>
         {/* <BchatButton
@@ -133,7 +124,7 @@ export const BnsLinkDialog = () => {
       <div className="bns_link_modal">
         {!success ? (
           <>
-            {/* dark theme: square close in the corner (Figma 1:53219); hidden in light */}
+            {/* Square close in the corner (Figma 1:53219) */}
             <button className="close-square" onClick={closeDialog} aria-label={i18n('close')}>
               <BchatIcon iconType="x" iconSize={11} iconColor="var(--pal-t-0b0b0b)" fillRule="evenodd" clipRule="evenodd" />
             </button>
