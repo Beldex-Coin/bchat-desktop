@@ -23,8 +23,6 @@ export const styleForCompositionBoxSuggestions = {
   },
 };
 
-// `mentioned` is only passed in the dark theme (Figma 71:12012): each row then shows the square
-// checkbox, ticked when that member is already mentioned in the draft.
 export const renderUserMentionRow = (suggestion: SuggestionDataItem, mentioned?: boolean) => {
   return (
     <MemberListItem

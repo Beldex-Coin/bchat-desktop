@@ -393,9 +393,6 @@ type SaveAttachmentArgs = {
   conversationId: string;
 };
 
-/**
- * Asks first (Figma 5296:11054 "Save to Storage?" - downloads folder icon, No / Yes).
- */
 export const saveAttachmentToDisk = async (args: SaveAttachmentArgs) => {
   const onClickClose = () => {
     window.inboxStore?.dispatch(updateConfirmModal(null));

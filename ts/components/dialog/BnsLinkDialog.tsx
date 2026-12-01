@@ -124,7 +124,6 @@ export const BnsLinkDialog = () => {
       <div className="bns_link_modal">
         {!success ? (
           <>
-            {/* Square close in the corner (Figma 1:53219) */}
             <button className="close-square" onClick={closeDialog} aria-label={i18n('close')}>
               <BchatIcon iconType="x" iconSize={11} iconColor="var(--pal-t-0b0b0b)" fillRule="evenodd" clipRule="evenodd" />
             </button>

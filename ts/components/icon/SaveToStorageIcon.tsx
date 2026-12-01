@@ -1,5 +1,3 @@
-// Dark theme: Figma 5296:11069 "Downloads Folder" - #ebebeb folder with the green down arrow, used in
-// the Save to Storage confirm (24px artboard in the 43.5 -> 58px well).
 const SaveToStorageIcon = () => (
   <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path

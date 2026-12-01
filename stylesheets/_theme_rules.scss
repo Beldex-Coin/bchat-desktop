@@ -24,7 +24,7 @@ $dark-danger: c(#ff3e3e, f);
 // Set once on <body>; every descendant inherits (with !important so the old per-element Poppins
 // rules lose). Any rule below that sets a font on an element therefore reaches its children too.
 // The small square buttons in the corners of popups and panels (close, profile picture) with
-// the top-end corner cut (Figma "Rectangle 913": 21.21 square cut 3.48 x 3.15 -> 28px cut 4.6 x 4.2):
+// the top-end corner cut:
 // the line is the button's own colour showing around a ::before plate, so it follows the cut too.
 // The element must be positioned (absolute here, or relative).
 @mixin dark-corner-button($fill, $line, $line-width, $hover-fill, $cut-x: 4.6px, $cut-y: 4.2px) {
@@ -114,7 +114,7 @@ $dark-danger: c(#ff3e3e, f);
 // Danger: red fill. Sizes are left to each button type; only colours/typography change here.
 // Screens cut the top-end and bottom-start corners of every button.
 $dark-cut-btn: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
-// popup buttons (Figma 188x47 with 14.25 cuts -> 251x63, 19px cuts)
+// popup buttons
 $dark-cut-popup-btn: polygon(0 0, calc(100% - 19px) 0, 100% 19px, 100% 100%, 19px 100%, 0 calc(100% - 19px));
 
 #{$dark} .bchat-button {
@@ -159,7 +159,7 @@ $dark-cut-popup-btn: polygon(0 0, calc(100% - 19px) 0, 100% 19px, 100% 100%, 19p
     }
   }
 
-  // Danger (Figma "Delete message?" 1:15570): dark red plate, red outline and label.
+  // Danger: dark red plate, red outline and label.
   &.danger,
   &.red {
     position: relative;
@@ -189,8 +189,8 @@ $dark-cut-popup-btn: polygon(0 0, calc(100% - 19px) 0, 100% 19px, 100% 100%, 19p
   }
 }
 
-// Primary button hover (Figma "Hover" section 6617:1412, white 6617:4268 - Accept, Change Password,
-// Preview, Unblock Selected, Continue, "Yes, I'm Sure!"): the same plate and label with a soft glow
+// Primary button hover (Accept, Change Password, Preview, Unblock Selected, Continue,
+// "Yes, I'm Sure!"): the same plate and label with a soft glow
 // around it, 0 0 16 -> 21px #ebebeb @ 40% (white #0b0b0b @ 30%). A clipped element can't draw a glow
 // outside its own shape, so while hovered the plate moves to a clipped ::before (same corner cuts)
 // and the unclipped button glows as a whole.
@@ -309,8 +309,7 @@ $dark-cut-popup-btn: polygon(0 0, calc(100% - 19px) 0, 100% 19px, 100% 100%, 19p
   background-color: c(#0e0e0e, f);
   border: 1px solid $dark-line;
 }
-// Backdrop behind every dialog (Figma 5808:15739 "Font Size", 6510:1410 / 6512:1410 "Group invitation
-// failed"): only the content side is frosted - 6px glass blur with #0b0b0b @ 50% (white #ebebeb @
+// Backdrop behind every dialog: only the content side is frosted - 6px glass blur with #0b0b0b @ 50% (white #ebebeb @
 // 25%) from under the 75 -> 100px header and from the end of the chats / settings list (the 83px
 // rail + the max(340px, 24.5vw) list) - while the rail, the list and the header stay sharp. The
 // popup is centred in that frosted area. The dialog layer itself still spans the window, so the
@@ -384,9 +383,9 @@ $dark-modal-top: var(--modal-top, 100px);
 }
 
 // =================================================================================================
-// Main surface - left rail + Chats list (Figma node 28:9680)
-// The Figma screens are drawn at 1440x810 = 0.75x of the 1920x1080 reference frames, and the app
-// already uses the 1920 sizes (60px avatars etc.), so every value below is the Figma value / 0.75.
+// Main surface - left rail + Chats list
+// The screens are drawn at 1440x810 = 0.75x of the 1920x1080 reference frames, and the app
+// already uses the 1920 sizes (60px avatars etc.), so every value below is the value / 0.75.
 // =================================================================================================
 
 // The banner arrow only exists in the dark theme - hidden everywhere else (light theme included).
@@ -407,12 +406,12 @@ $dark-modal-top: var(--modal-top, 100px);
     margin-top: 0 !important;
     transition: filter 0.15s ease;
 
-    // suggestion 9037:52732: hover = soft green glow (Figma drop shadow #00BC33 @ 30%, 8px)
+    // hover = soft green glow
     &:hover {
       filter: drop-shadow(0 0 8px c(rgba(0, 188, 51, 0.45), f));
     }
   }
-  // suggestion 9037:52717: the online dot without the black ring around it
+  // the online dot without the black ring around it
   .nav-rail-status {
     top: -3px;
     inset-inline-end: -3px;
@@ -429,7 +428,7 @@ $dark-modal-top: var(--modal-top, 100px);
     color: $dark-muted;
     border-inline-start: 1px solid transparent;
 
-    // hover (Figma 5368:1455): #1A1A1A with the 1px #EBEBEB bar on the leading edge
+    // hover: #1A1A1A with the 1px #EBEBEB bar on the leading edge
     &:hover {
       background-color: c(#1a1a1a, f);
       border-inline-start-color: c(#ebebeb, s);
@@ -546,7 +545,7 @@ $dark-modal-top: var(--modal-top, 100px);
 }
 
 // Message Requests: green-tinted band, mono label, square count, arrow.
-// search fields' magnifier (Figma 5296 / white 5808:2942, 5808:3831): #737373, white #8d8d8d
+// search fields' magnifier: #737373, white #8d8d8d
 #{$dark} .bchat-search-input .search svg path {
   fill: c(#737373, t);
 }
@@ -565,7 +564,7 @@ $dark-modal-top: var(--modal-top, 100px);
   &:hover {
     background: c(rgba(6, 19, 6, 0.85), f);
   }
-  // Figma 89:10340: 26x23 #acacac bubble icon, 16px before the Roboto Mono 18 title
+  // 26x23 #acacac bubble icon, 16px before the Roboto Mono 18 title
   .requests-banner__icon {
     display: flex;
     line-height: 0;
@@ -599,7 +598,7 @@ $dark-modal-top: var(--modal-top, 100px);
     font-size: 12px;
     font-weight: 600;
   }
-  // thin green arrow (Figma "Left Arrow 1", 13.5 -> 18px), 16px after the count
+  // thin green arrow, 16px after the count
   .requests-banner__arrow {
     display: flex;
     line-height: 0;
@@ -607,9 +606,9 @@ $dark-modal-top: var(--modal-top, 100px);
 }
 
 // Chat rows: 90px, 30px side padding, mono name + time, light preview.
-// pinned chat (Figma 89:10174 "Frame 1546"): the row gets a #1a1a1a@20% plate with a 1px #ebebeb
+// pinned chat: the row gets a #1a1a1a@20% plate with a 1px #ebebeb
 // leading edge, and a 19.5 -> 26px #0b9e3c badge with the dark pin (10.4 -> 14px) sits on the row's
-// top-right corner (Figma lets it hang half outside; the list clips, so it stays inside on the
+// top-right corner (lets it hang half outside; the list clips, so it stays inside on the
 // right and the list gets 10px of top room for the first row)
 #{$dark} .pin-badge {
   top: -9px !important;
@@ -642,7 +641,7 @@ $dark-modal-top: var(--modal-top, 100px);
   background-color: transparent;
   border-inline-start: 1px solid transparent;
 
-  // hover (Figma 5368:1520): glass - #1A1A1A 20% over a blurred backdrop, a light edge from the
+  // hover: glass - #1A1A1A 20% over a blurred backdrop, a light edge from the
   // glass highlight, and the 1px #EBEBEB bar on the leading edge
   &:hover {
     background: linear-gradient(135deg, c(rgba(235, 235, 235, 0.06), f), c(rgba(26, 26, 26, 0.2), f) 45%);
@@ -682,7 +681,7 @@ $dark-modal-top: var(--modal-top, 100px);
     font-size: 16px;
     color: c(#8d8d8d, t);
   }
-  // @ / mute icons and the unread count: 6.7 -> 9px apart (Figma 1:16721 secret group row)
+  // @ / mute icons and the unread count: 6.7 -> 9px apart
   .module-conversation-list-item_unread-count_wrapper {
     display: flex;
     align-items: center;
@@ -712,7 +711,7 @@ $dark-modal-top: var(--modal-top, 100px);
   rx: 0;
 }
 
-// ---- All / Social / Groups filter pills (Figma 28:9763) ----
+// ---- All / Social / Groups filter pills ----
 #{$dark} .chat-filters {
   display: flex;
   gap: 14px;
@@ -744,7 +743,7 @@ $dark-modal-top: var(--modal-top, 100px);
   }
 }
 
-// "Social" / "Groups" filter with nothing in it (Figma 328:6136 "empty_social"): the two-bubble
+// "Social" / "Groups" filter with nothing in it: the two-bubble
 // artwork (130x111 -> 173x149, images/dark-theme/empty-chats.svg) centred in the rest of the pane
 #{$dark} .chat-filter-empty {
   flex: 1;
@@ -771,7 +770,7 @@ $dark-chamfer: polygon(0 0, 78.3% 0, 100% 21.7%, 100% 100%, 0 100%);
   display: none;
 }
 #{$dark} .nav-rail {
-  // Figma 1:56419 rail: logo mark 41px from the top, 52px down to the avatar (31 / 39 in Figma)
+  // rail: logo mark 41px from the top, 52px down to the avatar
   .nav-rail-logo {
     display: block;
     width: 32px;
@@ -784,7 +783,7 @@ $dark-chamfer: polygon(0 0, 78.3% 0, 100% 21.7%, 100% 100%, 0 100%);
   .nav-rail-newchat {
     display: none;
   }
-  // Nav buttons: 23px below the avatar, 18px apart (Figma 17 / 13.5); the old spacers between them go.
+  // Nav buttons: 23px below the avatar, 18px apart; the old spacers between them go.
   .nav-rail-nav {
     display: flex;
     flex-direction: column;
@@ -845,7 +844,7 @@ $dark-chamfer: polygon(0 0, 78.3% 0, 100% 21.7%, 100% 100%, 0 100%);
       outline-offset: 2px;
     }
   }
-  // Matches the New Chat flyout in Figma 234:248: #444-outlined panel, icon + mono label rows,
+  // Matches the New Chat flyout in #444-outlined panel, icon + mono label rows,
   // hovered/focused row gets the green leading bar on a faint raised fill.
   &__menu {
     position: absolute;
@@ -857,7 +856,7 @@ $dark-chamfer: polygon(0 0, 78.3% 0, 100% 21.7%, 100% 100%, 0 100%);
     min-width: 280px;
     padding: 0;
     gap: 14px;
-    // Figma 5296:52214: glass panel - #0B0B0B 75% over a blurred backdrop, 1px #444 outline
+    // glass panel - #0B0B0B 75% over a blurred backdrop, 1px #444 outline
     background-color: c(rgba(11, 11, 11, 0.75), f);
     border: 1px solid c(#444, s);
     backdrop-filter: blur(8px);
@@ -886,7 +885,7 @@ $dark-chamfer: polygon(0 0, 78.3% 0, 100% 21.7%, 100% 100%, 0 100%);
     &:hover,
     &:focus-visible {
       outline: none;
-      // glass row (Figma 5296:52215): #222 20% with a faint light edge, green leading bar
+      // glass row: #222 20% with a faint light edge, green leading bar
       background: linear-gradient(135deg, c(rgba(235, 235, 235, 0.06), f), c(rgba(34, 34, 34, 0.2), f) 50%);
       border-inline-start-color: $dark-green;
       box-shadow: inset 0 1px 0 c(rgba(235, 235, 235, 0.06), s), inset 0 -1px 0 c(rgba(235, 235, 235, 0.1), s);
@@ -895,7 +894,7 @@ $dark-chamfer: polygon(0 0, 78.3% 0, 100% 21.7%, 100% 100%, 0 100%);
   }
 }
 
-// ---- BNS-verified avatar (Figma 5296:25216): no rounded green frame, the rosette (25.5/75 of the
+// ---- BNS-verified avatar: no rounded green frame, the rosette (25.5/75 of the
 // tile) over the tile's bottom-end corner, hanging 11.3/75 past the end and 9/75 below ----
 #{$dark} .module-avatar-verify-wrapper {
   border: 0;
@@ -914,7 +913,7 @@ $dark-chamfer: polygon(0 0, 78.3% 0, 100% 21.7%, 100% 100%, 0 100%);
     height: 100%;
   }
 }
-// Any avatar with a picture (suggestion 9037:52717): the photo sits inside the same grey hairline as
+// Any avatar with a picture: the photo sits inside the same grey hairline as
 // the initials tile (#444 @ 50% on ink = #272727) - a ::before under the photo, 1px proud of it.
 // The BNS rule below swaps the line for the green one.
 #{$dark} .module-avatar--with-image {
@@ -935,7 +934,7 @@ $dark-chamfer: polygon(0 0, 78.3% 0, 100% 21.7%, 100% 100%, 0 100%);
     object-fit: cover;
   }
 }
-// BNS-verified avatar with a picture (Figma 5629:1775): the photo fills the chamfered tile inside a
+// BNS-verified avatar with a picture: the photo fills the chamfered tile inside a
 // green hairline (#00d239 -> #003a00, same as the initials tile). The line is a ::before under the
 // photo so the rosette, which overhangs the tile, is not clipped with it. Not in the conversation
 // header, where a BNS contact is marked by the tag instead.
@@ -981,7 +980,7 @@ $dark-chamfer: polygon(0 0, 78.3% 0, 100% 21.7%, 100% 100%, 0 100%);
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  background: c(#272727, f); // #444 at 50% over ink = the Figma hairline
+  background: c(#272727, f); // #444 at 50% over ink = the hairline
   clip-path: $dark-chamfer;
 
   &::before {
@@ -1007,7 +1006,7 @@ $dark-chamfer: polygon(0 0, 78.3% 0, 100% 21.7%, 100% 100%, 0 100%);
     color: $dark-muted;
   }
 
-  // Group tile (Figma 5296:31132, 45 -> 60px): a 42/45 chamfered front tile at the top-start with a
+  // Group tile: a 42/45 chamfered front tile at the top-start with a
   // second tile's edge peeking out on the end and bottom sides (a 0.5px #444 L), initials centred
   // in the front tile, and the outline two-person mark (15/45, #acacac with a #1a1a1a outline)
   // sitting over the front tile's bottom-end corner.
@@ -1076,8 +1075,8 @@ $dark-chamfer: polygon(0 0, 78.3% 0, 100% 21.7%, 100% 100%, 0 100%);
 }
 
 // =================================================================================================
-// Conversation screen (Figma 234:40 "Chat_new", 1:10886 "reply", 1:9155 "menus")
-// Values are Figma / 0.75 as above.
+// Conversation screen
+// Values are / 0.75 as above.
 // =================================================================================================
 
 // Chamfer outlines. Each shape is drawn as two layers: the element's own background is the stroke
@@ -1085,7 +1084,7 @@ $dark-chamfer: polygon(0 0, 78.3% 0, 100% 21.7%, 100% 100%, 0 100%);
 // under the content but over the stroke) carries the fill. That way the cut edge keeps its hairline,
 // which a plain border + clip-path would lose.
 $dark-cut-in: polygon(0 0, 100% 0, 100% 100%, 18px 100%, 0 calc(100% - 18px)); // received: bottom-start
-// sent: bottom-end (Figma 5296:21579 - the 13.5 cut is drawn flipped onto the bottom-right -> 18px)
+// sent: bottom-end
 $dark-cut-out: polygon(0 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%);
 $dark-cut-in-rtl: polygon(0 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%);
 $dark-cut-out-rtl: polygon(0 0, 100% 0, 100% 100%, 18px 100%, 0 calc(100% - 18px));
@@ -1096,7 +1095,7 @@ $dark-cut-chip: polygon(0 0, calc(100% - 14px) 0, 100% 12px, 100% 100%, 13px 100
   display: none;
 }
 
-// ---- Chats list: the BNS chip after a verified contact's name (Figma 5629:1415 / white 5808:26176)
+// ---- Chats list: the BNS chip after a verified contact's name
 // 37.25 x 12.75 -> 50 x 17, 4 -> 5px after the name, which gives way (ellipsis) before the chip does
 #{$dark} .module-conversation-list-item .module-conversation__user {
   display: flex;
@@ -1140,7 +1139,7 @@ $dark-cut-chip: polygon(0 0, calc(100% - 14px) 0, 100% 12px, 100% 100%, 13px 100
 }
 #{$dark} .module-conversation-header {
   height: 100px;
-  // Figma 5296:13206: the avatar 28.5 -> 38px in from the pane's edge (the base gives it 10px),
+  // the avatar 28.5 -> 38px in from the pane's edge (the base gives it 10px),
   // the name 13.5 -> 18px after it
   padding-inline-start: 38px;
 
@@ -1153,13 +1152,13 @@ $dark-cut-chip: polygon(0 0, calc(100% - 14px) 0, 100% 12px, 100% 100%, 13px 100
     font-weight: 600;
     color: c(#ebebeb, t);
   }
-  // Figma 5296:20453: the BNS tag sits 4.5 -> 6px after the name
+  // the BNS tag sits 4.5 -> 6px after the name
   .header-name-row {
     display: inline-flex;
     align-items: center;
     gap: 6px;
   }
-  // Figma 5296:21072: 37.25 x 12.75 -> 50 x 17 chip, "BNS" Roboto Mono 9 -> 12 green, then the
+  // 37.25 x 12.75 -> 50 x 17 chip, "BNS" Roboto Mono 9 -> 12 green, then the
   // 10.5 -> 14px verified mark
   .bns-tag {
     display: inline-flex;
@@ -1195,7 +1194,7 @@ $dark-cut-chip: polygon(0 0, calc(100% - 14px) 0, 100% 12px, 100% 100%, 13px 100
   .module-contact-name__profile-name > div {
     margin-top: 6px;
   }
-  // Figma 5296:20453: the "last seen" time is the same Roboto Mono 10.5 -> 14 #737373 line as the
+  // the "last seen" time is the same Roboto Mono 10.5 -> 14 #737373 line as the
   // member count (the timestamp component brought its own 11px)
   .module-contact-name__profile-name > div > div {
     font-family: inherit !important;
@@ -1250,7 +1249,7 @@ $dark-cut-chip: polygon(0 0, calc(100% - 14px) 0, 100% 12px, 100% 100%, 13px 100
   }
 }
 
-// ---- Disappearing messages (Figma 1:7726 "disappearing message") ----
+// ---- Disappearing messages ----
 // Timer change notices: the date-chip shape (351.8x42 -> auto x 56, #1a1a1a@50% on a #444 hairline),
 // Roboto Mono 10.5 -> 14 #acacac, 23px side padding, no icon.
 #{$dark} .notification-bubble--timer {
@@ -1286,7 +1285,7 @@ $dark-cut-chip: polygon(0 0, calc(100% - 14px) 0, 100% 12px, 100% 100%, 13px 100
     color: c(#acacac, t);
   }
 }
-// Block / unblock notices (Figma 5296:28093) use the same chip (.notification-bubble--timer); the
+// Block / unblock notices use the same chip (.notification-bubble--timer); the
 // "Click here to Unblock" one is a button while the contact is still blocked
 #{$dark} .block-notification--action {
   cursor: pointer;
@@ -1295,7 +1294,7 @@ $dark-cut-chip: polygon(0 0, calc(100% - 14px) 0, 100% 12px, 100% 100%, 13px 100
     color: c(#ebebeb, t);
   }
 }
-// ---- Offline notice at the bottom of the chats list (Figma 5296:22169 "BChat_offline") ----
+// ---- Offline notice at the bottom of the chats list ----
 // 287x74 -> 383x99 glass card (#0b0b0b @ 20%, 3 -> 4px blur, #222 line, square corners) 31 -> 41px
 // into the list and 28 -> 37px from the bottom; the 15 -> 20px red triangle 18 -> 24px in, the
 // message Roboto Mono 10.5 -> 14 #acacac on three lines from 48 -> 64px.
@@ -1391,7 +1390,7 @@ $dark-cut-chip: polygon(0 0, calc(100% - 14px) 0, 100% 12px, 100% 100%, 13px 100
     display: none;
   }
 }
-// Figma 5296:3191: 14.3 x 16.5 -> 19 x 22 timer, the short setting ("30m") Inter Bold 10.5 -> 14
+// 14.3 x 16.5 -> 19 x 22 timer, the short setting ("30m") Inter Bold 10.5 -> 14
 // #ebebeb starting 9 -> 12px in and 8.3 -> 11px down, so it sits over the timer's lower end corner,
 // cut out of the icon by a 2.25 -> 3px #0b0b0b outline
 #{$dark} .expiration-badge {
@@ -1435,7 +1434,7 @@ $dark-cut-chip: polygon(0 0, calc(100% - 14px) 0, 100% 12px, 100% 100%, 13px 100
     font-size: 16px;
     color: c(#ebebeb, t);
 
-    // links (Figma Text_Formatting reference: dark 5773:8801, white 5808:57345): green and
+    // links: green and
     // underlined in sent and received messages - #00bc33, white #078720
     a {
       color: if($theme-light, #078720, #00bc33);
@@ -1503,7 +1502,7 @@ $dark-cut-chip: polygon(0 0, calc(100% - 14px) 0, 100% 12px, 100% 100%, 13px 100
   direction: inherit;
 }
 
-// Call notices (Figma 5296:40987 dark, 5808:39383 white): a chip centred in the conversation,
+// Call notices: a chip centred in the conversation,
 // 31.5 -> 42px high, the top-end corner cut 10.5x9.4 -> 14x12.5 and the bottom-start one 9.5x9.8 ->
 // 13x13, #1a1a1a@50% on a #444 line (white: #e8e8e8@50% on #d0d0d0). The 10.5 -> 14px icon 16.5 ->
 // 20px in (green incoming, plain outgoing, red missed), then Roboto Mono 10.5 -> 14px with 4%
@@ -1573,7 +1572,7 @@ $dark-cut-call-chip-ring: polygon(
   display: none;
 }
 
-// ---- Group invitation, shared contact and payment cards (Figma 71:792 invite, 71:10208 contact) ----
+// ---- Group invitation, shared contact and payment cards ----
 // Bubble 279x105 -> 372x140 on the chat-bubble gradients; inner card 258x60 -> 344x80 (#0b0b0b,
 // 5px bar #333 / green, sent cards outlined #006c1d); name Inter SemiBold 16 #acacac, second line
 // Inter Light 16 (mono on sent cards). The time sits under the bubble like other messages, so the
@@ -1720,7 +1719,7 @@ $dark-cut-call-chip-ring: polygon(
 #{$dark} .group-invitation:has(> .view-Contact) {
   padding: 0;
 
-  // the contact's id is mono (Figma 71:10208)
+  // the contact's id is mono
   .group-details .group-type {
     font-family: $dark-font-data !important;
     font-weight: 300;
@@ -1730,12 +1729,12 @@ $dark-cut-call-chip-ring: polygon(
     padding: 14px 14px 0;
   }
 
-  // Figma 5296:48224: 279 x 103.5 -> 372 x 138 bubble; the card sits 14px in, "Message" (Roboto Mono
+  // 279 x 103.5 -> 372 x 138 bubble; the card sits 14px in, "Message" (Roboto Mono
   // Regular 12 -> 16 #ebebeb) is centred 10px under the card with 14px left below it
   > div:first-child > .group-details ~ div:not(.timeStamp) {
     display: none; // the spacer under the card - the label's own padding sets the gap
   }
-  // the id stays on one line (Figma), cut with an ellipsis if it doesn't fit beside the avatar
+  // the id stays on one line, cut with an ellipsis if it doesn't fit beside the avatar
   .group-details > div:first-child {
     flex: 1 1 auto;
     min-width: 0;
@@ -1759,7 +1758,7 @@ $dark-cut-call-chip-ring: polygon(
     text-align: center;
   }
 }
-// More Info (Figma 5296:51617 / 5808 More_info): the shared contact card only - 14px all round the
+// More Info: the shared contact card only - 14px all round the
 // contact strip, no "View" / "View all" under it
 #{$dark} .message-info-dialog .group-invitation:has(> .view-Contact) {
   > div:first-child {
@@ -1794,7 +1793,7 @@ $dark-cut-call-chip-ring: polygon(
   }
 }
 
-// ---- Link previews in bubbles (Figma 71:2609 "links"): the same #0b0b0b card as invitations,
+// ---- Link previews in bubbles: the same #0b0b0b card as invitations,
 // text on the start side, 50px image / link square on the end side ----
 #{$dark} .module-message__link-preview {
   min-width: 344px;
@@ -1868,7 +1867,7 @@ $dark-cut-call-chip-ring: polygon(
   text-transform: none;
   color: c(#acacac, t);
 }
-// white (Figma 5808:39779 / 5808:39810): #f0f0f0 card, 5px bar #e1e1e1 (sent: #c1e1c7 with a
+// white: #f0f0f0 card, 5px bar #e1e1e1 (sent: #c1e1c7 with a
 // #078720 line), title Inter SemiBold #555, site Inter Light #222, the link square #fff with a #555
 // chain
 @if $theme-light {
@@ -1897,7 +1896,7 @@ $dark-cut-call-chip-ring: polygon(
   }
 }
 
-// ---- Pinned message bar (Figma 1:43219): 970x61.5 -> 82px, #1a1a1a@20%, 5px #8d8d8d bar ----
+// ---- Pinned message bar: 970x61.5 -> 82px, #1a1a1a@20%, 5px #8d8d8d bar ----
 #{$dark} .conversation-content .pinned-msg {
   min-height: 82px;
   margin: 12px 24px 0;
@@ -1937,7 +1936,7 @@ $dark-cut-call-chip-ring: polygon(
   }
 }
 
-// ---- Blocked contact actions (Figma 1:55543): 217.5x46.5 / 195x46.5 -> 290x62 / 260x62 ----
+// ---- Blocked contact actions: 217.5x46.5 / 195x46.5 -> 290x62 / 260x62 ----
 #{$dark} .blocked-contact-actions {
   height: 102px !important;
 
@@ -1962,7 +1961,7 @@ $dark-cut-call-chip-ring: polygon(
         background-color: c(#290f0f, f);
       }
     }
-    // white (Figma 5808:29412 "Unblock Contact"): #fff plate on a #078720 line, #078720 label
+    // white: #fff plate on a #078720 line, #078720 label
     &.primary {
       position: relative;
       isolation: isolate;
@@ -1988,7 +1987,7 @@ $dark-cut-call-chip-ring: polygon(
   }
 }
 
-// ---- Composer (Figma 234:294 idle, 1:48628 typing, 1:44434 / 1:44968 voice) ----
+// ---- Composer ----
 // One 60px field: "+" attach square, emoji, text. Mic / send are separate 60px squares on the
 // right; everything bottom-aligned so a multi-line draft grows upwards only.
 $dark-composer-fill: linear-gradient(90deg, c(#121212, f) 0%, c(#1b1b1b, f) 42.8%, c(#121212, f) 100%);
@@ -2025,7 +2024,7 @@ $dark-composer-h: 60px;
     display: flex;
     align-items: center;
     justify-content: center;
-    // Figma 5296:30566: 24 -> 32px hit area, 11.8 -> 16px #acacac glyph, no box of its own
+    // 24 -> 32px hit area, 11.8 -> 16px #acacac glyph, no box of its own
     width: 32px;
     height: 32px;
     padding: 0;
@@ -2034,12 +2033,12 @@ $dark-composer-h: 60px;
     background: transparent;
     border: 0.5px solid transparent;
 
-    // suggestion 9037:52732: "a little bigger" - Add New 15.9/22 at 1440 -> 21px glyph
+    // "a little bigger" - Add New 15.9/22 at 1440 -> 21px glyph
     .attachment-box__glyph {
       width: 22px;
       height: 22px;
     }
-    // Figma "Rectangle 913": the square's top-right corner is cut (20 of 24 along the top)
+    // the square's top-right corner is cut (20 of 24 along the top)
     clip-path: polygon(0 0, calc(100% - 4px) 0, 100% 4px, 100% 100%, 0 100%);
     cursor: pointer;
     transition: background-color 0.15s ease;
@@ -2047,7 +2046,7 @@ $dark-composer-h: 60px;
     svg path {
       transition: fill 0.15s ease;
     }
-    // hover (Figma 5296:31826): #222 50% square on a #444 line, the glyph turns #ebebeb
+    // hover: #222 50% square on a #444 line, the glyph turns #ebebeb
     &:hover {
       background: c(rgba(34, 34, 34, 0.5), f);
       border-color: if($theme-light, #c4c4c4, c(#444, s));
@@ -2058,7 +2057,7 @@ $dark-composer-h: 60px;
       }
     }
   }
-  // menu open (Figma 5296:47772): solid #ebebeb square, dark #0b0b0b glyph - white (Figma 6332:1617):
+  // menu open: solid #ebebeb square, dark #0b0b0b glyph - white:
   // #fff @ 50% square on a #c4c4c4 line, #555 glyph
   .attachment-wrapper.seleted .attachment-box,
   .attachment-wrapper.seleted .attachment-box:hover {
@@ -2070,7 +2069,7 @@ $dark-composer-h: 60px;
       fill: if($theme-light, #555, c(#0b0b0b, t));
     }
   }
-  // attach menu (Figma 71:9206): 155x108 -> 207x144 glass card, left edge on the "+" button,
+  // attach menu: 155x108 -> 207x144 glass card, left edge on the "+" button,
   // 7.7 -> 10px above the input box; 138x37.5 -> 184x50 rows, 16px apart, 22.5 -> 30px grey icon
   // 21.8 -> 29px in, Roboto Mono 12 -> 16 label 10px after it; the hovered row gets the glass plate
   .attachment-wrapper .selection-box {
@@ -2081,7 +2080,7 @@ $dark-composer-h: 60px;
     width: max-content;
     min-width: 207px;
     padding: 12px 12px 16px;
-    // white (Figma 5808:51468): #ffffff @ 20% glass over the blurred chat
+    // white: #ffffff @ 20% glass over the blurred chat
     background-color: if($theme-light, rgba(255, 255, 255, 0.2), c(rgba(26, 26, 26, 0.2), f));
     border: 1px solid c(#262626, s);
     border-radius: 0;
@@ -2114,10 +2113,10 @@ $dark-composer-h: 60px;
         font-weight: 400;
         color: c(#ebebeb, t);
       }
-      // hovered row (Figma 5296:46896 / white 5808:45294): a glass plate with no outline - #1a1a1a
+      // hovered row: a glass plate with no outline - #1a1a1a
       // @ 20% (white #acacac @ 20%) over a blurred backdrop with the glass's light edges, like the
       // chats list rows
-      // white (Figma 5808:51469): a #ffffff @ 20% glass plate - the glass's bright rim and a faint
+      // white: a #ffffff @ 20% glass plate - the glass's bright rim and a faint
       // drop under it are what set it off the menu
       &:hover {
         background: if(
@@ -2139,7 +2138,7 @@ $dark-composer-h: 60px;
     display: flex;
     align-items: center;
   }
-  // the smiley hovers like the "+" next to it (Figma 5296:31826 / white 5808:33144): the cut square,
+  // the smiley hovers like the "+" next to it: the cut square,
   // #222 @ 50% on a #444 line with the glyph turning #ebebeb - white: #fff @ 50% on #c4c4c4, glyph
   // #222 - instead of the base rounded hover plate
   .send-message-input__emoji-overlay .bchat-icon-button {
@@ -2168,7 +2167,7 @@ $dark-composer-h: 60px;
       }
     }
   }
-  // ``` code block box (Figma 5773:7834 / white 5808:56378 "Code block"): #0b0b0b on a #333 line
+  // ``` code block box: #0b0b0b on a #333 line
   // with #d4f5dd code (white #f0f0f0, #ddd, #078720 code), Roboto Mono 12 -> 16, 10.75 -> 14px in
   .editor-input code.composer-code-block {
     margin: 8px 0;
@@ -2193,7 +2192,7 @@ $dark-composer-h: 60px;
     padding: 0;
     margin: 0;
     flex-shrink: 0;
-    // white (Figma 5808:28555 "Frame 1535"): #fff @ 50% x 80% glass on a #ddd -> #8c8c8c line
+    // white: #fff @ 50% x 80% glass on a #ddd -> #8c8c8c line
     background: if($theme-light, rgba(255, 255, 255, 0.4), $dark-composer-fill);
     box-shadow: inset 0 0 0 1px if($theme-light, #cfcfcf, c(#333, s));
     color: c(#ebebeb, t);
@@ -2221,13 +2220,13 @@ $dark-composer-h: 60px;
   }
 }
 // =================================================================================================
-// Text formatting in the message box (Figma Text_Formatting: dark 5773:5729, white 5808:54273)
+// Text formatting in the message box
 // =================================================================================================
 // links typed with the toolbar (their colour comes from this variable, set in the node's style)
 #{$dark} {
   --composer-link: #{if($theme-light, #078720, #00bc33)};
 }
-// toolbar row over the input (Figma 5773:6239): 37.5 -> 50px, 9 -> 12px side padding, 27 -> 36px
+// toolbar row over the input: 37.5 -> 50px, 9 -> 12px side padding, 27 -> 36px
 // buttons 3 -> 4px apart, 0.75x15 -> 1x20 dividers in 7.5 -> 10px slots, a 1px rule under it
 // (#333, white #e1e1e1). Buttons: #acacac glyph (white #555); hover #262626 on a #333 line, #ebebeb
 // glyph (white #ebebeb on #ddd, #222); on #00bc33 @ 12% on #006c1d, #00bc33 glyph (white #078720 @
@@ -2295,7 +2294,7 @@ $dark-composer-h: 60px;
     cursor: default;
   }
 }
-// "Aa" after the emoji button (Figma 5773:6288): Inter SemiBold 12 -> 16, #acacac (white #555), on =
+// "Aa" after the emoji button: Inter SemiBold 12 -> 16, #acacac (white #555), on =
 // #00bc33 (white #078720) underlined; the 0.75x18 -> 1x24 divider before the text
 #{$dark} .composer-format-toggle {
   display: inline-flex;
@@ -2329,7 +2328,7 @@ $dark-composer-h: 60px;
   height: 24px;
   background: if($theme-light, #ddd, c(#333, s));
 }
-// code block hint under the input (Figma "Hint"): Roboto Mono 9 -> 12 #8d8d8d (white #737373) at the end
+// code block hint under the input: Roboto Mono 9 -> 12 #8d8d8d (white #737373) at the end
 #{$dark} .composer-code-hint {
   padding: 0 0 10px;
   text-align: end;
@@ -2342,8 +2341,8 @@ $dark-composer-h: 60px;
     color: if($theme-light, #555, #acacac);
   }
 }
-// in the box: the selection (Figma 5773:6948) #006c1d @ 85% (white #c1e1c7 @ 85%); bullets small green
-// squares and green numbers (Figma 5773:7834 "Bullet item"), the text 18.75 -> 25px in
+// in the box: the selection #006c1d @ 85% (white #c1e1c7 @ 85%); bullets small green
+// squares and green numbers, the text 18.75 -> 25px in
 #{$dark} .composition-container .editor-input {
   ::selection {
     background: if($theme-light, rgba(193, 225, 199, 0.85), rgba(0, 108, 29, 0.85));
@@ -2407,7 +2406,7 @@ $dark-composer-h: 60px;
     }
   }
 }
-// quick format bar over a selection (Figma 5773:6948): 135x33 -> 180x44, #161616 on a #333 line with
+// quick format bar over a selection: 135x33 -> 180x44, #161616 on a #333 line with
 // a 0 6 18 #000 @ 60% shadow (white #fff, #ddd, #000 @ 12%), 24 -> 32px buttons 2 -> 3px apart and
 // the 10x5 -> 13x7 arrow under the middle
 #{$dark} .quick-format-bar {
@@ -2442,7 +2441,7 @@ $dark-composer-h: 60px;
     }
   }
 }
-// Add link popover (Figma 5773:7369): 330x141 -> 440x188, #161616 on #333 with a 0 9 24 #000 @ 70%
+// Add link popover: 330x141 -> 440x188, #161616 on #333 with a 0 9 24 #000 @ 70%
 // shadow (white #fff on #ddd, #000 @ 12%); "Add link" Inter SemiBold 12 -> 16 #ebebeb (#222); TEXT /
 // LINK Roboto Mono 9 -> 12 #8d8d8d (#737373); 30 -> 40px fields #0b0b0b on #333, focused #ebebeb @
 // 50% (white #f0f0f0 on #ddd, #222 @ 50%), Roboto Mono 10.5 -> 14; Cancel on a #444 line #acacac
@@ -2536,7 +2535,7 @@ $dark-composer-h: 60px;
   }
 }
 
-// Code block in a message (Figma 5773:8291 / white 5808:56835 "Code block"): a 24 -> 32px head with
+// Code block in a message: a 24 -> 32px head with
 // "CODE" (Roboto Mono Medium 9 -> 12) 10.5 -> 14px in and Copy (two 7.5 -> 10px squares, Roboto Mono
 // 9 -> 12) at the end, a rule under it, the code Roboto Mono 12 -> 16 12px under the rule.
 // received: #0b0b0b on #2a2a2a, rule #222, label #8d8d8d, code #d8d8d8 (white #f0f0f0, #ddd, #ebebeb,
@@ -2594,7 +2593,7 @@ $dark-composer-h: 60px;
   &__copy-front {
     fill: var(--code-bg);
   }
-  // copied (Figma 5773:8847 / 5808:57391): tick + "Copied" in green #00bc33 (white #078720)
+  // copied: tick + "Copied" in green #00bc33 (white #078720)
   &__copy.is-copied,
   &__copy.is-copied:hover {
     gap: 7px;
@@ -2622,8 +2621,7 @@ $dark-composer-h: 60px;
   --code-text: #{if($theme-light, #078720, #d4f5dd)};
 }
 
-// Inline code (Figma Text_Formatting reference: dark 5773:8806 / 5773:8809, white 5808:57350 /
-// 5808:57353): a square chip 19 -> 25px high, 3 -> 4px side padding, a 0.375 -> 0.5px line, the code
+// Inline code: a square chip 19 -> 25px high, 3 -> 4px side padding, a 0.375 -> 0.5px line, the code
 // in green (#00bc33, white #078720). In the message box and received messages #0b0b0b on #333
 // (white #f0f0f0 on #ddd); in sent messages #07120a on #1d4a27 (white #fff on #078720).
 #{$dark} .composition-container .editor-input code:not(.composer-code-block),
@@ -2654,7 +2652,7 @@ $dark-composer-h: 60px;
   --inline-code-line: #{if($theme-light, #078720, #1d4a27)};
 }
 
-// Numbered lists in messages (Figma 5773:8291 / white 5808:56835 "list + styles"): the numbers in
+// Numbered lists in messages: the numbers in
 // Roboto Mono Medium 12 -> 16, green #00bc33 (white #078720), a space before the text
 #{$dark} .module-message__text ol.markdown-list > li {
   gap: 8px;
@@ -2667,7 +2665,7 @@ $dark-composer-h: 60px;
     text-align: start;
   }
 }
-// Bulleted lists in messages (Figma 5773:8618 / white 5808:57364): a 3.75 -> 5px square bullet in
+// Bulleted lists in messages: a 3.75 -> 5px square bullet in
 // green #00bc33 (white #078720), 3 -> 4px in from the line start, the text 15 -> 20px in, the bullet
 // level with the middle of the first row - sent and received alike
 #{$dark} .module-message__text ul.markdown-list {
@@ -2694,7 +2692,7 @@ $dark-composer-h: 60px;
   }
 }
 
-// Tooltips (Figma 5773:6093 dark / 5808:54637 white "Tooltip"): 24 -> 32px plate, 1.5 -> 2px corners,
+// Tooltips: 24 -> 32px plate, 1.5 -> 2px corners,
 // Inter SemiBold 10.5 -> 14, 8.5 -> 11px side padding, the 10x5.5 -> 13x7 arrow under the middle.
 // dark: #ebebeb plate and arrow, #0b0b0b text; white: #0b0b0b plate, #222 arrow, #fff text
 $dark-tip-bg: if($theme-light, #0b0b0b, #ebebeb);
@@ -2764,7 +2762,7 @@ $dark-tip-text: if($theme-light, #fff, #0b0b0b);
     clip-path: polygon(100% 0, 100% 100%, 0 50%);
   }
 }
-// "Aa" hovers like the toolbar buttons (Figma "Bold / Hover"): #262626 on a #333 line, #ebebeb
+// "Aa" hovers like the toolbar buttons: #262626 on a #333 line, #ebebeb
 // (white #ebebeb on #ddd, #222); while on it stays green
 #{$dark} .composer-format-toggle {
   border: 1px solid transparent;
@@ -2785,7 +2783,7 @@ $dark-tip-text: if($theme-light, #fff, #0b0b0b);
   margin: 0;
   flex-shrink: 0;
   align-self: flex-end;
-  // white (Figma 5808:6249 "Rectangle 911"): #d4d4d4 square, the plane stays #0b0b0b
+  // white: #d4d4d4 square, the plane stays #0b0b0b
   background: if($theme-light, #d4d4d4, $dark-white);
   color: c(#000, t);
 
@@ -2827,7 +2825,7 @@ $dark-tip-text: if($theme-light, #fff, #0b0b0b);
     border: 0;
     box-shadow: inset 0 0 0 1px c(#333, s);
   }
-  // Figma 5296:20823: attach button, then mic + time 18px after it, the action squares at the end
+  // attach button, then mic + time 18px after it, the action squares at the end
   .voice-recorder__bar {
     display: flex;
     align-items: center;
@@ -2848,7 +2846,7 @@ $dark-tip-text: if($theme-light, #fff, #0b0b0b);
     font-size: 16px;
     color: c(#ebebeb, t);
   }
-  // record_1 (suggestion 9037:52892): 25.5 -> 34px squares 7.5 -> 10px apart
+  // record_1: 25.5 -> 34px squares 7.5 -> 10px apart
   .voice-recorder__actions {
     display: flex;
     align-items: center;
@@ -2897,7 +2895,7 @@ $dark-tip-text: if($theme-light, #fff, #0b0b0b);
 }
 
 // =================================================================================================
-// Settings (style guide SECONDARY 26:6921, "FIG. B // SETTINGS")
+// Settings
 // Category list = uppercase mono labels, selected = green tint + leading bar; page title in the
 // display face.
 // =================================================================================================
@@ -2918,7 +2916,7 @@ $dark-tip-text: if($theme-light, #fff, #0b0b0b);
   background: $dark-ink;
   border-inline-end: 1px solid $dark-line;
 }
-// Settings menu (Figma 1:31639): 24px line icon + Roboto Mono 20px, rows on a 75px pitch; the
+// Settings menu: 24px line icon + Roboto Mono 20px, rows on a 75px pitch; the
 // selected row gets a faint plate and a 1px green leading edge.
 #{$dark} .left-pane-setting-category-list-item {
   height: 75px;
@@ -2950,8 +2948,8 @@ $dark-tip-text: if($theme-light, #fff, #0b0b0b);
   &:hover {
     background: $dark-raised;
   }
-  // selected (Figma 1:35230 Frame 1576): glass plate (#1a1a1a@20%, lit top edge #323232 / bottom
-  // #262626) with a 0.75 -> 1px #0b9e3c leading edge. Figma also opens a gap around the selected
+  // selected: glass plate (#1a1a1a@20%, lit top edge #323232 / bottom
+  // #262626) with a 0.75 -> 1px #0b9e3c leading edge. also opens a gap around the selected
   // row, but that made every row below jump when switching options, so the plate stays within the
   // row's own 75px and nothing moves.
   &.active,
@@ -2961,7 +2959,7 @@ $dark-tip-text: if($theme-light, #fff, #0b0b0b);
     box-shadow: inset 0 1px 0 c(#323232, s), inset 0 -1px 0 c(#262626, s);
     backdrop-filter: blur(3px);
   }
-  // Clear Data keeps its danger colour, #ff3e3e in both themes (Figma 5296 / white 5808:16349)
+  // Clear Data keeps its danger colour, #ff3e3e in both themes
   .left-pane-setting-category-list-item-span--danger {
     color: #ff3e3e !important;
   }
@@ -2976,7 +2974,7 @@ $dark-tip-text: if($theme-light, #fff, #0b0b0b);
   background-color: $dark-ink;
   border-bottom: 1px solid c(#222, s);
 
-  // Figma 1:31639 / 1:34508: centred Inter SemiBold 18 -> 24 page title
+  // centred Inter SemiBold 18 -> 24 page title
   .bchat-settings-header-title {
     flex: 1;
     text-align: center;
@@ -2987,7 +2985,7 @@ $dark-tip-text: if($theme-light, #fff, #0b0b0b);
     letter-spacing: 0;
     color: c(#ebebeb, t);
   }
-  // "(3 Hops)" after the Hops title (Figma 324:4824: Inter SemiBold, a size down, grey)
+  // "(3 Hops)" after the Hops title
   .bchat-settings-header-title-suffix {
     font-family: $dark-font-ui !important;
     font-size: 17px;
@@ -3005,7 +3003,7 @@ $dark-tip-text: if($theme-light, #fff, #0b0b0b);
   .bgWrapper {
     margin-top: 20px;
     padding: 0 28px;
-    // white (Figma 5808:14327): a half-white plate over the dotted background
+    // white: a half-white plate over the dotted background
     background: if($theme-light, #ffffff80, transparent);
     border: 1px solid $dark-line;
 
@@ -3022,7 +3020,7 @@ $dark-tip-text: if($theme-light, #fff, #0b0b0b);
   padding: 26px 0;
   border-bottom: 1px solid $dark-hair;
 
-  // Figma row: Inter 15 -> 20 title, Roboto Mono 12 -> 16 description, 18 -> 24px line icon
+  // row: Inter 15 -> 20 title, Roboto Mono 12 -> 16 description, 18 -> 24px line icon
   .bchat-settings-item__title {
     font-family: $dark-font-ui !important;
     font-size: 20px;
@@ -3042,19 +3040,19 @@ $dark-tip-text: if($theme-light, #fff, #0b0b0b);
   > div > span:first-child svg path {
     fill: c(#ebebeb, t);
   }
-  // Remove Account Password (Figma 5296:15232): the cross keeps its red, only the padlock is #ebebeb
+  // Remove Account Password: the cross keeps its red, only the padlock is #ebebeb
   > div > span:first-child svg path.remove-password-icon__cross {
     fill: c(#ff3e3e, t);
   }
 }
 
 // =================================================================================================
-// Gate screens: password unlock (Figma 71:15363), welcome / onboarding (71:14624 ...)
+// Gate screens: password unlock, welcome / onboarding
 // =================================================================================================
 $dark-gate-bg: radial-gradient(circle, c(rgba(255, 255, 255, 0.06), f) 1px, transparent 1.2px) 0 0 / 12px 12px,
-  // suggestion 9037:52799: a little less grey in the middle (was #161616)
+  // a little less grey in the middle (was #161616)
   radial-gradient(ellipse at 50% 40%, c(#121212, f) 0%, $dark-ink 70%);
-// white (Figma 5808:14131 frame fills): #ebebeb, the #0b0b0b dot grid at 30%, and a white ->
+// white: #ebebeb, the #0b0b0b dot grid at 30%, and a white ->
 // #d7d7d7 radial glow at 35% over it (lighter in the middle)
 @if $theme-light {
   $dark-gate-bg: radial-gradient(circle, rgba(11, 11, 11, 0.22) 1px, transparent 1.2px) 0 0 / 12px 12px,
@@ -3082,10 +3080,10 @@ $dark-gate-bg: radial-gradient(circle, c(rgba(255, 255, 255, 0.06), f) 1px, tran
   .password-prompt-wrapper {
     background: $dark-gate-bg;
   }
-  // Figma 174:23 / 71:15454: 394.5x60 field -> 526x80, green line while typing, red on error
+  // 394.5x60 field -> 526x80, green line while typing, red on error
   .password-prompt-container {
     width: 526px;
-    // the whole unlock form (lock, title, field, buttons, link) at 75% - the Figma size itself - so
+    // the whole unlock form (lock, title, field, buttons, link) at 75% - the size itself - so
     // it fits laptop screens; the clear-data card keeps its own size
     &:not(:has(.confirm-card)) {
       zoom: 0.75;
@@ -3104,7 +3102,7 @@ $dark-gate-bg: radial-gradient(circle, c(rgba(255, 255, 255, 0.06), f) 1px, tran
       letter-spacing: 0.03em;
       color: $dark-white;
     }
-    // Figma 71:15363: "ENTER PASSWORD" on one line, centred over the subtitle
+    // "ENTER PASSWORD" on one line, centred over the subtitle
     .password-info-area h1 {
       white-space: nowrap;
       text-align: center;
@@ -3143,7 +3141,7 @@ $dark-gate-bg: radial-gradient(circle, c(rgba(255, 255, 255, 0.06), f) 1px, tran
         fill: c(#ebebeb, t);
       }
     }
-    // Figma 5296:8211: one line centred under the field, the 14 -> 19px arrow 13 -> 17px after the
+    // one line centred under the field, the 14 -> 19px arrow 13 -> 17px after the
     // text; a longer translation (Portuguese, Russian, Turkish) stays on one line and runs a
     // little wider than the field instead of wrapping and pushing the arrow to the far edge
     .password-forgot {
@@ -3174,7 +3172,7 @@ $dark-gate-bg: radial-gradient(circle, c(rgba(255, 255, 255, 0.06), f) 1px, tran
       letter-spacing: 0.12em;
       color: c(#acacac, t);
 
-      // Figma 13.5 -> 18px
+      // .5 -> 18px
       &::placeholder {
         font-size: 18px;
         letter-spacing: 0;
@@ -3228,7 +3226,7 @@ $dark-gate-bg: radial-gradient(circle, c(rgba(255, 255, 255, 0.06), f) 1px, tran
       color: $dark-danger;
     }
   }
-  // error state (71:15454): Unlock greys out while the tag shows
+  // error state: Unlock greys out while the tag shows
   .password-prompt-container.has-error .unlock-button .bchat-button {
     background: c(#222, f) !important;
     color: c(#737373, t);
@@ -3260,7 +3258,7 @@ $dark-gate-bg: radial-gradient(circle, c(rgba(255, 255, 255, 0.06), f) 1px, tran
   }
 }
 
-// ---- Window background (every Figma screen frame: #0b0b0b + dot pattern + radial #222 glow) ----
+// ---- Window background ----
 // Same layer as the registration and password screens. It sits on the whole inbox window; the rail
 // and the chats / settings list keep their solid ink, and the right-hand side (conversation,
 // empty state, settings pages) is transparent so the pattern and glow show through.
@@ -3277,8 +3275,8 @@ $dark-gate-bg: radial-gradient(circle, c(rgba(255, 255, 255, 0.06), f) 1px, tran
 #{$dark} .bchat-settings-header {
   background: transparent !important;
 }
-// white: the page / chat header is a plain #f0f0f0 bar over the dotted background (Figma 5808:14131,
-// 5808:50402 top bar), with the hairline under it
+// white: the page / chat header is a plain #f0f0f0 bar over the dotted background, with the
+// hairline under it
 @if $theme-light {
   #{$dark} .bchat-settings-header,
   #{$dark} .module-conversation-header {
@@ -3286,12 +3284,12 @@ $dark-gate-bg: radial-gradient(circle, c(rgba(255, 255, 255, 0.06), f) 1px, tran
   }
 }
 
-// ---- Settings > Notifications (Figma 1:35230 "4 s") ----
-// Two boxes 16px apart (Figma 1007x174 and 1007x66 -> 232 / 88 tall): #111@20% fill with Figma's
+// ---- Settings > Notifications ----
+// Two boxes 16px apart: #111@20% fill with 's
 // glass edge (brighter on the left / bottom, dim on top / right). The title rows carry the icon
-// 35px in (Figma 26) and the toggle 35px from the end; the three options sit under the title
-// text (radio 81px in, Figma 61), 44px apart (Figma 33): 20px frame with a 13px #ebebeb ring
-// (1.5px), picked = green ring + 8px green dot; label Roboto Mono 16 (Figma 12) 19px after.
+// 35px in and the toggle 35px from the end; the three options sit under the title
+// text, 44px apart: 20px frame with a 13px #ebebeb ring
+// (1.5px), picked = green ring + 8px green dot; label Roboto Mono 16 19px after.
 // The 150x47 -> 200x62 Preview button sits 27px below, centred.
 #{$dark} .notification-setting {
   display: flex;
@@ -3306,7 +3304,7 @@ $dark-gate-bg: radial-gradient(circle, c(rgba(255, 255, 255, 0.06), f) 1px, tran
     backdrop-filter: blur(6px);
   }
   .notify-option-wrapper {
-    // Figma: last option centre -> box bottom 38 (row half 16.5 + 21.5 -> 29px)
+    // last option centre -> box bottom 38 (row half 16.5 + 21.5 -> 29px)
     padding-bottom: 29px;
     overflow: visible;
   }
@@ -3320,13 +3318,13 @@ $dark-gate-bg: radial-gradient(circle, c(rgba(255, 255, 255, 0.06), f) 1px, tran
     .bchat-settings-item__title {
       font-size: 20px;
     }
-    // icon -> title gap: Figma 20 -> 27px (inline 15px), so the title text lines up with the radios
+    // icon -> title gap: -> 27px (inline 15px), so the title text lines up with the radios
     > div > span:first-child {
       margin-inline-end: 27px !important;
     }
   }
   // the title row inside the options box shares the box's fill and has no frame of its own;
-  // Figma: title centre 34 -> 45px below the box top, first option 36 -> 48px below that
+  // title centre 34 -> 45px below the box top, first option 36 -> 48px below that
   .notify-option-wrapper .bchat-settings-item {
     min-height: 0;
     height: 52px;
@@ -3410,10 +3408,10 @@ $dark-gate-bg: radial-gradient(circle, c(rgba(255, 255, 255, 0.06), f) 1px, tran
   }
 }
 
-// ---- Registration flow (Figma 71:14624 welcome, 71:14646 display name, 71:15198 BChat ID,
-// 71:15306 recovery seed, 71:14712 restore from seed, 71:15115 restore display name).
-// One centred 450px column (Figma 337.5) on the gate background, no side illustration.
-// Buttons 337.5x60 with ~18 cuts -> 450x80, 24px cuts. Figma / 0.75.
+// ---- Registration flow (welcome, display name, BChat ID, recovery seed, restore from seed,
+// restore display name).
+// One centred 450px column on the gate background, no side illustration.
+// Buttons 337.5x60 with ~18 cuts -> 450x80, 24px cuts. / 0.75.
 $dark-cut-reg-btn: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 100%, 0 calc(100% - 24px));
 
 #{$dark} .bchat-fullscreen,
@@ -3511,7 +3509,7 @@ $dark-cut-reg-btn: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 
     height: auto;
     margin: 0 auto;
 
-    // Figma 5296:7969 "BChat_logo": green / blue mark, "BChat" wordmark in #ebebeb
+    // green / blue mark, "BChat" wordmark in #ebebeb
     // (paths: 1 green flag, 2 blue bubble, 3-7 the letters B, C, h, a, t)
     path:nth-child(1) {
       fill: c(#00bc33, t);
@@ -3520,7 +3518,7 @@ $dark-cut-reg-btn: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 
       fill: c(#ebebeb, t);
     }
   }
-  // Figma sets this in Conthrax 24 (468px wide in the app); Michroma is wider, so 27px keeps
+  // sets this in Conthrax 24 (468px wide in the app); Michroma is wider, so 27px keeps
   // the line at the design's width.
   &.title {
     margin: 61px -20px 16px;
@@ -3638,7 +3636,7 @@ $dark-cut-reg-btn: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 
   padding: 31px 0 25px;
 }
 
-// BChat ID + Beldex address (71:15198)
+// BChat ID + Beldex address
 #{$dark} .bchat-head {
   margin: 0 0 15px;
   font-family: $dark-font-display !important;
@@ -3697,7 +3695,7 @@ $dark-cut-reg-btn: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 
   color: c(#acacac, t);
 }
 
-// recovery seed (71:15306): 552px box, green copy icon in the corner, centred 343px Continue
+// recovery seed: 552px box, green copy icon in the corner, centred 343px Continue
 #{$dark} .recovery-seed-step {
   width: 552px;
 
@@ -3757,7 +3755,7 @@ $dark-cut-reg-btn: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 
   }
 }
 
-// restore from seed (71:14712): 450x140 box, #222 paste square top-end
+// restore from seed: 450x140 box, #222 paste square top-end
 #{$dark} .bchat-restore-seed__address-container {
   width: 450px;
 
@@ -3824,9 +3822,9 @@ $dark-cut-reg-btn: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 
 }
 
 // =================================================================================================
-// Contact picker panel: Forward (Figma 71:13217) and Share Contacts use the same markup.
+// Contact picker panel: Forward and Share Contacts use the same markup.
 // Panel 322.5 -> 430; header bar 300x61 -> 400x81; search 299x46.5 -> 399x62; rows 64.5 -> 86;
-// "Forward to selected" 186x45 -> 248x60. Figma / 0.75.
+// "Forward to selected" 186x45 -> 248x60. / 0.75.
 // =================================================================================================
 $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
 
@@ -3928,15 +3926,15 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
 }
 
 // =================================================================================================
-// Right panel: Group Info (Figma 1:72, 1:573), Profile Info (1:54541), Media & Documents (1:1092).
-// Panel 323 wide -> 431; header bar 300x61 -> 400x81; sections 284 -> 379. Figma / 0.75.
+// Right panel: Group Info, Profile Info, Media & Documents.
+// Panel 323 wide -> 431; header bar 300x61 -> 400x81; sections 284 -> 379. / 0.75.
 // =================================================================================================
 #{$dark} .group-settings,
 #{$dark} .contact-list {
   width: 431px;
   max-width: 431px;
   padding: 15px 16px;
-  // white (Figma 5808:28556): #f0f0f0 @ 20% frosted glass (4px glass blur) over the page's dot grid,
+  // white: #f0f0f0 @ 20% frosted glass (4px glass blur) over the page's dot grid,
   // #e6e6e6 line. The frost hides the dots in the design - here a near-white #f8f8f8 -> #f0f0f0
   // shade over the grid does the same, leaving the dots only just visible
   background: if(
@@ -3998,7 +3996,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
   .group-settings-header-avatarBox {
     margin-top: 24px;
 
-    // suggestion 9037:52864: less room between the group picture and its name
+    // less room between the group picture and its name
     // the name is centred under the picture; a contact without a name shows its whole BChat ID,
     // which wraps (centred) instead of running off the panel's sides
     p {
@@ -4016,7 +4014,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
 
   // a group's header has no name under the picture (an empty line) - the group name follows the
   // header instead, so the empty line, the spacer before it and the spacer after the header go, and
-  // the name sits 21 -> 28px under the picture (Figma 5296:1418)
+  // the name sits 21 -> 28px under the picture
   .group-settings-header-avatarBox:has(> p:empty) {
     > p:empty,
     > div:not(.bns-verify-wrapper) {
@@ -4117,7 +4115,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
     }
   }
 
-  // Disappearing message row (284x38 -> 379x51) and its option grid (1:573)
+  // Disappearing message row (284x38 -> 379x51) and its option grid
   .disppear-wrapper {
     height: 51px;
     margin-top: 22px;
@@ -4242,7 +4240,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
     width: 100% !important;
     margin-bottom: 4px;
 
-    // suggestion 9037:52864: the label no longer touches the ends - 20px each side, width to fit
+    // the label no longer touches the ends - 20px each side, width to fit
     .bchat-button {
       width: auto;
       min-width: 183px;
@@ -4257,7 +4255,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
       svg path {
         fill: $dark-danger;
       }
-      // white (Figma 5808:1573 "Leave Group"): #fff plate on a thin #ff3e3e line
+      // white: #fff plate on a thin #ff3e3e line
       @if $theme-light {
         &.danger {
           background-color: rgba(255, 62, 62, 0.55);
@@ -4336,7 +4334,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
     }
   }
 
-  // "No Media" (Figma no_media artwork 183x136 -> 244x181, raster-free SVG file)
+  // "No Media"
   .module-empty-state {
     font-family: $dark-font-data !important;
     color: c(#acacac, t);
@@ -4360,7 +4358,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
 }
 
 // =================================================================================================
-// Calls: incoming call card (Figma 1:55967) - labelled chamfer buttons instead of round icons
+// Calls: incoming call card - labelled chamfer buttons instead of round icons
 // =================================================================================================
 .call-label {
   display: none;
@@ -4501,9 +4499,9 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
 }
 
 // ---- Audio message ----
-// Voice note on its own (Figma 18:7359): no inner card - 26px play button 22px in, 14px to a
+// Voice note on its own: no inner card - 26px play button 22px in, 14px to a
 // 185px strip of 2px bars (1px apart, #737373 received / green sent, played part white),
-// 12px to the mono 0:30 time. With a caption (Figma 1:47233) the player sits in an ink card
+// 12px to the mono 0:30 time. With a caption the player sits in an ink card
 // (green hairline when sent) above the text.
 #{$dark} .audio-attachment {
   padding: 0 !important;
@@ -4592,7 +4590,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
   }
 }
 
-// ---- Message time + delivery status under the bubble (Figma 1:54541) ----
+// ---- Message time + delivery status under the bubble ----
 // MessageContent renders .msg-meta in dark mode; the in-bubble time and the text's reserved
 // space for it are hidden.
 // Call notices don't go through MessageContent, so they keep their own in-card time.
@@ -4638,7 +4636,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
   padding: 14px 4px;
 
   // the base author wrapper adds a 15px start margin (and a top margin) on top of this padding -
-  // Figma 18:7359: the name starts in line with the text / play button below it
+  // the name starts in line with the text / play button below it
   .module-message__author {
     padding-inline: 15px;
     margin: 0 0 4px;
@@ -4647,7 +4645,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
 }
 
 // =================================================================================================
-// Attachments (Figma 1:47233 media send/recv, 1:46237 download, 1:46937 image send, 1:48628 staged)
+// Attachments
 // =================================================================================================
 
 // Only the dark theme shows the icon well on the "click to download" card.
@@ -4825,7 +4823,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
   border: 1px solid c(#333, s);
 }
 
-// ---- Message hover actions: react + more buttons and the quick-reaction bar (Figma 71:5772) ----
+// ---- Message hover actions: react + more buttons and the quick-reaction bar ----
 #{$dark} .hover-action .bchat-icon-button:hover {
   background: c(#2c2c2c, f) !important;
 
@@ -4859,7 +4857,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
 }
 
 // =================================================================================================
-// Message selection mode (Figma 1:9682 "message select", 1:10485 delete options)
+// Message selection mode
 // =================================================================================================
 // Bar under the header: panel with close + "N Selected" on the left, red trash on the right; the
 // trash swaps in "Delete for me" / "Delete for Everyone" (centred) and a square close.
@@ -4868,7 +4866,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
   height: 66px;
   margin: 12px 20px 0;
   padding: 0 24px;
-  // white (Figma 5808:5824): #f0f0f0 @ 75% on a #e6e6e6 line
+  // white: #f0f0f0 @ 75% on a #e6e6e6 line
   background: if($theme-light, rgba(240, 240, 240, 0.75), c(#141414, f));
   border: 1px solid if($theme-light, #e6e6e6, $dark-line);
 
@@ -4882,7 +4880,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
     font-size: 18px;
     color: c(#ebebeb, t);
   }
-  // the delete (Figma 5808:5118 / 5296:4635): only the red 19.5 -> 26px trash, no button plate
+  // the delete: only the red 19.5 -> 26px trash, no button plate
   .bchat-icon-button {
     padding: 0;
     background: transparent !important;
@@ -4907,7 +4905,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
     font-weight: 400;
     letter-spacing: 0;
   }
-  // white (Figma 5808:5835): "Delete for me" is a plain #e8e8e8 plate, no outline
+  // white: "Delete for me" is a plain #e8e8e8 plate, no outline
   @if $theme-light {
     .bchat-button.secondary,
     .bchat-button.secondary::before {
@@ -4915,7 +4913,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
     }
   }
 }
-// Square close (Figma 5296:5664 / white 5808:5825): 24 -> 32px #222 @ 50% (white #fff @ 50%) on a
+// Square close: 24 -> 32px #222 @ 50% (white #fff @ 50%) on a
 // 0.38 -> 0.5px #444 (white #c4c4c4) line, plain 9 -> 12px X in #acacac (white #555)
 #{$dark} .selection-bar__dismiss {
   display: flex;
@@ -4955,7 +4953,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
   padding: 8px 20px;
   margin-top: 0;
 }
-// Figma 1:9682 "message select" (Rectangle 906-908): a solid #111111 band the full width of the
+// (Rectangle 906-908): a solid #111111 band the full width of the
 // conversation - the shadow + clip-path carry it past the message list's side padding
 #{$dark} .bchat-message-wrapper.message-selected {
   background-color: c(#111111, f);
@@ -4967,7 +4965,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
   }
 }
 
-// ---- Rail Chats button flyout: New Chat / Secret Group / Social Group (Figma 234:248) ----
+// ---- Rail Chats button flyout: New Chat / Secret Group / Social Group ----
 // Opened by clicking the Chats icon in the rail; fixed so the rail's overflow doesn't clip it.
 // Its top edge lines up with the Chats button, flush against the rail.
 #{$dark} .nav-rail-flyout {
@@ -4976,7 +4974,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
 
   .new-chat-launcher__menu {
     position: static;
-    // Figma 193.7 -> 258px
+    // .7 -> 258px
     min-width: 258px;
   }
   // first entry reads as the current one, as in the design (until another row is hovered)
@@ -4989,7 +4987,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
 }
 
 // =================================================================================================
-// Start a New Chat (Figma 1:56419 "09.2 new chat") + empty conversation view
+// Start a New Chat + empty conversation view
 // =================================================================================================
 $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
 
@@ -5035,7 +5033,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
     margin: 12px 28px;
     padding: 26px;
 
-    // Figma 5296:28831: 343.5x75 -> 100px #111 box on #444; the text / placeholder starts at the
+    // 343.5x75 -> 100px #111 box on #444; the text / placeholder starts at the
     // top-left, 16.5 -> 22px in and 12.75 -> 17px down (the base box padding of 20px is dropped,
     // it doubled the inset); Roboto Mono Medium 14 -> 18, placeholder uppercase #737373
     .bchat-id-editable {
@@ -5067,9 +5065,9 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
       margin-top: 14px;
     }
   }
-  // Figma 1:56419 / 1:57656: the "Your ID" and "Your QR" states share one 385.5x412.5 card -> 514x550,
+  // the "Your ID" and "Your QR" states share one 385.5x412.5 card -> 514x550,
   // so switching between them doesn't resize it.
-  // Figma 5296:28834: #0b0b0b@50% card on a 1px #222 line
+  // #0b0b0b@50% card on a 1px #222 line
   .ourDetails_wrapper {
     @include dark-card-frame(c(#0b0b0b, f), c(#222, s));
     box-sizing: border-box;
@@ -5086,7 +5084,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
       margin: 0 !important;
       padding: 8px 26px;
       transform: translate(-50%, -50%);
-      // Figma 5296:28834 / white 5808:30155: 97.5x35.25 -> 130x47 with its top-end corner cut
+      // 97.5x35.25 -> 130x47 with its top-end corner cut
       // 10.5x9.4 -> 14x12.5 and its bottom-start one 9.5x9.8 -> 13x13; #1a1a1a on a 0.375 -> 0.5px
       // #444 line (white #fff on #d0d0d0) - the line is the tab's own colour around a ::before plate
       isolation: isolate;
@@ -5110,20 +5108,20 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
         clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 12.5px, 100% 100%, 13px 100%, 0 calc(100% - 13px));
       }
     }
-    // Figma 5296:28870: Inter Bold 18 -> 24 #ebebeb
+    // Inter Bold 18 -> 24 #ebebeb
     .profile-name {
       font-size: 24px;
       font-weight: 700;
       color: c(#ebebeb, t);
     }
-    // Figma: Roboto Mono 13.5 -> 18 #acacac
+    // Roboto Mono 13.5 -> 18 #acacac
     .label-txt {
       font-family: $dark-font-data !important;
       font-size: 18px;
       font-weight: 400;
       color: c(#acacac, t);
     }
-    // Figma 5296:28844 / white 5808:30162: 337.5x60 -> 450x80 with the top-end corner cut 18.25x17
+    // 337.5x60 -> 450x80 with the top-end corner cut 18.25x17
     // -> 24x23; #111 on a 0.75 -> 1px #444 line (white #fff on #d0d0d0) - the line is the box's own
     // colour around a ::before plate
     .id-Wrapper {
@@ -5145,7 +5143,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
         clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 23px, 100% 100%, 0 100%);
       }
 
-      // Figma 5296:28844 / 28855: Inter Medium 12 -> 16; BChat ID #00bc33, address #ebebeb,
+      // / 28855: Inter Medium 12 -> 16; BChat ID #00bc33, address #ebebeb,
       // both copy icons #00bc33
       p {
         margin: 0;
@@ -5161,10 +5159,10 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
         fill: c(#00bc33, t);
       }
     }
-    // Show QR (Figma 5296:28872): #111 fill on a #737373 hairline, #ebebeb label and icon
+    // Show QR: #111 fill on a #737373 hairline, #ebebeb label and icon
     > .bchat-button.secondary,
     > .bchat-button.white {
-      // white (Figma 5808:30191): #8c8c8c @ 50% line over the #f0f0f0 card
+      // white: #8c8c8c @ 50% line over the #f0f0f0 card
       background-color: if($theme-light, #bebebe, c(#737373, f));
       color: c(#ebebeb, t);
 
@@ -5197,9 +5195,8 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
   }
 }
 
-// Start a New Chat -> "Your QR" (Figma 1:57656): 42px #222 back square + mono 26 title; the code
+// Start a New Chat -> "Your QR": 42px #222 back square + mono 26 title; the code
 // sits on a 206px #cccccc plate inside a 232px #1a1a1a box on a #444 line; mono 24 #acacac caption.
-// (174 / 154.4 / 31.5 / 19.5 / 18 in Figma -> / 0.75)
 #{$dark} .module-left-pane-overlay .ourDetails_wrapper {
   > div > div:first-child > .bchat-icon-button {
     width: 42px;
@@ -5274,12 +5271,12 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
   }
 }
 
-// Empty conversation view: lock illustration + privacy note (Figma 1:56419, right side).
-// The artwork is a raster in Figma (168:8449); it is redrawn as a vector in images/dark-theme/empty-chat.svg.
+// Empty conversation view: lock illustration + privacy note.
+// The artwork is redrawn as a vector in images/dark-theme/empty-chat.svg.
 .empty-chat {
   display: none;
 }
-// Figma 1:56419 "Frame 1703": a 730 -> 973px group centred in the right panel - the 700 -> 933px
+// a 730 -> 973px group centred in the right panel - the 700 -> 933px
 // artwork on top, 37 -> 50px gap, then the note (Roboto Mono 16.5/22.5 -> 22/30, #8d8d8d) spanning
 // the group's full width. The window background shows through (see the window background below).
 #{$dark} .conversation.placeholder {
@@ -5315,7 +5312,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
     width: min(933px, 100%);
     aspect-ratio: 700 / 364;
     background: url('#{$theme-images}/empty-chat.svg') center / contain no-repeat;
-    // the Figma image layer is at 40% opacity over the frame; the vector is drawn a bit darker
+    // the image layer is at 40% opacity over the frame; the vector is drawn a bit darker
     // already, so it only needs part of that
     opacity: 0.7;
   }
@@ -5331,7 +5328,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
 }
 
 // =================================================================================================
-// Create Secret Group (Figma 1:8154) and Social Group join (4:839) overlays
+// Create Secret Group and Social Group join overlays
 // =================================================================================================
 #{$dark} .module-left-pane-overlay {
   background-color: $dark-ink;
@@ -5440,7 +5437,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
   }
 }
 
-// ---- Social Group overlay (Figma 4:839 empty / 1:57355 filled), left pane 337.5 -> 450px ----
+// ---- Social Group overlay, left pane 337.5 -> 450px ----
 // back arrow 23px in + Inter 22 title 65px in, 45px from the top; mono 18 "Social Group URL" label;
 // 404x80 #111 / #444 field (mono Medium 19 uppercase #737373 placeholder); mono 16/24 #8d8d8d hint;
 // Inter Medium 18 #acacac "or Join here"; 128px #111 room tiles 8px apart (64px icon, mono 14 name);
@@ -5451,7 +5448,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
   flex-direction: column;
   height: 100%;
   // keeps the pane's own width (25vw, max 420px) so it doesn't jump against the chat list;
-  // only the 15px base padding goes - the sections carry their own Figma insets
+  // only the 15px base padding goes - the sections carry their own insets
   padding: 0;
 
   .social-group-overlay__header {
@@ -5599,7 +5596,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
       width: 64px !important;
       height: 64px !important;
     }
-    // white (Figma 5808:30212): the group pictures sit straight on the tile with rounded corners
+    // white: the group pictures sit straight on the tile with rounded corners
     // (5.2 / 48 -> 7px on 64), no chamfer and no hairline behind them
     @if $theme-light {
       .module-avatar--with-image::before {
@@ -5653,7 +5650,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
   }
 }
 
-// ---- Secret Group overlay (Figma 73:4300 contacts / 421:2 empty), left pane 337.5 -> 450px ----
+// ---- Secret Group overlay, left pane 337.5 -> 450px ----
 // Inter 22 title 34px from the top, 25px side inset; mono 18 #acacac labels; 400x80 #111 / #444
 // name field (uppercase mono 18 #737373 placeholder, 16px in); 400x60 search (20px icon, 12px gap);
 // contact rows 60px on an 86px pitch - 60px #1a1a1a initials avatar, Inter SemiBold 16 name, green
@@ -5665,7 +5662,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
   flex-direction: column;
   height: 100%;
   // keeps the pane's own width (25vw, max 420px) so it doesn't jump against the chat list;
-  // only the 15px base padding goes - the sections carry their own Figma insets
+  // only the 15px base padding goes - the sections carry their own insets
   padding: 0;
 
   .secret-group-overlay__body {
@@ -5772,7 +5769,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
   .bchat-member-item__avatar {
     margin: 0;
 
-    // Figma 5296:3625: 45 -> 60px tile; the initials tile carries its own inline 48px size
+    // 45 -> 60px tile; the initials tile carries its own inline 48px size
     .module-avatar,
     .initials-avatar {
       width: 60px !important;
@@ -5783,14 +5780,14 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
     }
   }
   .bchat-member-item__name {
-    // Figma: 12 -> 16px between the avatar and the name (the flex gap); no extra margin
+    // 12 -> 16px between the avatar and the name (the flex gap); no extra margin
     margin-inline-start: 0;
     font-family: $dark-font-ui !important;
     font-size: 16px;
     font-weight: 600;
     color: c(#ebebeb, t);
   }
-  // Figma "Fairytale" 14 -> 19px outline crown: #ffa200, white #b87500
+  // > 19px outline crown: #ffa200, white #b87500
   .bchat-member-item__crown {
     display: flex;
     align-items: center;
@@ -5814,7 +5811,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
     gap: 26px;
     min-height: 220px;
   }
-  // the "No contacts Yet!" picture (Figma 5808:4030 / 5296:3794): 200x81.45 -> 267x109. Cards
+  // the "No contacts Yet!" picture: 200x81.45 -> 267x109. Cards
   // #f0f0f0 on #d0d0d0 (dark #0b0b0a on #444), avatars #fff (#222), bars #ebebeb (#222), dots and
   // crosses #c4c4c4 (#444 / #333); the back card's corner fades under #f0f0f0 (#0b0b0b) @ 70%
   .secret-group-overlay__empty-art {
@@ -5852,7 +5849,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
       font-size: 22px;
       font-weight: 600;
     }
-    // white (Figma 5808:3767): #e8e8e8 plate, #8d8d8d label
+    // white: #e8e8e8 plate, #8d8d8d label
     .bchat-button.disabled {
       background: if($theme-light, #e8e8e8, c(#1a1a1a, f)) !important;
       color: if($theme-light, #8d8d8d, c(#666, t)) !important;
@@ -5861,7 +5858,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
   }
 }
 
-// main view while the Secret Group overlay is open (Figma 73:4300): 600x468 -> 800px lock
+// main view while the Secret Group overlay is open: 600x468 -> 800px lock
 // illustration (vector redraw, images/dark-theme/secret-group.svg), then the description
 // (mono 16.5 -> 22/30 #acacac, 800px wide, left aligned) 13px below
 #{$dark} .conversation.placeholder .empty-chat.empty-chat--secret {
@@ -5880,7 +5877,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
   }
 }
 
-// main view while the Social Group overlay is open (Figma 4:839): 820x433 -> 1093px illustration
+// main view while the Social Group overlay is open: 820x433 -> 1093px illustration
 // (vector redraw of the raster in images/dark-theme/social-group.svg), 27 -> 36px gap, then the
 // description (mono 16.5 -> 22/30, #8d8d8d) with "Social groups" in #ebebeb, 1037px wide
 #{$dark} .conversation.placeholder .empty-chat.empty-chat--social {
@@ -5902,7 +5899,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
 }
 
 // =================================================================================================
-// Message requests (Figma 1:37618 "5 s"): request rows with Decline / Accept, Clear all
+// Message requests: request rows with Decline / Accept, Clear all
 // =================================================================================================
 // rows 1007x67.5 -> 90px, 9 -> 12px apart, #111@20% with the glass edge (like the Notifications
 // boxes); 31.5 -> 42px #111 / #444@50% initials avatar 25px in, Inter Regular 15 -> 20 name 33px
@@ -5961,7 +5958,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
     color: c(#ff3e3e, t);
   }
 }
-// Blocked Contacts (Figma 1:36933 "5 s"): same rows as Message Requests - 90px #111@20% glass
+// Blocked Contacts: same rows as Message Requests - 90px #111@20% glass
 // rows 12px apart, 42px initials avatar 25px in, Inter Regular 20 name 33px after it - with one
 // 128x56 Unblock (#290f0f on a #ff3e3e hairline, red Roboto Mono SemiBold 22) 37px from the end
 #{$dark} .blocked-list {
@@ -5979,9 +5976,9 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
   min-height: 90px;
   margin: 0 0 12px;
   padding: 0 37px 0 25px;
-  // white: the half-white plate (Figma 5808:17823 #ffffff @ 50%)
+  // white: the half-white plate
   background: if($theme-light, #ffffff80, c(rgba(17, 17, 17, 0.2), f));
-  // white: the plate has no line of its own (Figma 5808:17823 - only the glass)
+  // white: the plate has no line of its own
   border: 1px solid;
   border-color: if($theme-light, transparent, #1a1a1a #1f1f1f #282828 #303030);
   border-radius: 0;
@@ -5996,7 +5993,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
     align-items: center;
     gap: 33px;
   }
-  // Figma 5808:17820 / 5296:16916: the 31.5 -> 42px avatar 25px in and centred in the 90px row, the
+  // the 31.5 -> 42px avatar 25px in and centred in the 90px row, the
   // name 100px in (33px after it), centred on the same line. The initials tile is drawn at the
   // avatar's own 48px (inline size) - held to 42px here, or it spilled past the box and pushed the
   // name 15px further right and off the avatar's middle.
@@ -6042,7 +6039,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
     letter-spacing: 0;
 
     // the hairline is the button's own fill showing around the ::before plate: the design's 0.375px
-    // (Figma 5808:17834 / 5296 "Rectangle 28") - lighter than a full 0.5px line
+    // lighter than a full 0.5px line
     &::before {
       inset: 0.375px;
       background-color: c(#290f0f, f);
@@ -6050,7 +6047,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
   }
 }
 
-// Blocked Contacts selection mode (Figma 5296:17074): Check All icon top-end of the header, an
+// Blocked Contacts selection mode: Check All icon top-end of the header, an
 // 18 / 21px square checkbox 32px from each row's end, and a 202.5x46.5 -> 270x62 light "Unblock
 // Selected" button (Roboto Mono SemiBold 16.5 -> 22 #0b0b0b, 19px cuts) 28.5 -> 38px under the list
 #{$dark} .bchat-settings-header-selectionBox .bchat-icon-button {
@@ -6084,7 +6081,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
   }
 }
 
-// Clear all (Figma 5296:33743 / 33740): 178.5x46.5 -> 238x62 danger button - #290f0f fill on a
+// Clear all: 178.5x46.5 -> 238x62 danger button - #290f0f fill on a
 // #ff3e3e hairline, "CLEAR ALL" Roboto Mono SemiBold 15 -> 20 #ff3e3e, centred 28.5 -> 38px under the
 // list; hover fills it #ff3e3e with an #ebebeb label
 // Message Requests in the left pane: the list fills the pane and Clear All sits at the bottom,
@@ -6142,11 +6139,10 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
 }
 
 // =================================================================================================
-// Replies: quoted message inside a bubble (Figma 1:12127) and the reply preview in the composer
-// (Figma 1:10886)
+// Replies: quoted message inside a bubble and the reply preview in the composer
 // =================================================================================================
-// Figma 1:12127 "replied messages" (Group 3472): the quote sits 18px in from the bubble's sides and
-// 16px from its top (13.5 / 11.7 in Figma), 14px above the reply text. 534x60 -> 80px #0b0b0b box
+// (Group 3472): the quote sits 18px in from the bubble's sides and
+// 16px from its top, 14px above the reply text. 534x60 -> 80px #0b0b0b box
 // on a 1px line (#006c1d in a sent bubble, #333 in a received one) with a 3.8 -> 5px leading bar
 // flush to its edge; author Inter SemiBold 12 -> 16 and text Inter Light 12 -> 16, both #acacac,
 // 23px in from the box edge.
@@ -6218,7 +6214,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
     }
   }
 }
-// Reply Contact (Figma 6262:1720 dark / 6262:2785 white): a shared contact sent as a reply to a
+// Reply Contact: a shared contact sent as a reply to a
 // shared contact. The quote is a 258x40 -> 344x53 strip as wide as the contact card under it (16px
 // from the bubble's top, 13px above the card), with a 4 -> 5px bar: dark #0b0b0b on a #333 line with
 // a #333 bar in both directions; white #ebebeb on #bfbfbf with a #bfbfbf bar when received, #f0f0f0
@@ -6301,7 +6297,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
 #{$dark} .group-invitation.invitation-outgoing:has(> .view-Contact) .module-quote__primary {
   align-items: flex-end;
 }
-// several contacts in one card (Figma 6262:2785 / 6262:1720): the 10 -> 14px person outline, 12px,
+// several contacts in one card: the 10 -> 14px person outline, 12px,
 // then "Liya and 2 others" in Inter SemiBold 10.5 -> 14 #acacac (white #555); the card's bar is
 // #8d8d8d on a received white card
 #{$dark} .group-invitation:has(> .view-Contact) .group-name--several {
@@ -6343,7 +6339,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
     margin-inline-end: 16px;
     background: c(#333, f);
   }
-  // replying with a link (Figma 5296:6088 / white 5808:6249): a 37.5 -> 50px #222 square 12.7 -> 17px
+  // replying with a link: a 37.5 -> 50px #222 square 12.7 -> 17px
   // after the bar, the 15 -> 20px chain #acacac centred in it, the text 12 -> 16px after it
   .reply-preview__link-tile {
     display: flex;
@@ -6361,7 +6357,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
     font-family: $dark-font-data !important;
     color: c(#acacac, t);
   }
-  // group chats (Figma 5296:5876): sender Inter SemiBold 12 -> 16 over the text, Roboto Mono
+  // group chats: sender Inter SemiBold 12 -> 16 over the text, Roboto Mono
   // 10.5 -> 14, both #acacac, 14px in from the bar and 14px from the card's top and bottom
   .reply-preview__body {
     display: flex;
@@ -6402,7 +6398,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
   }
 }
 
-// Replies to a code message (Figma "Reply Code type message": dark 6731:1411, white 6731:5536). The
+// Replies to a code message. The
 // code shows in place of the text: its first two lines (Roboto Mono 11 -> 14.67, numbers 10 -> 13.33,
 // 17 -> 22.67px apart), a 12x9 -> 16x12 "</>" + "CODE" chip (Roboto Mono SemiBold 9 -> 12, 0.6 ->
 // 0.8px apart) and "+N more lines" (9 -> 12).
@@ -6449,12 +6445,12 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
   white-space: nowrap;
 }
 
-// in a bubble (Figma 6731:5862 sent, 6731:6183 received): 454x91 -> 605x121, a 2.25 -> 3px bar, the
+// in a bubble: 454x91 -> 605x121, a 2.25 -> 3px bar, the
 // sender (Inter SemiBold 11 -> 14.67) and the chip on a 26 -> 34.67px row over a 0.75 -> 1px rule.
 // Sent: #fff on #bfe0c6, rule #dcefe0, numbers #8cc59a, code #0b6b1e, chip #078720 (dark #07120a on
 // #1d4a27, #1a3a21, #3e6b4a, #d4f5dd, #7fa98a). Received: #f7f7f7 on #ddd, rule #ebebeb, numbers
 // #b0b0b0, code #222, chip #737373 (dark #0b0b0b on #333, #222, #4d4d4d, #d8d8d8, #8d8d8d); its line
-// goes green when hovered (Figma "Jump to message").
+// goes green when hovered.
 #{$dark} .module-quote.module-quote--code {
   --qc-bg: #{if($theme-light, #f7f7f7, #0b0b0b)};
   --qc-line: #{if($theme-light, #ddd, #333)};
@@ -6533,7 +6529,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
   }
 }
 
-// the message box's reply preview (Figma 6731:5576): 862.5x86 -> 1150x115, #f0f0f0 (dark #0b0b0b)
+// the message box's reply preview: 862.5x86 -> 1150x115, #f0f0f0 (dark #0b0b0b)
 // with a 3 -> 4px green bar; "Replying to" Roboto Mono 10 -> 13.33 #737373 (#8d8d8d) 6 -> 8px before
 // the sender, Inter SemiBold 12 -> 16 #555 (#acacac); the code in a 50 -> 66.67px #f7f7f7 box on a
 // #ddd line (#0b0b0b on #2a2a2a), numbers #b0b0b0 (#4d4d4d), code #222 (#d8d8d8), the chip and
@@ -6604,7 +6600,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
 }
 
 // =================================================================================================
-// Reactions (Figma 71:4700): square chips under the bubble, flat "who reacted" tooltip, and the
+// Reactions: square chips under the bubble, flat "who reacted" tooltip, and the
 // reactors sheet sliding up over the conversation
 // =================================================================================================
 #{$dark} .emoji-reacts {
@@ -6637,7 +6633,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
     display: none;
   }
 }
-// Reactors sheet (Figma 5296:43696, "27"): 1023.75 x 307.5 -> full width x 410 glass sheet on a #444
+// Reactors sheet: 1023.75 x 307.5 -> full width x 410 glass sheet on a #444
 // hairline; a 57 -> 76px tab row ("All 22" chip + emoji / count tabs, the current one chipped) over
 // a #444 rule; 46.5 -> 62px rows - 38px avatar, Roboto Mono 20 name ("You" Inter Bold), 24px emoji
 // and, on your own reaction, a 102x26 chamfered "Remove" chip 20px after it; square close top-end.
@@ -6744,7 +6740,7 @@ $dark-cut-react-remove: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8p
       height: 38px !important;
     }
   }
-  // 24px between the avatar and the name (Figma 18): the SpacerSM between them
+  // 24px between the avatar and the name: the SpacerSM between them
   .react-list__row > div:first-child > :nth-child(2) {
     flex: 0 0 24px;
     width: 24px !important;
@@ -6776,7 +6772,7 @@ $dark-cut-react-remove: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8p
     height: 26px;
     margin-inline-start: 20px;
     padding: 0 14px 0 18px;
-    // white (Figma 5808:41346): #ebebeb chip on a faint #727272 @ 35% line, #555 label and bin
+    // white: #ebebeb chip on a faint #727272 @ 35% line, #555 label and bin
     background: if($theme-light, rgba(114, 114, 114, 0.35), c(#8d8d8d, f));
     border: 0;
     clip-path: $dark-cut-react-remove;
@@ -6807,7 +6803,7 @@ $dark-cut-react-remove: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8p
 }
 
 // =================================================================================================
-// Appearance: theme cards (Figma 26:7734 "FIG. M")
+// Appearance: theme cards
 // =================================================================================================
 #{$dark} .theme-picker {
   padding: 26px 0;
@@ -6891,8 +6887,7 @@ $dark-cut-react-remove: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8p
 }
 
 // =================================================================================================
-// BNS (dark): profile popup 1:51366 / 1:52755 / 1:51850, Link BNS 1:53219 / 1:53658 / 1:54097,
-// About BNS 1:52332, BNS Linked Successfully 1:61315. Figma values / 0.75.
+// BNS: profile popup, Link BNS, About BNS, BNS Linked Successfully.
 // =================================================================================================
 $dark-cut-14: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
 $dark-cut-id-tabs: polygon(0 0, calc(100% - 19px) 0, 100% 19px, 100% 100%, 21px 100%, 0 calc(100% - 21px));
@@ -6911,8 +6906,8 @@ $dark-cut-id-tabs: polygon(0 0, calc(100% - 19px) 0, 100% 19px, 100% 100%, 21px 
   display: none !important;
 }
 
-// square close (Figma "Rectangle 913" 21px, #EBEBEB 80%, dark X; white 5808:25680: #222 @ 80% on a
-// 0.33 -> 0.5px #c4c4c4 line, white X), its top-end corner cut
+// square close (#EBEBEB 80%, dark X; white: #222 @ 80% on a 0.33 -> 0.5px #c4c4c4 line, white
+// X), its top-end corner cut
 #{$dark} .close-square,
 #{$dark} .edit-profile-dialog .profileClose {
   position: absolute;
@@ -7035,13 +7030,13 @@ $dark-cut-id-tabs: polygon(0 0, calc(100% - 19px) 0, 100% 19px, 100% 100%, 21px 
     height: 0;
   }
 
-  // avatar centred, image / remove buttons to its right (Figma 27px squares, 8px off the avatar)
+  // avatar centred, image / remove buttons to its right
   .avatar-center {
     display: flex;
     justify-content: center;
     margin: 0 !important;
   }
-  // Figma 5296:24786: 75 -> 100px avatar tile centred on the card (initials Inter SemiBold
+  // 75 -> 100px avatar tile centred on the card (initials Inter SemiBold
   // 26.25 -> 35); the 27 -> 36px image / remove squares hang 10px off its right edge, centred on it
   .avatar-center-inner {
     position: relative;
@@ -7083,7 +7078,7 @@ $dark-cut-id-tabs: polygon(0 0, calc(100% - 19px) 0, 100% 19px, 100% 100%, 21px 
   }
 
   // name + green pencil, or the inline name field while editing
-  // Figma 5296:24775: Inter SemiBold 15 -> 20 name 14px under the avatar, the 13.7 -> 18px green
+  // Inter SemiBold 15 -> 20 name 14px under the avatar, the 13.7 -> 18px green
   // pencil 7px after it; the pair centred on the card
   .profile-name-uneditable {
     display: flex;
@@ -7104,7 +7099,7 @@ $dark-cut-id-tabs: polygon(0 0, calc(100% - 19px) 0, 100% 19px, 100% 100%, 21px 
       color: c(#ebebeb, t);
     }
   }
-  // edit state (Figma 1:52755): one 118.5x30 -> 158x40 field (#111 on #444, Inter SemiBold 18)
+  // edit state: one 118.5x30 -> 158x40 field (#111 on #444, Inter SemiBold 18)
   // with the green tick 10px after it; field + tick centred under the avatar
   .profile-name {
     display: flex;
@@ -7113,7 +7108,7 @@ $dark-cut-id-tabs: polygon(0 0, calc(100% - 19px) 0, 100% 19px, 100% 100%, 21px 
     gap: 10px;
     // clears the verified rosette that hangs ~11px below the avatar
     margin-top: 22px;
-    // Figma: 12 -> 16px from the field to Link your BNS (the wrapper below adds 21px)
+    // 12 -> 16px from the field to Link your BNS (the wrapper below adds 21px)
     margin-bottom: -5px;
     margin-left: 12px;
 
@@ -7366,7 +7361,7 @@ $dark-cut-id-tabs: polygon(0 0, calc(100% - 19px) 0, 100% 19px, 100% 100%, 21px 
   .bchat-modal {
     padding: 29px 27px 27px;
   }
-  // no Cancel footer while linking (Figma has only the close square)
+  // no Cancel footer while linking
   &:not(.bns-link-dialog--success) .bchat-modal-footer {
     display: none;
   }
@@ -7514,7 +7509,7 @@ $dark-cut-id-tabs: polygon(0 0, calc(100% - 19px) 0, 100% 19px, 100% 100%, 21px 
   > div:not(.id_wrapper):not(.label_input):not(.inputBox-wrapper):not(.divided-btn-wrapper) {
   display: none;
 }
-// success (Figma 5296:30719, 273x199.5 -> 364 wide): glass card, 44 -> 59px green badge, Inter 22
+// success: glass card, 44 -> 59px green badge, Inter 22
 // title, 108x41 -> 144x55 white Ok with 13.5 -> 18px cuts
 #{$dark} .card-dialog.bns-link-dialog--success {
   .bchat-modal {
@@ -7593,7 +7588,7 @@ $dark-cut-id-tabs: polygon(0 0, calc(100% - 19px) 0, 100% 19px, 100% 100%, 21px 
   article {
     padding: 0;
   }
-  // suggestion 9037:52878 (smaller body): headings Inter SemiBold 12 -> 16, body Roboto Mono
+  // headings Inter SemiBold 12 -> 16, body Roboto Mono
   // 12 -> 16 on an 18 -> 24px line, one blank line (24px) between paragraphs
   .about-bns-header {
     margin: 0;
@@ -7633,7 +7628,7 @@ $dark-cut-id-tabs: polygon(0 0, calc(100% - 19px) 0, 100% 19px, 100% 100%, 21px 
   }
 }
 
-// Community Guidelines (Figma 1:43583) reuses the About BNS card; body is mono 20/32 with green links.
+// Community Guidelines reuses the About BNS card; body is mono 20/32 with green links.
 #{$dark} .card-dialog.community-guidelines-dialog {
   article > div {
     margin: 0;
@@ -7707,9 +7702,7 @@ $dark-cut-id-tabs: polygon(0 0, calc(100% - 19px) 0, 100% 19px, 100% 100%, 21px 
 }
 
 // =================================================================================================
-// Calls in the conversation (Figma "Chat_new" - compact card 5296:36349 voice, 5296:36718 voice
-// with our camera, 5296:34919 video; expanded 5296:35622 voice, 5296:35359 our camera, 5296:34235 /
-// 5296:34572 landscape / portrait video, 5296:36005 video with our camera off). Figma px / 0.75:
+// Calls in the conversation (compact and expanded card; voice, video, our camera on / off):
 // a #0b0b0b@75% glass card on a #222 line; chamfered 64px control squares (#222@50% on a #444
 // line, round device-menu badge), red hang-up square; Inter names, Roboto Mono timer.
 // =================================================================================================
@@ -7807,7 +7800,7 @@ $dark-cut-call: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
   }
 }
 
-// A participant's microphone off (Figma 5296:36254 "mic cut", white 5808:36906): a 25.5 -> 34px
+// A participant's microphone off: a 25.5 -> 34px
 // #333 square (white #e1e1e1) with the 13.5 -> 18px crossed-out microphone #ebebeb (white #222) at
 // the top-start corner of their tile - 8px into the avatar, or into the camera picture
 #{$dark} .call-card__avatar {
@@ -7844,7 +7837,7 @@ $dark-cut-call: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
   top: 12px;
   inset-inline-start: 12px;
 }
-// the 171x240 tile card (expanded, our camera off - the Figma tile): at the card's corner, 16px
+// the 171x240 tile card: at the card's corner, 16px
 // down and 24px in
 #{$dark} .call-card--expanded:not(.call-card--local-video) .call-card__self {
   .call-card__avatar {
@@ -8171,7 +8164,7 @@ $dark-cut-call: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
     fill: c(#ebebeb, t);
   }
 }
-// device-menu badge (Figma Group 3818: 18 -> 24px solid #222 disc, 2px past the bottom-end corner)
+// device-menu badge
 #{$dark} .call-toggle__arrow {
   top: auto;
   bottom: -2px;
@@ -8194,7 +8187,7 @@ $dark-cut-call: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
   }
 }
 
-// hang-up (Figma "call cut" square: #290f0f on a red line)
+// hang-up
 #{$dark} .call-hangup {
   position: relative;
   isolation: isolate;
@@ -8228,8 +8221,8 @@ $dark-cut-call: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
 }
 
 // =================================================================================================
-// Empty states from the screens: Message Requests (Figma 1:37839, 600x400 box artwork + mono line)
-// and Blocked Contacts (1:37354, 150px warning glyph + mono line). Roboto Mono 18 #8D8D8D -> 24px.
+// Empty states from the screens: Message Requests
+// and Blocked Contacts. Roboto Mono 18 #8D8D8D -> 24px.
 // =================================================================================================
 .empty-glyph {
   display: none;
@@ -8285,16 +8278,16 @@ $dark-cut-call: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
   .empty-glyph {
     display: block;
     line-height: 0;
-    // the glyph's art ends ~20% above its box, so the line tucks up under it (Figma 147/150)
+    // the glyph's art ends ~20% above its box, so the line tucks up under it
     margin-bottom: -4px;
   }
 }
 
 
 // =================================================================================================
-// Confirm card: clear data / delete account (Figma 71:15512 "clear_data" on the password gate,
-// 1:28188 "Clear all data" and 1:29337 "Delete entire account" over the app). ConfirmCard.tsx.
-// Figma 435x206 card, 44px icon well, 188x47 buttons -> / 0.75.
+// Confirm card: clear data / delete account (on the password gate,
+// "Clear all data" and "Delete entire account" over the app). ConfirmCard.tsx.
+// x206 card, 44px icon well, 188x47 buttons -> / 0.75.
 // =================================================================================================
 .confirm-card {
   display: none;
@@ -8401,7 +8394,7 @@ $dark-cut-call: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
     background: c(rgba(0, 0, 0, 0.6), f);
   }
 }
-// Settings -> Clear Data choice (Figma 1:38280 / 1:38518): 576x229 -> 768px card; the two
+// Settings -> Clear Data choice: 576x229 -> 768px card; the two
 // 207x46.5 -> 276x62 buttons start under the text, both neutral (#111 on #737373); the hovered one
 // turns red with a red dot in a dark circle.
 #{$dark} .confirm-card--choice {
@@ -8476,7 +8469,7 @@ $dark-cut-call: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
 #{$dark} .bchat-confirm-wrapper > .confirm-card {
   margin: auto;
 }
-// on the gate the Cancel plate is the raised grey (Figma #1a1a1a)
+// on the gate the Cancel plate is the raised grey
 #{$dark} .confirm-card--gate .confirm-card__actions .bchat-button.secondary {
   &::before {
     background-color: $dark-raised;
@@ -8488,8 +8481,8 @@ $dark-cut-call: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
 
 // =================================================================================================
 // Settings pickers: Chat Font Size trigger + the shared radio picker (BchatSettingMiniModal, used by
-// Font Size / Zoom / Hops). Figma 1:34208 "Font Size" (434x285 card, 402x164 list, 378x47 rows,
-// 188x47 buttons) and the 120x42 "Small ⌄" box on 1:31639 -> / 0.75.
+// Font Size / Zoom / Hops). (434x285 card, 402x164 list, 378x47 rows,
+// 188x47 buttons) and the 120x42 "Small ⌄" box -> / 0.75.
 // =================================================================================================
 #{$dark} .bchat-settings-item-font-Change,
 #{$dark} .bchat-settings-item__dropdownValue {
@@ -8521,7 +8514,7 @@ $dark-cut-call: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
   white-space: nowrap;
 }
 
-// Popup buttons (Figma "Rectangle 28", 188x47 with 14.25 cuts -> 251x63, 19px cuts).
+// Popup buttons.
 // Font Size list box (402x164, cuts 17x18 top-end / 14 bottom-start) and picked row (378x47,
 // cuts 12.6 / 11.5) -> / 0.75.
 $dark-cut-picker-box: polygon(0 0, calc(100% - 22px) 0, 100% 24px, 100% 100%, 19px 100%, 0 calc(100% - 19px));
@@ -8537,7 +8530,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   }
 }
 
-// Figma 1:34208: card 434x285 -> 579x380; list inset 16 (21px), title 19 (25px), buttons 20 (27px).
+// card 434x285 -> 579x380; list inset 16 (21px), title 19 (25px), buttons 20 (27px).
 #{$dark} .option-picker {
   position: relative;
   width: 579px;
@@ -8604,7 +8597,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
     &:hover::before {
       background-color: c(#161616, f);
     }
-    // picked row: green line (0.375 in Figma, so a softened 1px) around the #111 plate
+    // picked row: green line around the #111 plate
     &.is-selected {
       background-color: c(rgba(0, 188, 51, 0.7), f);
     }
@@ -8632,7 +8625,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   }
   // option note (Hops): only the selected option's note shows; all share one grid cell so the
   // card keeps the height of the longest note
-  // Figma 5296:54122: 18px "Info 3" icon, 18 gap, note text beside it, vertically centred
+  // 18px "Info 3" icon, 18 gap, note text beside it, vertically centred
   &__note {
     display: flex;
     align-items: center;
@@ -8699,7 +8692,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   }
 }
 
-// Radio (Figma "Frame 17/18"): 10px ring, grey 0.75px off; green 1.125px ring + 6px dot on.
+// Radio: 10px ring, grey 0.75px off; green 1.125px ring + 6px dot on.
 #{$dark} .radio-dot {
   position: relative;
   flex: 0 0 20px;
@@ -8731,8 +8724,8 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
 // Card dialogs: every confirm-style popup (BchatConfirm - delete message, trust sender, clear chat,
 // unblock, permissions, save/delete media, seed warning, call permission, link previews, voice /
 // video calls, remove users ...) plus Change group name, Nickname, Leave group and Password.
-// Marked with `card-dialog` on the dialog root. Figma 1:20162 "Clear Chat", 1:39199 "Enable Link
-// Previews", 1:25893 "Warning", 1:63151 "Change group name", 1:12537 "Delete message?": 435px
+// Marked with `card-dialog` on the dialog root. "Enable Link Previews", "Warning", "Change group
+// name", "Delete message?": 435px
 // card, 44px icon well, Inter 16.5 title, Roboto Mono 13.5 message, 188x47 buttons -> / 0.75.
 // =================================================================================================
 #{$dark} .card-dialog {
@@ -8811,7 +8804,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   }
 
   // Cancel (outlined grey) + action button side by side, full width of the card. Equal widths,
-  // except a label too long for half the card ("Delete for everyone" - Figma 5296:7743, 221.75 vs
+  // except a label too long for half the card ("Delete for everyone" - 221.75 vs
   // 187.5) keeps its own width on one line and the other button takes what is left.
   .bchat-modal-footer {
     display: grid;
@@ -8878,7 +8871,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
     }
   }
 
-  // Text fields (Figma 1:63151): 80px box, #111 fill, #444 line, mono 18px, clear icon inside.
+  // Text fields: 80px box, #111 fill, #444 line, mono 18px, clear icon inside.
   .groupNameBox,
   .input-wrapper {
     width: 100%;
@@ -8937,7 +8930,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
     }
   }
 }
-// White popups (Figma 6512:1777 "Group Invitation Failed"): white glass card with a #e6e6e6 line,
+// White popups: white glass card with a #e6e6e6 line,
 // Cancel #e8e8e8 with a #ddd line, the action button #0b0b0b with #ebebeb text
 @if $theme-light {
   #{$dark} .card-dialog {
@@ -8973,7 +8966,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
     }
   }
 }
-// Call Missed popup message (Figma 5296:13196): caller's name green, the permission name and
+// Call Missed popup message: caller's name green, the permission name and
 // "Privacy Settings" in Inter SemiBold #ebebeb
 #{$dark} .card-dialog .missed-call__name {
   color: c(#00bd40, t);
@@ -8984,7 +8977,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   color: c(#ebebeb, t);
 }
 
-// ---- Set Password prompt before the Recovery Phrase (Figma 1:38756): card family, lock icon,
+// ---- Set Password prompt before the Recovery Phrase: card family, lock icon,
 // grey message with the settings path in white ----
 #{$dark} .set-password-access {
   .bchat-modal-setPasswordAccess {
@@ -9019,7 +9012,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   }
 }
 
-// ---- Set / Change / Remove password form (BchatPasswordDialog, Figma 1:73437 "Change Password"):
+// ---- Set / Change / Remove password form:
 // 494px card -> 659, bold title, 80px fields 11px apart with the eye inside, two 251px buttons
 // centred (not stretched) ----
 #{$dark} .card-dialog--form {
@@ -9088,7 +9081,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   }
 }
 
-// ---- Set password (BchatPasswordDialog 'set', Figma 1:34843 "2 s"): 493.5x364.5 -> 658px card,
+// ---- Set password: 493.5x364.5 -> 658px card,
 // Inter Regular 22 title 35px in, dark 32px close square (#222@50% / #444, #acacac X) 20px from the
 // top / 19px from the end, 80px fields 30px in and 11px apart with mixed-case mono 18 #8d8d8d
 // placeholders and the eye 25px from the end, one centred 250x62 Save 40px below ----
@@ -9109,7 +9102,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
     font-weight: 400;
     line-height: 27px;
   }
-  // the base form has 10 / 15px margins; Figma: title -> first field 31px, last field -> Save 40px
+  // the base form has 10 / 15px margins; title -> first field 31px, last field -> Save 40px
   .bchat-modal-setPassword {
     margin: 0;
   }
@@ -9137,7 +9130,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
     }
   }
 }
-// ---- Change group name (UpdateGroupNameDialog, Figma 1:63151 / 109:9107): 435x206 -> 580px card,
+// ---- Change group name: 435x206 -> 580px card,
 // Inter 16.5 -> 22 title 29px in, one 80px #111/#444 field 20px under it with the square clear icon
 // 19px from its end, then Cancel + Ok (250x62, 15px apart) 31px below, left-aligned with the field ----
 #{$dark} .card-dialog.card-dialog--rename {
@@ -9193,12 +9186,12 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   @include dark-corner-button(c(rgba(34, 34, 34, 0.5), f), c(#444, s), 1px, c(#333, f), 5.2px, 4.8px);
 }
 
-// ---- Settings > Hops (Figma 324:4824 "3 hops", 324:4968 "1 hop", 324:5105 "no hops") ----
+// ---- Settings > Hops ----
 // The card (755 -> 1007px, #0b0b0b@75% on a #222 line) sits centred in the page below the header,
-// a little above the middle (Figma ~38 -> 50px). 53px side padding, mono 20/34 #acacac description,
+// a little above the middle. 53px side padding, mono 20/34 #acacac description,
 // then a #111 / #222 path box 38px below it: dots 16px (the entry node 20px with a soft glow) 45px
 // in, joined by a 1px #737373 line; labels 24px after the dot, Inter 20 role + mono 16 location,
-// 62px between rows (Figma 46.5). The loading gif is centred in the same area.
+// 62px between rows. The loading gif is centred in the same area.
 #{$dark} .hops-page,
 #{$dark} .bchat-settings-list > .bchat-loader {
   display: flex;
@@ -9272,7 +9265,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
 #{$dark} .hops-path__row--destination .hops-path__dot {
   background: c(#00bc33, f);
 }
-// Figma draws the entry node a size up (15 vs 12) with a drop shadow
+// draws the entry node a size up (15 vs 12) with a drop shadow
 #{$dark} .hops-path__row--entry .hops-path__dot {
   flex-basis: 20px;
   width: 20px;
@@ -9294,7 +9287,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   color: c(#ebebeb, t);
 }
 
-// ---- Recovery Phrase password lock (PasswordLock, Figma 1:32666 "1 s"): 435x277 -> 580x369 card
+// ---- Recovery Phrase password lock: 435x277 -> 580x369 card
 // (#0b0b0b@75%, #222 line) centred in the page; 58px green lock 26px from the top, Inter 22 title
 // 21px below, a 526x80 #111 / #444 field (uppercase mono 18 #737373 placeholder, 25px in) 32px
 // below that, then Cancel / Continue (250x62, 16px apart) 33px below; 27 / 30px card padding ----
@@ -9366,7 +9359,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   }
 }
 
-// ---- Recovery Phrase (BchatSeedModal, Figma 1:32965 "1 s"): 451.5x404 -> 602px card centred in the
+// ---- Recovery Phrase: 451.5x404 -> 602px card centred in the
 // page (#0b0b0b@75%, #222 line); Inter 22 title 64px from the top, 77px two-colour icon 31px below,
 // 552px #111 / #444 seed box 37px below that (mono 18, centred, 459px text column), amber Inter
 // SemiBold 18 note 14px under it, then the 250x62 Copy button 25px below; 30px bottom padding ----
@@ -9421,7 +9414,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
     font-weight: 600;
     line-height: 24px;
     text-align: center;
-    // white (Figma 5808:15266): #ad7e0e
+    // white: #ad7e0e
     color: if($theme-light, #ad7e0e, c(#f0af13, t));
   }
   &__buttons {
@@ -9442,7 +9435,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   }
 }
 
-// ---- Seed warning before the Recovery Phrase (Figma 1:32394): 593x382 -> 791px card; amber warning
+// ---- Seed warning before the Recovery Phrase: 593x382 -> 791px card; amber warning
 // 59px 40px from the top, "Important" Inter 24 amber, Inter SemiBold 22 title, Roboto Mono Light
 // 22/30 body (670px column), one 242x60 "Yes, I'm Sure!" 31px below; 40px bottom padding ----
 #{$dark} .seed-warning-card {
@@ -9484,7 +9477,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
     line-height: 30px;
     color: c(#ebebeb, t);
   }
-  // one blank line (30px) between the warning and the question, as in Figma
+  // one blank line (30px) between the warning and the question, as in
   .seed-warning-card__body + .seed-warning-card__body {
     margin-top: 30px;
   }
@@ -9502,7 +9495,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   }
 }
 
-// ---- Right panel remove-members mode (Figma 1:62093): small cancel / confirm squares ----
+// ---- Right panel remove-members mode: small cancel / confirm squares ----
 #{$dark} .member-actions {
   gap: 8px;
 }
@@ -9530,7 +9523,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   }
 }
 
-// ---- Remove Moderators (Figma 71:7981): boxed member list, picked rows framed green ----
+// ---- Remove Moderators: boxed member list, picked rows framed green ----
 #{$dark} .card-dialog.moderators-dialog {
   .moderator-removeModeratorBox,
   .moderator-removeModeratorBox .innerBox,
@@ -9600,13 +9593,13 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
 }
 
 // =================================================================================================
-// Context menus (Figma 71:12824 message menu; applies to every contexify menu in dark):
+// Context menus:
 // 206px box -> 275, 36px rows -> 48, Roboto Mono 12 -> 16, 15px line icons -> 20, 16px gap.
 // =================================================================================================
 #{$dark} .contexify {
   min-width: 275px;
   padding: 12px;
-  // white (Figma 5808:40885): #fff @ 75% glass on a #e6e6e6 line
+  // white: #fff @ 75% glass on a #e6e6e6 line
   background-color: if($theme-light, rgba(255, 255, 255, 0.75), c(rgba(11, 11, 11, 0.92), f));
   border: 1px solid if($theme-light, #e6e6e6, c(#222, s));
   backdrop-filter: blur(6px);
@@ -9633,7 +9626,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   }
   .contexify_item:not(.contexify_item--disabled):focus > .contexify_itemContent,
   .contexify_item:not(.contexify_item--disabled):hover > .contexify_itemContent {
-    // white (Figma 5808:40887): #acacac @ 20% row, no outline
+    // white: #acacac @ 20% row, no outline
     background-color: if($theme-light, rgba(172, 172, 172, 0.2), c(rgba(17, 17, 17, 0.6), f)) !important;
     border-color: if($theme-light, transparent, c(#444, s));
     color: c(#ebebeb, t);
@@ -9651,10 +9644,10 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
 }
 
 // =================================================================================================
-// Message info (Figma 1:50390 / 1:50835): 435 -> 580 card, square close, preview bubble, Sent /
+// Message info: 435 -> 580 card, square close, preview bubble, Sent /
 // Receive box, From / To contact cards (#111 / #222, 38px avatar -> 51, mono id #ACACAC).
 // =================================================================================================
-// white, group chats (Figma 5808:24457 / 24847 "msg info"): the Sent / Receive and From / To boxes
+// white, group chats: the Sent / Receive and From / To boxes
 // are plain #fff on a #d0d0d0 line
 @if $theme-light {
   #{$dark} .card-dialog.message-info-dialog.message-info-dialog--group {
@@ -9684,7 +9677,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   .module-message-detail__info {
     margin-top: 6px;
     padding: 14px 21px;
-    // white (Figma 5808:50144 / 50153): #acacac @ 20% boxes on a #e6e6e6 @ 50% line
+    // white: #acacac @ 20% boxes on a #e6e6e6 @ 50% line
     background: if($theme-light, rgba(172, 172, 172, 0.2), c(#111, f));
     border: 1px solid if($theme-light, rgba(230, 230, 230, 0.5), c(#222, s));
     border-spacing: 0 10px;
@@ -9707,7 +9700,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
     gap: 21px;
     margin-bottom: 10px;
     padding: 16px 18px;
-    // white (Figma 5808:50144 / 50153): #acacac @ 20% boxes on a #e6e6e6 @ 50% line
+    // white: #acacac @ 20% boxes on a #e6e6e6 @ 50% line
     background: if($theme-light, rgba(172, 172, 172, 0.2), c(#111, f));
     border: 1px solid if($theme-light, rgba(230, 230, 230, 0.5), c(#222, s));
   }
@@ -9735,7 +9728,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   .module-message-detail__contact__status-icon {
     display: none;
   }
-  // Figma 5296:24280: the previewed bubble starts at the card's content edge (under the title)
+  // the previewed bubble starts at the card's content edge (under the title)
   // for sent and received messages alike; the (empty) 165px hover-action column a sent message
   // reserves in the chat would otherwise push it to the end.
   .message-content--detail {
@@ -9747,7 +9740,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
 }
 
 // =================================================================================================
-// Image viewer (Figma 1:49963): image in a #222-lined frame, square download / close above it,
+// Image viewer: image in a #222-lined frame, square download / close above it,
 // square prev (grey) / next (green) at the sides.
 // =================================================================================================
 #{$dark} .lightbox-frame {
@@ -9823,12 +9816,11 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
 
 // =================================================================================================
 // Search in the conversation, #111@50% on a #444 line, 10 -> 13px in from the sides:
-// - empty (Figma 5466:1796): 200x32 -> 267x43, the #737373 thin magnifier (14.5 -> 19px), 8 -> 11px
+// empty: 200x32 -> 267x43, the #737373 thin magnifier (14.5 -> 19px), 8 -> 11px
 //   to the "SEARCH" placeholder (Roboto Mono Light 12 -> 16 #737373 caps), the close x at the end
-// - typing (Figma 5466:1804): 250 -> 333px wide, Roboto Mono 12 -> 16 #ebebeb text; the down / up
+// typing: 250 -> 333px wide, Roboto Mono 12 -> 16 #ebebeb text; the down / up
 //   circle arrows 18.3 -> 24px, 11px apart (white when there is a match that way, #8d8d8d when
 //   not), then the thin #acacac close x (16 -> 21px) 11px after them.
-//   (Figma's 34.3 height there is only its auto layout hugging the arrows - the box keeps 43px)
 // =================================================================================================
 #{$dark} .conversation-search-toggle {
   display: flex;
@@ -9890,7 +9882,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   &__nav[aria-disabled='true'] {
     cursor: default;
   }
-  // the down / up arrows: a match that way white (white theme green #078720, Figma 5808:22296), none
+  // the down / up arrows: a match that way white, none
   // that way #8d8d8d (white #555)
   &__nav svg path {
     fill: if($theme-light, #078720, #ffffff);
@@ -9903,9 +9895,9 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   }
 }
 
-// ---- Staged attachment preview (StagedAttachmentPreview, Figma 1:49963 "image view") ----
+// ---- Staged attachment preview ----
 // Covers the message list while a staged image / video is open: the media in a glass card
-// (356.5 -> 475px wide in Figma, 7.5 -> 10px inset, #222 line), a 24 -> 32px close square 15 -> 20px
+// , a 24 -> 32px close square 15 -> 20px
 // above its top-right corner, and 39 -> 52px previous / next squares 30 -> 40px from the sides.
 // Available direction = green (#011701@50%, #00bc33), unavailable = grey (#222@50%, #444, #acacac).
 // No download square - the file is the user's own.
@@ -10006,7 +9998,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   display: none;
 }
 
-// ---- @mention list (MentionPlugin, Figma 71:12012) ----
+// ---- @mention list ----
 // 420 -> 560px glass card 5.25 -> 7px above the input box, left edges aligned. Rows 51 -> 68px
 // with a 37.5 -> 50px avatar 12 -> 16px in, Roboto Mono 12 -> 16 name 12 -> 16px after it and the
 // square checkbox at the end. A member already mentioned in the draft gets the #1a1a1a@20% plate
@@ -10033,7 +10025,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
     border-radius: 0;
   }
 
-  // white (Figma 5808:48733 / 48735): a #f0f0f0 @ 75% frame (#e6e6e6 line) holding the #fff @ 75%
+  // white: a #f0f0f0 @ 75% frame (#e6e6e6 line) holding the #fff @ 75%
   // list card (#e6e6e6 line) 6 -> 8px in; the rows run edge to edge inside that card
   @if $theme-light {
     padding: 12px 6px 12px 0;
@@ -10058,7 +10050,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   }
   &--selected,
   &--selected:hover {
-    // white (Figma 5808:48737): #acacac @ 20% plate on the green leading edge
+    // white: #acacac @ 20% plate on the green leading edge
     background: if($theme-light, rgba(172, 172, 172, 0.2), c(rgba(26, 26, 26, 0.2), f));
     border-left-color: c(#00bc33, s);
     box-shadow: inset 0 0 0 1px c(#222, s);
@@ -10111,7 +10103,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   }
 }
 
-// ---- Message hover actions position (Figma 71:4341) ----
+// ---- Message hover actions position ----
 // The react (smiley) and more (dots) squares sit 9 -> 12px beside the bubble, 5.7 -> 8px apart, and
 // are centred on the bubble itself. (Gap between the two widened to 14px on request.) The time / status line under the bubble (.msg-meta, 6px gap
 // + 16px line) is part of the same row, so the actions leave that 22px out of their centring.
@@ -10142,7 +10134,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   padding-inline-end: 12px;
 }
 
-// ---- Contact picker panel (Forward, Figma 71:13217) - rows / spacing pass ----
+// ---- Contact picker panel - rows / spacing pass ----
 // Rows run the full panel width (the base panel centres its children, which inset them), 64.5 -> 86px
 // plates 93.5px apart, a 44.3 -> 59px avatar 15 -> 20px in, text 12 -> 16px after it, the box
 // 21 -> 28px from the edge. Header bar 16px down, search 23px under it, first row 18px under that.
@@ -10175,7 +10167,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
     width: 100%;
     padding: 0;
   }
-  // View Contacts has no search box: the list starts 18px under the header bar (Figma 5296:48164),
+  // View Contacts has no search box: the list starts 18px under the header bar,
   // so the first row's hover plate doesn't touch it
   > .contact-list-header + div + .contact-list-inner-wrapper {
     margin-top: 18px;
@@ -10213,7 +10205,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   }
 }
 
-// ---- Reactions under the time (Figma 71:6232 / 71:6760) ----
+// ---- Reactions under the time ----
 // The base row is pulled up 15px to tuck under a rounded bubble, which puts it over the time line
 // in the dark layout. Here it sits 3 -> 4px below the time, starting at the bubble's edge.
 // Chips 25.5 -> 34px tall (34.5 -> 46 wide alone, 42 -> 56 with a count), 3.75 -> 5px apart,
@@ -10259,12 +10251,12 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   }
 }
 
-// ---- Start a New Chat (Figma 5296:28766) ----
-// "Let's Bchat" stays off until something is typed: #111 square, #696969 label (Figma 5296 frame).
+// ---- Start a New Chat ----
+// "Let's Bchat" stays off until something is typed: #111 square, #696969 label.
 #{$dark} .module-left-pane-overlay .bchatId_input_wrapper .bchat-button.disabled {
   opacity: 1;
   background-color: c(#111, f) !important;
-  // white (Figma 5808:30147): #8d8d8d label
+  // white: #8d8d8d label
   color: if($theme-light, #8d8d8d, c(#696969, t)) !important;
   cursor: default;
 
@@ -10273,7 +10265,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   }
 }
 
-// "Your ID" card avatar (Figma 5296:28862): a plain 63 -> 84px tile - #1a1a1a on the #444@50%
+// "Your ID" card avatar: a plain 63 -> 84px tile - #1a1a1a on the #444@50%
 // hairline, Inter SemiBold 21.75 -> 29 #8d8d8d initials - not the green "self" tile used in the rail;
 // the name follows 14.25 -> 19px after it.
 #{$dark} .module-left-pane-overlay .ourDetails_wrapper .avatar-Wrapper {
@@ -10367,12 +10359,12 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
 #{$dark} .left-pane-setting-section,
 #{$dark} .module-left-pane-overlay {
   min-width: 340px;
-  // Figma 5296:20241: the list column is 354.75 of 1440 -> ~24.6% of the window (was 26vw)
+  // the list column is 354.75 of 1440 -> ~24.6% of the window (was 26vw)
   width: 24.5vw;
   max-width: none;
 }
 
-// Rail hover label ("Settings", Figma 5368:1784): a glass chip 9px right of the rail, 11px below the
+// Rail hover label: a glass chip 9px right of the rail, 11px below the
 // button's top - #1A1A1A 20% over a blurred backdrop, Roboto Mono 18 #EBEBEB, 10 x 16px padding.
 // Fixed-positioned from ActionsPanel so the rail's overflow doesn't clip it.
 #{$dark} .nav-rail-tip {
@@ -10391,7 +10383,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   pointer-events: none;
 }
 
-// Share Contacts / Forward - empty list (Figma 5296:47210): grey list art (82.5 -> 110px wide, #111 tile,
+// Share Contacts / Forward - empty list: grey list art (82.5 -> 110px wide, #111 tile,
 // #666 lines) centred in the panel, "No Contact Found!" / "No contacts yet!" Inter SemiBold 12 -> 16
 // #666 23px under it.
 #{$dark} .contact-list .contact-list-empty {
@@ -10429,7 +10421,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   }
 }
 
-// ---- Share Contacts panel (Figma 5296:46776) - also the Forward panel, which shares the markup ----
+// ---- Share Contacts panel - also the Forward panel, which shares the markup ----
 // Header bar #1a1a1a 60% glass, "Share Contacts" Inter 15 -> 20; search box #1a1a1a 20% glass on a
 // #333 line, 18 -> 24px #acacac icon 21px in, "Search people" Roboto Mono 13.5 -> 18 #acacac (not
 // uppercase) 17px after it; picked rows #1a1a1a 20% glass with a 1.5 -> 2px green bar; "Send selected
@@ -10491,7 +10483,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   padding: 0 22px;
 }
 
-// Share Contacts / Forward panel background (Figma 5296:46776): the panel has no fill - the screen's
+// Share Contacts / Forward panel background: the panel has no fill - the screen's
 // background design (.inbox: dot grid + glow) shows through it under a 30% #0b0b0b tint, inside a
 // 1px #444 outline.
 #{$dark} .contact-list.contact-list {
@@ -10502,7 +10494,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
 }
 // While Share Contacts / Forward or the Profile / Group Info panel is open the conversation
 // (header, messages, composer) narrows to the space left of the panel instead of running
-// underneath it (Figma 5296:46953 / 5296:47226, 5296:1418) - the messages, the send / mic button
+// underneath it - the messages, the send / mic button
 // and the header icons all stay in view.
 #{$dark} .bchat-conversation:has(.profile-info .contact-list),
 #{$dark} .bchat-conversation:has(.profile-info .group-settings) {
@@ -10562,7 +10554,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   }
 }
 
-// ---- In-chat search: matched words (Figma 5466:1804) ----
+// ---- In-chat search: matched words ----
 // Each match in the message text gets a light #d9d9d9 box with dark #0b0b0b text. The ranges are
 // set by ConversationSearch through the CSS Custom Highlight API.
 #{$dark} ::highlight(chat-search) {
@@ -10570,7 +10562,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   color: c(#0b0b0b, t);
 }
 
-// Send (Figma 5296:20843): the paper plane at 25.5 -> 34px, centred on the 60px light square
+// Send: the paper plane at 25.5 -> 34px, centred on the 60px light square
 #{$dark} .send-message-button .send-plane {
   display: flex;
   align-items: center;
@@ -10605,7 +10597,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   }
 }
 
-// ---- Emoji panel above the composer (Figma 71:7429) ----
+// ---- Emoji panel above the composer ----
 // 321x423 -> 428x564 glass card (#0b0b0b @ 75%, #444 hairline, square corners), left edge on the
 // input box and 5.25 -> 7px above it; no pointer arrow. The inside of the picker (tabs, search,
 // grid, titles, scrollbar) is styled from BchatEmojiPanel.tsx - it lives in a shadow root.
@@ -10622,7 +10614,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   em-emoji-picker {
     // read inside the picker's shadow root (BchatEmojiPanel.tsx): dimmed category tabs, the
     // sticky section titles' band and the emoji hover square.
-    // white (Figma 5808:43869): #fff @ 50% card on a #d0d0d0 line, #222 @ 40% tabs, plain titles
+    // white: #fff @ 50% card on a #d0d0d0 line, #222 @ 40% tabs, plain titles
     --emoji-tab-colour: #{if($theme-light, rgba(34, 34, 34, 0.4), rgba(235, 235, 235, 0.4))};
     --emoji-title-bg: #{if($theme-light, rgba(246, 246, 246, 0.96), rgba(11, 11, 11, 0.92))};
     --emoji-hover-bg: #{if($theme-light, rgba(172, 172, 172, 0.2), rgba(255, 255, 255, 0.08))};
@@ -10640,7 +10632,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   }
 }
 
-// ---- Incoming voice call card (Figma 5296:37406) ----
+// ---- Incoming voice call card ----
 // 279x237 -> 372x316 glass card (#0b0b0b @ 75%, #222 hairline) with the square close top-end;
 // 67.5 -> 90px avatar tile 47px from the top; Inter Medium 18 -> 24 name 15px under it; Roboto Mono
 // 10.5 -> 14 green "INCOMING VOICE CALL.." 8px lower; 77x32.4 -> 103x43 Reject (#290f0f on a #ff3e3e
@@ -10727,7 +10719,7 @@ $dark-cut-call-btn: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 10
       border-radius: 0;
       clip-path: $dark-cut-call-btn;
 
-      // the 0.39px Figma stroke renders as a faint line all round: a 1px edge in the stroke colour
+      // the 0.39px stroke renders as a faint line all round: a 1px edge in the stroke colour
       // at ~40% on the card (a half-pixel inset came out as a full-bright line along the top)
       &::before {
         inset: 1px;
@@ -10772,7 +10764,7 @@ $dark-cut-call-btn: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 10
   overflow: visible;
 }
 
-// ---- Corrections & suggestions (Figma 9037:52715) ----
+// ---- Corrections & suggestions ----
 // image -> caption: 6px between the picture and the text under it
 #{$dark} .attachment-with-quote {
   padding-top: 6px !important;
@@ -10781,7 +10773,7 @@ $dark-cut-call-btn: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 10
 #{$dark} .conversation-content .pinned-msg .bchat-button {
   padding: 0 16px !important;
 }
-// group admin crown: the Figma crown (orange, ink outline) on the avatar's top-end corner
+// group admin crown: the crown (orange, ink outline) on the avatar's top-end corner
 // (14/45 of the tile, hanging 4px above and 2.5px past it) instead of floating above the middle
 // group chats: the sender's avatar lines up with its message box, top and bottom. The base hangs
 // it from the bottom of the message (lifted over the time row by 16px, or 52px with reactions),
@@ -10814,7 +10806,7 @@ $dark-cut-call-btn: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 10
   }
 }
 
-// chat list (suggestion 9037:52799): the pin badge gets a mild grey ring so it doesn't float;
+// chat list: the pin badge gets a mild grey ring so it doesn't float;
 // name / message and count / time sit on the avatar's middle, and the count lines up with the
 // time under it on the right edge (an empty date box after the count held it 20px in)
 #{$dark} .pin-badge {
@@ -10836,7 +10828,7 @@ $dark-cut-call-btn: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 10
 }
 
 // buttons with a leading icon (Show QR, Delete Messages, Leave Group...): 10px between the icon and
-// the label instead of 5px (suggestion 9037:52864)
+// the label instead of 5px
 #{$dark} .bchat-button > span:has(svg) {
   display: inline-flex;
   margin-inline-end: 10px !important;
@@ -10873,7 +10865,7 @@ $dark-cut-call-btn: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 10
   margin: -30px 0;
   background: none;
 }
-// blocked contact's row (Figma 5296 / white 5808:2942): avatar, name and the "Blocked" line at 75%,
+// blocked contact's row: avatar, name and the "Blocked" line at 75%,
 // no time or unread count, and the red block-person mark (44 artboard) centred at the row's end
 // where the time would be
 #{$dark} .row-blocked-mark {
@@ -10947,7 +10939,7 @@ $dark-cut-call-btn: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 10
   .avatar-center-inner .module-avatar-verify-wrapper-verify-tag {
     visibility: hidden;
   }
-  // Figma: 30px rosette with a 2px dark edge, centred 98px across / 96px down the 100px avatar
+  // 30px rosette with a 2px dark edge, centred 98px across / 96px down the 100px avatar
   // (rosette is 20.6 of the 60 artboard -> 87px box)
   .profile-bns-tick {
     position: absolute;
@@ -10997,14 +10989,14 @@ $dark-cut-call-btn: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 10
     color: c(#00d53a, t);
   }
 }
-// "Trust <name>?" download confirm (Figma 5296:9137): the sender's name in the message in #ebebeb on
+// "Trust <name>?" download confirm: the sender's name in the message in #ebebeb on
 // the grey text, as written (no forced capital)
 #{$dark} .trust-sender-name {
   color: c(#ebebeb, t);
   text-transform: none !important;
 }
 // confirm popups: words picked out in the message (e.g. Call Permission Required: the setting's
-// name and "Privacy Settings", Figma 5296:11906) in #ebebeb on the grey text
+// name and "Privacy Settings") in #ebebeb on the grey text
 #{$dark} .confirm-highlight {
   color: c(#ebebeb, t);
 }
@@ -11019,7 +11011,7 @@ $dark-cut-call-btn: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 10
   border-radius: 0;
   color: $dark-green;
 }
-// image + caption bubble (Figma 5296:22033): the picture 6.75 -> 9px from the bubble's top and
+// image + caption bubble: the picture 6.75 -> 9px from the bubble's top and
 // sides, the caption 7.5 -> 10px under it and 10px above the bubble's bottom (15px in from the
 // side), so the space above and below is the same
 #{$dark} .module-message__container:has(.attachment-with-quote) {

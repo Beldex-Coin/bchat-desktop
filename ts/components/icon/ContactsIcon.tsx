@@ -1,6 +1,5 @@
 import React from 'react';
 
-// `mono`: dark theme, one grey (Figma 71:9220 "Name 1")
 const ContactsIcon: React.FC<{ mono?: boolean }> = ({ mono }) => {
   if (mono) {
     return (

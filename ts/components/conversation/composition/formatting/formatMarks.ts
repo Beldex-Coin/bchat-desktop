@@ -1,8 +1,5 @@
 import { $createTextNode, $isTextNode, LexicalNode, TextFormatType, TextNode } from 'lexical';
 
-// Links typed with the formatting toolbar (Figma 5773:7369 "Add link"): a token text node (it moves,
-// deletes and keeps its formats as one piece) that carries its address in a CSS custom property of its
-// style. It is sent as markdown, [text](https://address), which the chat renders as a link.
 const LINK_PROPERTY = '--bchat-link';
 
 /** Holds the caret inside an empty bold / italic / ... run until a letter is typed; never sent. */

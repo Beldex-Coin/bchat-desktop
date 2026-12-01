@@ -1,11 +1,3 @@
-/**
- * The 2026 design's white theme: every colour of the dark design mapped to its white-design
- * counterpart. Generated from the same table as the SCSS map in stylesheets/_dark_overrides.scss
- * (paired Figma frames: the dark colour of a layer -> the colour of the same layer in the white
- * frame) - keep the two in step.
- *
- * kind: 'f' fills / backgrounds (default), 't' text and icons, 's' borders / hairlines / shadows.
- */
 export type PaletteColourKind = 'f' | 't' | 's';
 
 const WHITE: Record<string, string> = {

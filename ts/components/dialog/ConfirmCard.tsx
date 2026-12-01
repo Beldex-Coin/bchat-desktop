@@ -3,13 +3,9 @@ import { BchatButton, BchatButtonColor, BchatButtonType } from '../basic/BchatBu
 import { BchatSpinner } from '../basic/BchatSpinner';
 import { BchatIcon, BchatIconType } from '../icon';
 
-// Dark-theme confirm card (Figma 71:15512 "clear_data", 1:38280 clear-data choice, 1:28188 "Clear all data",
-// 1:29337 "Delete entire account"): icon well + title + mono message, then an outlined button
-// and a red one side by side. Hidden outside dark mode by the stylesheet (.confirm-card).
 type Props = {
   icon: BchatIconType;
   iconColor?: string;
-  /** px; the Figma wells hold icons of different sizes (warning 28, eraser 31-33) */
   iconSize?: number;
   evenOdd?: boolean;
   title: string;

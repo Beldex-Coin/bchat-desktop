@@ -43,7 +43,6 @@ export const ToggleEmojiButton = React.forwardRef<HTMLDivElement, { onClick: () 
   (props, ref) => {
     return (
       <BchatIconButton
-        // Figma suggestion 9037:52750: the square smiley, a little bigger than the attach box glyph
         iconType={'emojiSquare'}
         ref={ref}
         iconColor="var(--pal-t-acacac)"
@@ -59,7 +58,6 @@ export const ToggleEmojiButton = React.forwardRef<HTMLDivElement, { onClick: () 
 );
 
 export const SendMessageButton = (props: { onClick: () => void; name?: string}) => {
-  // Figma 5296:20844: the paper plane on the 60px light square
   return (
     <div
       className="send-plane"

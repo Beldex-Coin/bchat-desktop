@@ -26,8 +26,6 @@ type StyleType = Record<
   }
 >;
 
-// Figma 5296:40987 (dark) / 5808:39383 (white): "Incoming call from <name>", "Outgoing call to
-// <name>", "Missed call from <name>" as a small chamfered chip centred in the conversation
 const style: StyleType = {
   'missed-call': {
     notificationTextKey: 'callMissed',

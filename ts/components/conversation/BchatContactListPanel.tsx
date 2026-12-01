@@ -23,11 +23,6 @@ import { forwardMessagesToConversations } from '../../interactions/forwardMessag
 import { Avatar, AvatarSize } from '../avatar/Avatar';
 
 
-/**
- * Contact picker panel on the right of the conversation. `share` (default) sends the picked contacts
- * as a shared-contact message; `forward` (Figma 71:13217) sends copies of `forwardMessageIds` to
- * each picked contact.
- */
 export const BchatContactListPanel = (props: {
   sendMessage: any;
   mode?: 'share' | 'forward';
@@ -195,7 +190,6 @@ export const BchatContactListPanel = (props: {
             <span className="light-only-inline">
               <BchatIconButton iconType={'xWithCircle'} iconSize={26} iconColor="var(--color-text)" />
             </span>
-            {/* Figma 71:13217 light-grey X in a #222 square */}
             <span className="dark-only-inline">
               <BchatIcon iconType="x" iconSize={12} iconColor="var(--pal-t-acacac)" />
             </span>

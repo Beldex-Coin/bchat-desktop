@@ -43,12 +43,6 @@ import {
   ZERO_WIDTH_SPACE,
 } from './formatMarks';
 
-// The formatting toolbar, the quick format bar and the shortcuts (Figma Text_Formatting 5773:5729)
-// write the same markdown a user can type - *bold* _italic_ ~strike~ `code` - so the message box keeps
-// one way of holding formats: TextFormatingPlugin turns the markers into hidden tokens around the
-// formatted text, and serializeNode sends them as typed. Lists, quotes and the code block are the
-// box's own block nodes.
-
 export type InlineFormat = 'bold' | 'italic' | 'strikethrough' | 'code';
 
 const MARKERS: Record<InlineFormat, string> = {
@@ -267,10 +261,6 @@ const $applyInlineFormat = (selection: RangeSelection, format: InlineFormat) => 
   const isWord = (ch: string | undefined) => !!ch && /\w/.test(ch);
 
   if (start === end) {
-    // typing with the format on (Figma 5773:6500): an empty marked run with the caret in it - a
-    // zero-width space holds its place until a letter is typed. The markers go in as hidden tokens
-    // straight at the caret, with no space added before them ("aravind" then bold carries on right
-    // after the word, like Slack)
     const at = $selectBlockRange(block, start, end);
     const atNode: LexicalNode = at.anchor.getNode();
     // in inline code: bold / italic / strike start after the code (no marks inside a code chip)

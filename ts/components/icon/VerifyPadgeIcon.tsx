@@ -1,6 +1,4 @@
 
-// The Figma rosette (5296:25226) - green badge with a cut-out tick, ringed in #1a1a1a so
-// it reads where it overlaps the avatar's corner.
 const VerifyBadgeDark = (props: { size?: number }) => (
   <svg
     className="bns-verify-badge"

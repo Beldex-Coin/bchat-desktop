@@ -1,5 +1,3 @@
-// "Link 4" from the Enable Link Previews popup (Figma 192:1896): grey chain halves + green bar.
-// Two colours, so it is drawn here rather than in Icons.tsx.
 const LinkPreviewIcon = (props: { iconSize?: number }) => {
   const size = props.iconSize ?? 32;
   return (

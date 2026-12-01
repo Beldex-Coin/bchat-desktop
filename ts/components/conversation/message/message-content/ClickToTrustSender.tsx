@@ -85,7 +85,6 @@ const attachmentType: AttachmentTypeProps = getAttachmentType(attachments);
         title: window.i18n('trustThisContactDialogTitle', [
           convo.getContactProfileNameOrShortenedPubKey(),
         ]),
-        // the sender's name is picked out in the message (white on the grey text, Figma 5296:9137)
         message: `${window.i18n('trustThisContactDialogDescription')}${' '}<span class="trust-sender-name" style="text-transform: capitalize;">${convo.getContactProfileNameOrShortenedPubKey()}</span>${''}${window.i18n('questionMark')}`,
         okTheme: BchatButtonColor.Primary,
         okText: window.i18n('autoUpdateDownloadButtonLabel'),

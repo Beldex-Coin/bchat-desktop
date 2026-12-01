@@ -238,7 +238,6 @@ export const MessageContextMenu = (props: Props) => {
             <span style={{ marginInlineStart: '10px' }}>{window.i18n('replyToMessage')}</span>
           </Item>
         )}
-        {/* Figma 71:12824 "Forward" */}
         {!isDeleted && (text || attachments?.length) ? (
           <Item onClick={onForward}>
             <BchatIcon iconType="forwardMessage" iconSize={20} iconColor="var(--pal-t-ebebeb)" />

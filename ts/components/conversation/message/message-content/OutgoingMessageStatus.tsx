@@ -63,9 +63,6 @@ const MessageStatusError = ({ dataTestId }: { dataTestId?: string }) => {
   );
 };
 
-/**
- * Dark theme: small status glyph shown next to the time under the bubble (Figma 1:54541).
- */
 const CompactMessageStatus = (props: { status: MessageDeliveryStatus; dataTestId?: string }) => {
   const { status, dataTestId } = props;
   if (status === 'error') {

@@ -13,8 +13,6 @@ export const MemberListItem = (props: {
   pubkey: string;
   isSelected: boolean;
   removeMem?:boolean;
-  // The light Figma square checkboxes (Group Info add / remove members) instead of
-  // the green select box used by the other contact pickers
   lightCheckbox?: boolean;
   onlyList?: boolean;
   // this bool is used to make a zombie appear with less opacity than a normal member
@@ -77,7 +75,6 @@ export const MemberListItem = (props: {
           {validateMemberName(memberName)}
         </span>
         {isAdmin && (
-          // admin crown after the name (Figma crown)
           <span className="bchat-member-item__crown">
             <BchatIcon iconType="crown" iconSize={19} iconColor="#ffa200" />
           </span>
@@ -86,15 +83,12 @@ export const MemberListItem = (props: {
       {!onlyList && !isAdmin && (
         <span className={classNames('bchat-member-item__checkmark', selectionValidation && 'selected')}>
           {(removeMem || lightCheckbox) ? (
-            // Add / remove members in Group Info (Figma 5296:31580): light outlined square, filled
-            // light square with a cut-out tick when ticked
             <BchatIcon
               iconType={selectionValidation ? 'selectSquareTick' : 'selectSquare'}
               iconSize={selectionValidation ? 21 : 19}
               iconColor="var(--pal-t-ebebeb)"
             />
           ) : (
-            // Figma 1:8154: square box, green fill with a black tick when selected
             <span
               className={classNames(
                 'select-box',

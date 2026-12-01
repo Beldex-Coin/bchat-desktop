@@ -80,7 +80,6 @@ export const DropDownAndToggleButton = (props: SProps) => {
   const fillColor= 'var(--color-text)';
   return (
     <StyledContainer
-      // call-toggle*: dark theme hooks (Figma 1:59453 call controls)
       className={`call-toggle${isMuted ? ' call-toggle--muted' : ''}`}
       isMuted={isMuted || false}
       isSelected={isMuted}

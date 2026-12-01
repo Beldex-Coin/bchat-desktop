@@ -25,9 +25,6 @@ const pickerProps: FixedPickerProps = {
   skinTonePosition: 'preview',
 };
 
-// Composer emoji panel (Figma 71:7429, 321x423 -> 428x564): category tabs on top with a green
-// underline, a square search field, 9 emoji per row at 24px on a 44px pitch, mono section titles,
-// no preview footer or skin-tone picker, two rows of recent emoji.
 const darkComposerPickerProps: FixedPickerProps = {
   title: '',
   autoFocus: true,
@@ -333,7 +330,6 @@ export const BchatEmojiPanel = forwardRef<HTMLDivElement, Props>((props: Props, 
 
           // the new composer panel in both themes (its colours follow the theme's variables)
           const darkComposer = !isModal;
-          // Figma titles the recent row "Recently Used" (emoji-mart's English says "Frequently used")
           const pickerI18n =
             darkComposer && !i18n
               ? { ...enEmojiI18n, categories: { ...enEmojiI18n.categories, frequent: 'Recently Used' } }

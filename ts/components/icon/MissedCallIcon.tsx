@@ -1,5 +1,3 @@
-// "call_missed" from the Call Missed popup (Figma 5296:13202): light handset + red cross. Two
-// colours, so it is drawn here rather than in Icons.tsx.
 const MissedCallIcon = (props: { iconSize?: number }) => {
   const size = props.iconSize ?? 27;
   return (

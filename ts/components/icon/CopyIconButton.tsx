@@ -17,7 +17,6 @@ interface SProps{
   style?: any;
   iconSize:number;
   content:string ;
-  /** draw this Icons.tsx icon instead of the built-in outline (dark theme uses the Figma copy icon) */
   iconType?: BchatIconType;
   iconColor?: string;
 }

@@ -788,7 +788,6 @@ export const DeclineMenuItem = () => {
         }}
       >
         <BchatIcon
-          // Figma 5296:19290 "Denied": person with a minus badge, 15 -> 20px
           iconType={'declineRequest'}
           iconSize={20}
           iconColor="var(--pal-t-ff3e3e)"

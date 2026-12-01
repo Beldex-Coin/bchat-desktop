@@ -209,8 +209,6 @@ interface State {
   showCaptionEditor?: AttachmentType;
   selectionMenuIsVisble: boolean;
   items: any;
-  // text formatting (Figma Text_Formatting): the toolbar shown by "Aa", and the message box's editor
-  // for the toolbar outside the LexicalComposer - kept when switching conversations
   showFormatting?: boolean;
   formatEditor?: any;
 }
@@ -497,7 +495,6 @@ class CompositionBoxInner extends React.Component<Props, State> {
         height="90px"
         className="blocked-contact-actions"
       >
-        {/* The messages go, the contact stays (Figma 5296:9862 Clear Chat confirm) */}
         <BchatButton
           buttonType={BchatButtonType.Brand}
           buttonColor={BchatButtonColor.Danger}
@@ -591,7 +588,6 @@ class CompositionBoxInner extends React.Component<Props, State> {
           this.renderBlockedContactBottoms()
         ) : (
           <>
-            {/* The attach button lives inside the input (Figma 234:294) */}
             <input
               className="hidden"
               placeholder={window.i18n('attachment')}
@@ -1023,8 +1019,6 @@ class CompositionBoxInner extends React.Component<Props, State> {
     return null;
   }
 
-  // Figma 1:49963: the clicked staged image / video shows big over the messages,
-  // with previous / next between the staged visual attachments and no caption field.
   private renderStagedPreview(attachment: AttachmentType) {
     const visual = (this.props.stagedAttachments || []).filter(
       a => isImageTypeSupported(a.contentType) || isVideoTypeSupported(a.contentType)
@@ -1045,7 +1039,6 @@ class CompositionBoxInner extends React.Component<Props, State> {
         }}
       />
     );
-    // shown over the message list (not the composer), like the Figma frame
     const target = document.querySelector('.conversation-content .conversation-messages');
     return target ? createPortal(preview, target) : preview;
   }

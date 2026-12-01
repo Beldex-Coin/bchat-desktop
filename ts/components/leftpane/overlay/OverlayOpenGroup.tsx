@@ -57,9 +57,6 @@ export const OverlayOpenGroup = () => {
   const buttonText = window.i18n('next');
   const subtitle = window.i18n('openSocialURL');
 
-  // Figma 4:839 / 1:57355: back arrow + "Social Group" title, "Social Group URL" label,
-  // one 404x80 "JOIN BY URL" field, grey hint, "or Join here" room tiles, NEXT pinned to the bottom.
-  // Joining logic is the same as below.
   return (
     <div className="module-left-pane-overlay social-group-overlay">
       <div className="social-group-overlay__header">

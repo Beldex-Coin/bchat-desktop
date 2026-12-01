@@ -21,8 +21,6 @@ const Seed = (props: SeedProps) => {
   const { recoveryPhrase, onClickCopy } = props;
   const i18n = window.i18n;
   const dispatch = useDispatch();
-  // The "Never Give your Seed to Anyone!" warning (Figma 1:32394) comes first; the seed
-  // only shows after "Yes, I'm Sure!". Resets every time the Recovery Phrase page is opened.
   const [seedWarningAccepted, setSeedWarningAccepted] = useState(false);
   // Enter = "Yes, I'm Sure!" on the warning (not while a popup is open over the page)
   useEnterKey(() => setSeedWarningAccepted(true), {
@@ -39,9 +37,6 @@ const Seed = (props: SeedProps) => {
     dispatch(recoveryPhraseModal(null));
   };
 
-  // Figma 1:32965: 602px card centred in the page - Inter title, two-colour page icon,
-  // mono seed in a #111 / #444 box, amber note, Copy. Figma also draws a Share button; the app has
-  // no share action, so it is left out.
   if (!seedWarningAccepted) {
     return (
       <div className="seed-page">

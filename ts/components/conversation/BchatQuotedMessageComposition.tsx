@@ -132,7 +132,6 @@ export const BchatQuotedMessageComposition = () => {
 
   const isGroupConversation = !useIsPrivate(quotedMessageProps?.convoId);
   const authorName = useConversationUsernameOrShorten(quotedMessageProps?.author);
-  // group chats (Figma 5296:5877): who wrote the quoted message, above its text
   const quotedAuthor =
     isGroupConversation && quotedMessageProps?.author
       ? UserUtils.isUsFromCache(quotedMessageProps.author)
@@ -254,8 +253,6 @@ export const BchatQuotedMessageComposition = () => {
         {/* <ReplyingTo>{window.i18n('replyingToMessage')}</ReplyingTo> */}
 
         {quotedCode ? (
-          // replying to a code message (Figma 6731:5576): "Replying to" the sender over the code's
-          // first lines, with "</> CODE · N LINES" and "+N more lines"
           <QuotedMessageCompositionReply className="reply-preview__card reply-preview__card--code">
             <VerticalLine className="reply-preview__bar" />
             <div className="reply-code">
@@ -285,7 +282,6 @@ export const BchatQuotedMessageComposition = () => {
               alignItems="center"
               className='QuotedMessageCompositionReply'
             >
-              {/* the bar on every reply; a link adds the square tile with the chain icon (Figma 5296:6088) */}
               <VerticalLine className="reply-preview__bar" />
               {isLink && (
                 <span className="reply-preview__link-tile">

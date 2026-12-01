@@ -1,6 +1,3 @@
-// Dark theme send icon (Figma 5296:20844 "Paper Plane"): a dark #0b0b0b plane with a lighter body
-// and wing panels (drawn at reduced opacity) inside its outline. Multi-tone, so it's a small
-// component rather than an Icons.tsx entry.
 const PaperPlaneIcon = (props: { size?: number }) => {
   const size = props.size || 34;
   return (

@@ -39,7 +39,6 @@ export const MessageDateBreak = (props: { timestamp: number; messageId: string }
   const { timestamp, messageId } = props;
   const date = moment(timestamp);
   let text: string;
-  // Figma 71:11592: "Today, 29 May" / "Yesterday, 28 May" / "20 Sep" (year added when it isn't this year)
   const dayMonth = date.format(date.isSame(moment(), 'year') ? 'D MMM' : 'D MMM YYYY');
   if (date.isSame(moment(), 'day')) {
     text = `${window.i18n('today')}, ${dayMonth}`;

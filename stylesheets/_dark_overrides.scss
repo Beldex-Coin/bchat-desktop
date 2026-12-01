@@ -1,11 +1,11 @@
 // =================================================================================================
 // BChat Desktop - 2026 design, dark and white themes
-// Figma: BChat-Desktop-Revamp-Final > Revamp_2026 (dark) and Revamped_white_theme (white)
+// BChat-Desktop-Revamp-Final > Revamp_2026 (dark) and Revamped_white_theme (white)
 //
 // The rules live in _theme_rules.scss, written once for the dark design. This file imports them
 // twice: scoped to :root[data-theme='dark'] with the colours as written, then to
 // :root[data-theme='light'] with every colour mapped to its white-design counterpart by c().
-// The colour map was built from the paired Figma frames (each white frame is a recoloured copy of
+// The colour map was built from the paired frames (each white frame is a recoloured copy of
 // a dark one): the dark colour of a layer -> the colour of the same layer in the white frame.
 //
 // The blanket font / radius rules use !important on purpose: the old styles set Poppins and rounded

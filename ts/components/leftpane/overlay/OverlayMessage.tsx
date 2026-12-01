@@ -173,7 +173,6 @@ export const OverlayMessage = () => {
                 <p>{ourconvo.id}</p>
                 <CopyIconButton
                   content={ourconvo.id}
-                  // The Figma copy glyph (5296:28850), green
                   iconType={'copy'}
                   iconColor={'var(--pal-t-00bc33)'}
                   iconSize={18}
@@ -188,7 +187,6 @@ export const OverlayMessage = () => {
                 <p className="blue-color">{walletAddress}</p>
                 <CopyIconButton
                   content={walletAddress}
-                  // The Figma copy glyph (5296:28850), green
                   iconType={'copy'}
                   iconColor={'var(--pal-t-00bc33)'}
                   iconSize={18}

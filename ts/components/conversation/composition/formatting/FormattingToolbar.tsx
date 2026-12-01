@@ -45,11 +45,6 @@ import {
   FormatQuoteIcon,
 } from './FormatIcons';
 
-// Text formatting in the message box (Figma Text_Formatting, dark 5773:5729 / white 5808:54273):
-// the Aa switch, the toolbar row over the input (02), the quick format bar on a selection (04), the
-// Add link popover (05), the code block hint (06) and the keyboard shortcuts. Underline is left out:
-// the message format has no underline the other BChat apps would show.
-
 const isMac = typeof navigator !== 'undefined' && /Mac/i.test(navigator.platform);
 
 // Tooltips: the app's own (react-tooltip, shown after 0.5s, the BchatToolTip in the actions panel)
@@ -198,7 +193,6 @@ const InlineButtons = ({
   );
 };
 
-/** The toolbar row over the input (Figma 5773:6239): B I S | link, 1. list, bullets | quote, `code`, code block. */
 export const FormattingToolbar = ({ editor }: { editor: LexicalEditor | null }) => {
   const state = useFormatState(editor);
   useTooltipRebuild(!!editor);
@@ -262,7 +256,6 @@ export const FormattingToolbar = ({ editor }: { editor: LexicalEditor | null }) 
   );
 };
 
-/** "Aa" after the emoji button (Figma 5773:6288): shows / hides the toolbar. */
 export const FormattingToggle = ({ on, onClick }: { on: boolean; onClick: () => void }) => {
   useTooltipRebuild();
   return (
@@ -410,7 +403,6 @@ export const FormattingShortcutsPlugin = () => {
   return null;
 };
 
-/** B I S link `code` over a selection while the toolbar is closed (Figma 5773:6948). */
 export const QuickFormatBarPlugin = ({ disabled }: { disabled: boolean }) => {
   const [editor] = useLexicalComposerContext();
   const state = useFormatState(editor);
@@ -474,7 +466,6 @@ export const QuickFormatBarPlugin = ({ disabled }: { disabled: boolean }) => {
   );
 };
 
-/** The Add link popover over the message box (Figma 5773:7369): TEXT / LINK, Cancel / Save. */
 export const LinkDialogPlugin = () => {
   const [editor] = useLexicalComposerContext();
   const [dialog, setDialog] = useState<{

@@ -25,9 +25,6 @@ export function conversationMatchesFilter(conversationId: string, filter: ChatFi
   return filter === 'social' ? convo.isPublic() : convo.isClosedGroup() && !convo.isPublic();
 }
 
-/**
- * All / Social / Groups pills above the Chats list (Figma node 28:9763).
- */
 export const ChatFilterBar = (props: { value: ChatFilter; onChange: (value: ChatFilter) => void }) => {
   const { value, onChange } = props;
 
@@ -49,10 +46,6 @@ export const ChatFilterBar = (props: { value: ChatFilter; onChange: (value: Chat
   );
 };
 
-/**
- * Shown under the pills when "Social" or "Groups" has nothing in it (Figma 328:6136
- * "empty_social"): just the two-bubble artwork, centred in the list area.
- */
 export const ChatFilterEmpty = (_props: { filter: ChatFilter }) => {
   return (
     <div className="chat-filter-empty">

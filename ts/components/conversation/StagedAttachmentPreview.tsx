@@ -4,11 +4,6 @@ import classNames from 'classnames';
 import { AttachmentType } from '../../types/Attachment';
 import { isImageTypeSupported, isVideoTypeSupported } from '../../util/GoogleChrome';
 
-// Dark theme: big preview of an image / video that is staged in the composer (Figma 1:49963
-// "image view"). The media sits in a glass card in the middle of the conversation, with a close
-// square above its top-right corner and previous / next squares on the sides when more than one
-// visual attachment is staged. No download button: the file is the user's own, not received.
-
 type Props = {
   attachments: Array<AttachmentType>;
   index: number;
@@ -16,7 +11,6 @@ type Props = {
   onClose: () => void;
 };
 
-// the Figma squares have their top-right corner cut (Rectangle 913)
 const FRAME_PATH = 'M31.8 1.25L37.7 6.6V37.75H1.25V1.25H31.8Z';
 const ARROW_LEFT =
   'M11.4113 18.4964L17.0829 12.8248C17.3548 12.5529 17.7173 12.4094 18.0798 12.4094C18.4423 12.4094 18.8048 12.5529 19.0842 12.8248C19.6355 13.3836 19.6355 14.2748 19.0842 14.8336L15.8368 18.081H26.591C27.3689 18.081 28.0033 18.7154 28.0033 19.5008C28.0033 20.2862 27.3689 20.9206 26.591 20.9206H15.8368L19.0842 24.168C19.6355 24.7269 19.6355 25.618 19.0842 26.1769C18.5329 26.7282 17.6342 26.7282 17.0829 26.1769L11.4113 20.5053C10.8525 19.9464 10.8525 19.0553 11.4113 18.4964Z';

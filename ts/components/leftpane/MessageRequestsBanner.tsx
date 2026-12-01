@@ -137,7 +137,6 @@ export const MessageRequestsBanner = (props: { handleOnClick: () => any }) => {
         data-testid="message-request-banner"
       >
         {/* <CirclularIcon iconType="messageRequest" iconSize="medium" /> */}
-        {/* dark: Figma 89:10343 at 19.5 -> 26px, #ACACAC */}
         <span className="requests-banner__icon">
           <BchatIcon iconSize="medium" iconType="messageRequest" />
         </span>

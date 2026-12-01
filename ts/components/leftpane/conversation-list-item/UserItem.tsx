@@ -48,7 +48,6 @@ export const UserItem = () => {
         boldProfileName={true}
         shouldShowPubkey={shouldShowPubkey}
       />
-      {/* verified BNS holder: the "BNS" chip with the green mark after the name (Figma 5629:1415) */}
       {isBnsHolder && (
         <span className="bns-tag">
           BNS

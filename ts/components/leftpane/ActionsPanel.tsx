@@ -97,10 +97,6 @@ const Section = (props: {
   const { type, isHiddenSubMenus, setIsHiddenSubMenus } = props;
   const focusedSection = useSelector(getFocusedSection);
   const isSelected = focusedSection === props.type;
-  // Hovering the Chats button opens the New Chat / Secret Group / Social Group flyout
-  // (Figma 234:248). It is position:fixed because the rail clips overflow. The flyout is a child of
-  // the button box, so moving the mouse onto it keeps it open; leaving both closes it after a short
-  // grace period (so crossing a pixel gap doesn't close it).
   const [flyoutPos, setFlyoutPos] = useState<{ top: number; side: number } | null>(null);
   // Where the glass hover label sits (beside the hovered rail button)
   const [tipPos, setTipPos] = useState<{ top: number; side: number } | null>(null);

@@ -45,8 +45,6 @@ const WaveFormAudioPlayerWithEncryptedFile: React.FC<Props> = ({
   const [progressTime,setProgressTime] =useState(audioRef.current?.audio?.current.currentTime);
 
   const isDraggingRef = useRef(false);
-  // Figma 1:47233: grey (received) / green (sent) bars,
-  // played part in white.
   const waveColor = direction === 'incoming'
       ? 'var(--pal-t-737373)'
       : 'var(--pal-t-1bb51e)';

@@ -91,9 +91,6 @@ export const OverlayClosedGroup = () => {
 
   const noContactsForClosedGroup = privateContactsPubkeys.length === 0;
 
-  // Figma 73:4300 / 421:2 "empty contact": title, "Secret Group Name" field, "Select
-  // Contacts" search, 60px contact rows with green square checkboxes (or the "No contacts Yet!" art),
-  // Create pinned to the bottom - grey until a name is typed and a contact is picked. Same logic.
   const canCreate =
     !noContactsForClosedGroup && groupName.trim().length > 0 && selectedMemberIds.length > 0;
   return (

@@ -1,5 +1,3 @@
-// "Call male" from the Turn on Voice/Video Call popup (Figma 90:1241): grey person + green
-// handset. Two colours, so it is drawn here rather than in Icons.tsx.
 const CallPermissionIcon = (props: { iconSize?: number }) => {
   const size = props.iconSize ?? 30;
   return (

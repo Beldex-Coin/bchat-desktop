@@ -103,7 +103,6 @@ export const ShowRecoveryPhase = (props: any) => {
             />
           </div> */}
           <h1 className="bchat-head light-only-inline">{window.i18n('recoveryPhrase')}</h1>
-          {/* dark theme: Figma 71:15306 - back square + title, like the other registration steps */}
           <div className="dark-only-inline registration-title-row">
             <div className="bchat-registration-goback-icon">
               <GoBackMainMenuButton assent={() => props.assentAndGoBack()} />

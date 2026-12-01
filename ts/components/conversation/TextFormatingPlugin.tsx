@@ -44,9 +44,6 @@ import {
 //   return $applyNodeReplacement(new CodeBlockNode());
 // }
 
-// the markdown markers around formatted text (*bold* _italic_ ~strike~ `code`) stay in the text - they
-// are what is sent - but take no room in the box (Figma 5773:6500: "6:30 PM sharp" shows bold,
-// without its asterisks)
 const $createMarkerToken = (marker: string) =>
   $createTextNode(marker).setMode('token').setStyle('font-size: 0;');
 

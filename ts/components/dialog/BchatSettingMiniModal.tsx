@@ -21,8 +21,6 @@ export const BchatSettingMiniModal = (props: SettingMiniModalState) => {
   // Enter saves the picked option, like Save
   useEnterKey(() => props?.onClick(select));
 
-  // Figma 1:34208 "Font Size" picker - radio rows in a boxed list, the
-  // picked row framed in green, the saved value tagged "Active", Cancel / Save underneath.
   const saved = props?.selectedItem || '';
   return (
     <div className="bchat-dialog modal option-picker-overlay">

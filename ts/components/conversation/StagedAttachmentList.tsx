@@ -70,7 +70,6 @@ export const StagedAttachmentList = (props: Props) => {
             const { contentType } = attachment;
             if (isImageTypeSupported(contentType) || isVideoTypeSupported(contentType)) {
               const imageKey = getUrl(attachment) || attachment.fileName || index;
-              // Any staged image / video opens the big preview (Figma 1:49963)
               const clickCallback =
                 onClickAttachment;
 

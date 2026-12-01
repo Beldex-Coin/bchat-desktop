@@ -9,9 +9,6 @@ import {
 import { BchatVariableTypes } from './bchatVariableTypes';
 
 
-// ---- Dark palette (Figma > Foundations) ----
-// Six colours plus the in-between neutrals the screens use. Only the dark theme uses these;
-// light theme (classicLight.tsx) and the shared BchatThemeConstants are untouched.
 const DARK_INK = '#0A0A0A'; // app background
 const DARK_PANEL = '#141414'; // panels, cards, bubbles
 const DARK_FIELD = '#111111'; // input fields

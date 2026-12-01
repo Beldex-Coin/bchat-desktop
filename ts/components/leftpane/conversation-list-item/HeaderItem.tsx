@@ -30,7 +30,6 @@ const NotificationSettingIcon = (props: { isMessagesSection: boolean }) => {
     case 'all':
       return null;
     case 'disabled':
-      // Figma 1:16721: 13.5 -> 18px #ACACAC
       return (
         <BchatIcon iconType="mute" iconColor="var(--pal-t-acacac)" iconSize={18} />
       );

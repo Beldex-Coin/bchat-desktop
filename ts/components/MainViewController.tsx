@@ -17,9 +17,6 @@ import styled from 'styled-components';
 
 export class MessageView extends React.Component<{ variant?: 'social' | 'secret' }> {
   public render() {
-    // dark theme, Social Group overlay open (Figma 4:839): social-group illustration + the
-    // description with "Social groups" picked out in white
-    // same for the Secret Group overlay (Figma 73:4300): lock illustration + description
     if (this.props.variant === 'social' || this.props.variant === 'secret') {
       const secret = this.props.variant === 'secret';
       const text = window.i18n(secret ? 'secretGroupDescription' : 'socialGroupDescription');
@@ -60,7 +57,6 @@ export class MessageView extends React.Component<{ variant?: 'social' | 'secret'
                 Much empty. Such wow.<br></br> Get some friends to BChat!
               </p> */}
             </div>
-            {/* Dark theme (Figma 1:56419): illustration + privacy note; hidden in light */}
             <div className="empty-chat">
               <div className="empty-chat__art" aria-hidden="true" />
               <p className="empty-chat__note">{window.i18n('emptyChatPrivacyNote')}</p>

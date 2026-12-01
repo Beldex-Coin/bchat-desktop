@@ -101,8 +101,6 @@ export class BchatRecording extends React.Component<Props, State> {
 
     const actionPauseFn = isPlaying ? this.pauseAudio : this.stopRecordingStream;
 
-    // Figma 1:44434 recording, 1:44968 recorded): one bar with the status on the left
-    // (red record dot + timer / mic + position) and square outlined actions on the right.
     return (
       <div role="main" className="bchat-recording voice-recorder" tabIndex={0} onKeyDown={this.onKeyDown}>
         <div className="send-message-input">
@@ -141,7 +139,6 @@ export class BchatRecording extends React.Component<Props, State> {
                   className="voice-recorder__btn voice-recorder__btn--light"
                   onClick={actionPauseFn}
                 >
-                  {/* Figma 5296:20839: the dotted two-bar pause glyph */}
                   <BchatIcon iconType="pause" iconSize={16} iconColor="var(--pal-t-ebebeb)" />
                 </button>
               )}

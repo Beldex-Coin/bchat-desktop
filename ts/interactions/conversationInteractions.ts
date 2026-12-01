@@ -138,10 +138,6 @@ export async function unblockConvoById(conversationId: string) {
   }
 }
 
-/**
- * Asks first (Figma 5296:10228 "Unblock Contact" - unlock icon, No / Yes) before a
- * contact is unblocked. Groups unblock straight away.
- */
 export function unblockConvoWithConfirm(conversationId: string) {
   const conversation = getConversationController().get(conversationId);
   if (conversation && !conversation.isPrivate()) {
@@ -475,10 +471,6 @@ export function deleteAllMessagesByConvoIdWithConfirmation(conversationId: strin
   );
 }
 
-/**
- * Blocked contact (Figma 5296:9862 "Clear Chat"): broom icon, No / red Yes; clears the
- * messages but keeps the contact.
- */
 export function clearChatByConvoIdWithConfirmation(conversationId: string) {
   const onClickClose = () => {
     window?.inboxStore?.dispatch(updateConfirmModal(null));

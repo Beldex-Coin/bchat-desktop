@@ -181,10 +181,6 @@ export function pushedMissedCallNotApproved(displayName: string) {
   );
 }
 
-/**
- * Figma 5296:11888: "Call Permission Required!" popup - the setting's name and
- * "Privacy Settings" picked out in the message, Cancel / Settings (opens the Privacy settings).
- */
 function showCallPermissionPopup() {
   const highlight = (text: string) => `<span class="confirm-highlight">${text}</span>`;
   const message = window

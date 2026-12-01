@@ -8,11 +8,6 @@ import NewChatIcon from '../icon/NewChatIcon';
 import SecretGrpIcon from '../icon/SecretGrpIcon';
 import SocialGrpIcon from '../icon/SocialGrpIcon';
 
-/**
- * Dark theme: New Chat / Secret Group / Social Group menu (Figma 234:248).
- * Used by the Chats button in the left rail; the "+" in the Chats header opens New Chat directly.
- */
-
 /** Close an open popup on an outside mouse-down or Escape. */
 export function useDismissOnOutside(
   open: boolean,

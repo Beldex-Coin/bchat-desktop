@@ -63,7 +63,6 @@ export class BchatPasswordDialog extends React.Component<Props, State> {
 
   public render() {
     const { passwordAction } = this.props;
-    // "Set password" (Figma 1:34843): square close, Save only, "Enter new password"
     const isSetPassword = passwordAction === 'set';
     const placeholders =
       isSetPassword

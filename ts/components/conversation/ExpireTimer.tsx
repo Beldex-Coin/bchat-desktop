@@ -32,8 +32,6 @@ export const ExpireTimer = (props: Props) => {
     return null;
   }
 
-  // Figma 1:7726: time left in a #1a1a1a box (seconds under a minute, then m / h / d) with
-  // the countdown icon beside it
   const shortLeft =
     timeLeft <= 60
       ? `${timeLeft}`

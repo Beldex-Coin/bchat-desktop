@@ -149,10 +149,6 @@ const StyledReadableMessage = styled(ReadableMessage)<{
     }
     `}
 `;
-/**
- * Selection-mode checkbox. Figma 1:9682: 20px square, 1px white outline;
- * checked = white fill with a black tick.
- */
 const SelectionCheckbox = (props: { selected: boolean; iconColor: string }) => {
   const { selected } = props;
   return (
@@ -360,7 +356,6 @@ export const GenericReadableMessage = (props: Props) => {
             </div>
           )}
         </div>
-       {/* More Info: a shared contact keeps the sender's avatar beside it (Figma 5296:51617) */}
        {(!isDetailView || (address && name)) && <MessageAvatar messageId={messageId} />}
         {/* {expirationLength && expirationTimestamp && (
           <ExpireTimer

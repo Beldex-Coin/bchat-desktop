@@ -98,7 +98,6 @@ export const SelectionOverlay = () => {
   // const convoName = useConversationUsername(selectedConversationKey);
 
   const [canDeleteEveryone, setCanDeleteEveryone] = useState(false);
-  // The trash icon swaps the count for the two delete choices (Figma 1:10485)
   const [showDeleteOptions, setShowDeleteOptions] = useState(false);
 
   useEffect(() => {
@@ -245,7 +244,6 @@ const ExpirationLength = (props: { expirationSettingName?: string; expirationSho
   return (
     <div className="module-conversation-header__expiration">
       <div className="module-conversation-header__expiration__clock-icon" />
-      {/* Figma 1:7726: stopwatch with the short setting ("30m") over its lower right */}
       <span className="expiration-badge" aria-hidden="true">
         <BchatIcon iconType="stopwatch" iconSize={22} iconColor="var(--pal-t-ebebeb)" />
         <span className="expiration-badge__text">{props.expirationShort}</span>
@@ -401,8 +399,6 @@ const ConversationHeaderTitle = () => {
     const count = String(memberCount);
     memberCountText = i18n('members', [count]);
   }
-  // verified BNS holder: "BNS" chip with the green verified mark after the name (Figma
-  // 5296:21072)
   const bnsTag = convoProps?.isBnsHolder ? (
     <span className="bns-tag">
       BNS

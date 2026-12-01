@@ -204,7 +204,6 @@ export class BchatConversation extends React.Component<Props, State> {
           okTheme: BchatButtonColor.Primary,
           okText: window.i18n('send'),
           iconShow: true,
-          // Figma 1:25893 amber warning triangle
           customIcon:
             (
               <BchatIcon iconType="warning" iconSize={26} iconColor="var(--pal-t-f0af13)" />
@@ -243,7 +242,6 @@ export class BchatConversation extends React.Component<Props, State> {
       reactListModalstate,
     } = this.props;
     const selectionMode = selectedMessages.length > 0;
-    // While the Social Group overlay is open the main view shows its illustration (Figma 4:839)
     if (focusedSection === SectionType.Opengroup) {
       return <MessageView variant="social" />;
     }
@@ -256,8 +254,6 @@ export class BchatConversation extends React.Component<Props, State> {
       focusedSection !== SectionType.Opengroup &&
       focusedSection !== SectionType.NewChat
     ) {
-      // The new-chat form lives in the left pane (LeftPaneMessageSection), so the main view
-      // only shows the illustration + privacy note (Figma 1:56419)
       return <MessageView />;
     }
     if (!selectedConversation || !messagesProps) {

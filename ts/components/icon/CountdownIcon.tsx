@@ -1,8 +1,5 @@
 import classNames from 'classnames';
 
-// The countdown stopwatch (Figma "Timer 1", 1:7848) as two parts so its hand can turn on its own:
-// the dial with the crown stays still and, while `spinning`, the hand sweeps round the centre
-// (see .countdown-icon in stylesheets/_theme_rules.scss).
 const CountdownIcon = (props: { iconSize: number; color: string; spinning?: boolean }) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"

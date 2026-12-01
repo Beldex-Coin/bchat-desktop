@@ -194,8 +194,6 @@ export const SharedContactCardMessage = (props: PropsForSharedContact) => {
                           />
                         {userName}
                       </UserNameWrapper>
-                      {/* Figma 5296:48164: several contacts show only "Liya and 2 others" - the
-                          first contact's BChat ID would read as if it were the only one */}
                       {!(sharedContactNameList.length > 1) && (
                         <span
                           className="group-type"

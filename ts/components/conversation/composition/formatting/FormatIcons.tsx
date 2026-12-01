@@ -1,5 +1,3 @@
-// Formatting toolbar glyphs (Figma 5773:6239 "Formatting toolbar", 27px frames): drawn in currentColor
-// so the button's state (default / hover / active / disabled) sets their colour.
 import type { ReactNode } from 'react';
 
 const LINES = 'M11.25 8.699H21V9.799H11.25ZM11.25 13.5H21V14.6H11.25ZM11.25 18.301H21V19.401H11.25Z';

@@ -79,7 +79,6 @@ export const BchatViewContactPanel = (props: showViewContactPanelTypes) => {
             <span className="light-only-inline">
               <BchatIconButton iconType={'xWithCircle'} iconSize={26} iconColor="var(--color-text)" />
             </span>
-            {/* Figma 71:10208 light-grey X in a #222 square */}
             <span className="dark-only-inline">
               <BchatIcon iconType="x" iconSize={12} iconColor="var(--pal-t-acacac)" />
             </span>

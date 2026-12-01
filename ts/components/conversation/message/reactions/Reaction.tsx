@@ -93,7 +93,6 @@ export const Reaction = (props: ReactionProps): ReactElement => {
   const reactionsMap = (reactions && Object.fromEntries(reactions)) || {};
   const senders = reactionsMap[emoji].senders ? Object.keys(reactionsMap[emoji].senders) : [];
   const count = reactionsMap[emoji].count;
-  // the dark reactors sheet (Figma 5296:43707) shows the count on every tab, "1" included
   const showCount = count !== undefined && (count > 1 || (inModal && true));
 
   const reactionRef = useRef<HTMLDivElement>(null);

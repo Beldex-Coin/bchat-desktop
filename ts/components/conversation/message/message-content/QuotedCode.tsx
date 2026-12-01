@@ -1,9 +1,5 @@
 import { BchatIcon } from '../../../icon';
 
-// Replies to a code message (Figma "Reply Code type message": dark 6731:1411, white 6731:5536): the
-// quote shows the code itself - its first two lines with their numbers, a "</> CODE" chip and
-// "+N more lines" - in place of the message text (and without the code card's Copy button).
-
 const SHOWN_LINES = 2;
 
 /** The lines of a message's (first) ``` code block, or null when it has none. */

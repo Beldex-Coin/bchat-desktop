@@ -1,6 +1,5 @@
 import React from 'react';
 
-// `mono`: dark theme, one grey (Figma 71:9211 "Document 3")
 const MediaFileIcon: React.FC<{ mono?: boolean }> = ({ mono }) => {
   if (mono) {
     return (

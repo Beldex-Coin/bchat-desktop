@@ -84,7 +84,6 @@ class BchatPasswordPromptInner extends React.PureComponent<{}, State> {
           id="password-prompt-input"
           type={this.state.PasswordVisible ?"password":''}
           defaultValue=""
-          // Figma 71:15363: "Enter your password"
           placeholder={
             window.i18n('enterPassword')
           }
@@ -162,12 +161,10 @@ class BchatPasswordPromptInner extends React.PureComponent<{}, State> {
                 </span>
 
                 <div className={infoAreaClass}>
-                  {/* Figma 71:15363: one-line "Enter Password" title */}
                   <h1>
                     <span className="light-only-inline">{window.i18n('passwordViewTitle')}</span>
                     <span className="dark-only-inline">{window.i18n('password')}</span>
                   </h1>
-                  {/* Figma 174:23 subtitle */}
                   <p className="password-subtitle">{window.i18n('deviceEncryptedAtRest')}</p>
                 </div>
                 {spinner || featureElement}
@@ -176,7 +173,6 @@ class BchatPasswordPromptInner extends React.PureComponent<{}, State> {
             ) : (
               <>
                 {clearDataView}
-                {/* Figma 71:15512 "clear_data" card */}
                 <ConfirmCard
                   className="confirm-card--gate"
                   icon="warning"
@@ -199,12 +195,10 @@ class BchatPasswordPromptInner extends React.PureComponent<{}, State> {
               {' '}
               {buttonGroup}
             </div>
-            {/* Figma 174:23 - opens the same clear-data step as "Reset database" */}
             {!this.state.clearDataView && (
               <div className="password-forgot" role="button" onClick={this.initClearDataView}>
                 {window.i18n('forgotRestoreWithSeed')}
                 <BchatIcon
-                  // the arrow fills ~16 of the icon's 21: 24px draws it 19px wide (Figma 14 -> 19)
                   iconType="KeyboardBackspaceArrow"
                   iconSize={24}
                   iconRotation={180}

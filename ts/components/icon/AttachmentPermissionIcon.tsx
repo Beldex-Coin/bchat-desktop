@@ -1,5 +1,3 @@
-// Figma 5296:10773 "Edit Image" - #ebebeb picture frame with a green pencil, used in the attachment
-// "Permission Required!" confirm (24px artboard in the 43.5 -> 58px well).
 const AttachmentPermissionIcon = () => (
   <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path

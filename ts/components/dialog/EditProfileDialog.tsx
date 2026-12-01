@@ -160,7 +160,6 @@ export class EditProfileDialog extends React.Component<{}, State> {
                     dataTestId="modal-close-button"
                   />
                 </span>
-                {/* Plain X in the light square (Figma 1:51366), like the other popups */}
                 <span className="dark-only-inline">
                   <BchatIconButton iconType="x" iconSize={12} iconColor="var(--pal-t-0b0b0b)" onClick={this.closeDialog} />
                 </span>
@@ -170,7 +169,6 @@ export class EditProfileDialog extends React.Component<{}, State> {
             {(viewDefault || viewQR) && this.renderDefaultView()}
             {viewEdit && this.renderEditView()}
             {this.renderBnsVerified(isBnsHolder)}
-            {/* Show IDs / Show QR segmented tabs (Figma 1:51366) */}
             <div className="id-tabs" role="tablist">
               <button
                 role="tab"

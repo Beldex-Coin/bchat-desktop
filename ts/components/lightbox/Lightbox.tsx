@@ -146,8 +146,6 @@ const IconButton = ({ onClick, type }: IconButtonProps) => {
     }
     onClick();
   };
-  // Figma 1:49963: square controls - grey prev, green next, light close,
-  // grey download
   return (
     <span
       className={`lightbox-btn lightbox-btn--${type}`}

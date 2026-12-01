@@ -391,7 +391,6 @@ export const Quote = (props: QuotePropsWithListener) => {
     onClick,
   } = props;
 
-  // a reply to a code message: the code itself (Figma 6731:5862 sent / 6731:6183 received)
   const quotedCode = !attachment && !isSharedContact ? getQuotedCode(text) : null;
   if (quotedCode) {
     return (

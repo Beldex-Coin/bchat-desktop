@@ -608,7 +608,6 @@ export const BchatRightPanelWithDetails = () => {
                       iconSize={16}
                       iconColor="var(--pal-t-00bc33)"
                       onClick={() => {
-                        // Rename in the "Change group name" popup (Figma 1:63151)
                         void showUpdateGroupNameByConvoId(id);
                       }}
                       dataTestId="edit-group-name-icon"
@@ -772,7 +771,6 @@ export const BchatRightPanelWithDetails = () => {
                           onClick={() => onClickOK()}
                         />
                       </span>
-                      {/* Figma 1:62093: small grey cancel square + green confirm square */}
                       <span className="dark-only-inline member-actions">
                         <span
                           className="mini-square mini-square--cancel"

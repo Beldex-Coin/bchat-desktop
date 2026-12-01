@@ -125,8 +125,6 @@ export class LeftPaneMessageSection extends React.Component<Props, State> {
     const { conversations, conversationRequestsUnread, directContact } = this.props;
     const convolen: boolean =
       conversations?.length === 0 && conversationRequestsUnread === 0 && directContact.length === 0;
-    // Figma 1:56419: with no chats yet the pane shows the Start a New Chat panel,
-    // and the main view shows the privacy illustration (see BchatConversation).
     if (convolen && !overlayMode) {
       return (
         <div className="bchat-left-pane-section-content">

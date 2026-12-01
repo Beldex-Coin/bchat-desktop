@@ -226,7 +226,6 @@ export const UpdateGroupMembersDialog = (props: Props) => {
   // const titleText = window.i18n('updateGroupDialogTitle', [convoProps.name || '']);
   const titleText = window.i18n('groupMembers');
 
-  // Figma 5296:46344: same card as Remove Moderators - boxed list, chamfered rows, Close / Remove
   return (
     <BchatWrapperModal
       title={titleText}

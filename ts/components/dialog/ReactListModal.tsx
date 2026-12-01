@@ -233,7 +233,6 @@ const ReactionSenderItem = ({
         >
           {emoji}
         </span>
-        {/* Figma 5296:43796: small chamfered "Remove" chip right after your reaction */}
         {sender === me && (
           <button type="button" className="react-list__remove" onClick={() => onRemove(emoji)}>
             <BchatIcon iconType="trash" iconSize={14} iconColor="var(--pal-t-acacac)" />
@@ -417,7 +416,6 @@ export const ReactListModal = (props: Props): ReactElement => {
               <span className="light-only-inline">
                 <BchatIconButton iconType="x" iconSize={'large'} onClick={handleClose} />
               </span>
-              {/* The square close used by the other sheets (Figma 5296:43701) */}
               <button
                 type="button"
                 className="close-square react-list__close"

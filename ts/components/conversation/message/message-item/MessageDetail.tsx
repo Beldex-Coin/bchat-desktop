@@ -163,7 +163,6 @@ export const MessageMoreInfoModal = (props: MessagePropsDetails) => {
           disabled: false,
         }}
       >
-        {/* Square close in the corner (Figma 1:50390) */}
         <button
           className="close-square"
           onClick={() => dispatch(updateMessageMoreInfoModal(null))}

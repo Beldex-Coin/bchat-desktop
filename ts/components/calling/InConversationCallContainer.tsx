@@ -133,10 +133,6 @@ export const VideoLoadingSpinner = (props: { fullWidth: boolean }) => {
   );
 };
 
-/**
- * A participant's microphone is off (Figma 5296:36254 "mic cut"): a 25.5 -> 34px square at their
- * tile's top-start corner with the crossed-out microphone.
- */
 const CallMuteMark = ({ className }: { className?: string }) => (
   <span className={classNames('call-card__mute', className)} aria-hidden="true">
     <BchatIcon iconType="micSlash" iconSize={18} iconColor="currentColor" />

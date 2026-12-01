@@ -17,8 +17,6 @@ import React from 'react';
 
 const linkify = LinkifyIt();
 
-// A code block in a message (Figma 5773:8291 / white 5808:56835 "Code block"): a card with a CODE label
-// and a Copy button over a rule, the code under it as typed. "Copy" reads "Copied" for 2s.
 export const MessageCodeBlock = ({ code }: { code: string }) => {
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>();
@@ -41,7 +39,6 @@ export const MessageCodeBlock = ({ code }: { code: string }) => {
           onClick={copy}
         >
           {copied ? (
-            // Figma 5773:8847 / 5808:57391 "Copied": a green tick before the label
             <svg width="11" height="9" viewBox="0 0 8 6.4" aria-hidden="true">
               <path
                 d="M0 3.2L1.12 2.08L2.88 3.84L6.88 0L8 1.12L2.88 6.08L0 3.2Z"
@@ -290,8 +287,6 @@ const Linkify = (props: LinkifyProps): JSX.Element => {
     dispatch(
       updateConfirmModal({
         title: window.i18n('linkVisitWarningTitle'),
-        // Figma 5296:6628: the link in #ebebeb on the grey message (the message is HTML, so
-        // the link's own characters are escaped)
         message: window.i18n('linkVisitWarningMessage', [
               `<span class="confirm-highlight">${String(url)
                 .replace(/&/g, '&amp;')
@@ -312,8 +307,6 @@ const Linkify = (props: LinkifyProps): JSX.Element => {
         onClickCancel: () => {
           MessageInteraction.copyBodyToClipboard(url);
         },
-        // Figma 5296:6640 / 5296:6647: the open-link arrow 11.3 -> 15px, the copy pages
-        // 13.1 -> 18px tall
         okIcon: { icon: 'openLinkBtn', size: 15 },
         cancelIcon: { icon: 'copy', size: 18 },
       })

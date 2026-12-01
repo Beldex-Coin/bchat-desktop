@@ -1,6 +1,3 @@
-// "No contacts Yet!" picture of the Secret Group screen (Figma 5808:4030 white / 5296:3794 dark): two
-// contact cards (a square avatar and a name bar each), two crosses and two dots. 200 x 81.45 ->
-// 267 x 109px. The colours come from the theme (--empty-art-* in _theme_rules.scss).
 const CARD = 'M0 0H123V33H0Z';
 const AVATAR = 'M0 0H12.571L16 3.429V16H0Z';
 const DOT =

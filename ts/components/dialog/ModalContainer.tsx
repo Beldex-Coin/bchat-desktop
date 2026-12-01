@@ -56,9 +56,6 @@ import { ReactClearAllModal } from './ReactClearAllModal';
 
 
 
-// Popups frost only the content side, from under its header (Figma 5808:15739): measure where the
-// open screen's header ends and where the content side starts, for the dialog backdrop's CSS
-// (--modal-top / --modal-start, used by `.bchat-dialog.modal::before`)
 const measureModalArea = () => {
   const root = document.documentElement;
   const isRtl = getComputedStyle(root).direction === 'rtl' || document.body?.dir === 'rtl';

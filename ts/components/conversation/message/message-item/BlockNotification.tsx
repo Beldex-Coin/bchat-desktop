@@ -4,11 +4,6 @@ import { PropsForBlockNotification } from '../../../../models/messageType';
 import { NotificationBubble } from './notification-bubble/NotificationBubble';
 import { ReadableMessage } from './ReadableMessage';
 
-/**
- * Local notice in a 1:1 chat when we block / unblock the contact (Figma 5296:28093): the same
- * chamfered chip as the disappearing-timer notices. "You Blocked <name>! Click here to Unblock."
- * unblocks (after the confirm popup) while the contact is still blocked.
- */
 export const BlockNotification = (props: PropsForBlockNotification) => {
   const { messageId, receivedAt, isUnread, type, name, conversationId } = props;
   const isBlocked = useIsBlocked(conversationId);

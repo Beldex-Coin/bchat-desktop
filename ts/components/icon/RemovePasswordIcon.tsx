@@ -1,8 +1,5 @@
 import React from 'react';
 
-// Figma 5296:15232 "remove_password" - #ebebeb padlock with a red cross outlined in the
-// page colour. 22 x 21 artboard -> 29 x 28; the extra 5px over the 24px settings icons hangs into the
-// gap before the title (negative margin) so the title lines up with the other rows.
 const RemovePasswordIconDark = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"

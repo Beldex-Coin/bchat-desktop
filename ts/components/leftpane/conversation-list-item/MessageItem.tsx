@@ -33,7 +33,6 @@ export const MessageItem = (props: { isMessageRequest: boolean,isConvoListItem?:
     return null;
   }
   const { lastMessage, isTyping, unreadCount, isBlocked } = convoProps;
-  // a blocked contact's row says "Blocked" instead of the last message (Figma 5808:2942)
   if (isBlocked) {
     return (
       <div className="module-conversation-list-item__message">

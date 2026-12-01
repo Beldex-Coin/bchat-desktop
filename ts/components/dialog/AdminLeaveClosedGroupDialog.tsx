@@ -60,7 +60,6 @@ export const AdminLeaveClosedGroupDialog = (props: Props) => {
       }}
       iconShow={true}
       customIcon={
-        // Figma 5296:32276: the red "logout" door in the popup's icon square
         <BchatIcon iconType="logout" iconSize={32} iconColor="var(--pal-t-ff3e3e)" />
       }
     >

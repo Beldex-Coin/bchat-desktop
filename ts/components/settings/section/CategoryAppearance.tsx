@@ -102,8 +102,6 @@ export const SettingsCategoryAppearance = (props: { hasPassword: boolean | null 
           />
         )} */}
 
-        {/* Theme picker (Figma 26:7734): Noir (dark) / Ghost (white) cards; picking the other card
-            switches the theme */}
         <div className="theme-picker">
           <div className="theme-picker__label">{window.i18n('themeLabel')}</div>
           <div className="theme-picker__cards" role="radiogroup">

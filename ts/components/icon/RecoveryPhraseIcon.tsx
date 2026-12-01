@@ -1,5 +1,3 @@
-// "News 1" from the Recovery Phrase card (Figma 194:2222): grey page + green text lines.
-// Two colours, so it is drawn here rather than in Icons.tsx.
 const RecoveryPhraseIcon = (props: { iconSize?: number }) => {
   const size = props.iconSize ?? 77;
   return (
