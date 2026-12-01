@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { AttachmentType, getExtensionForDisplay } from '../../types/Attachment';
-import { BchatIcon } from '../icon';
+import { AttachmentCloseIcon } from '../icon/AttachmentCloseIcon';
 
 interface Props {
   attachment: AttachmentType;
@@ -25,7 +25,7 @@ export class StagedGenericAttachment extends React.Component<Props> {
             }
           }}
         >
-          <BchatIcon iconType={'xWithCircle'} iconSize={16} iconColor="var(--pal-t-ffffff)" />
+          <AttachmentCloseIcon />
         </div>
         <div className="module-staged-generic-attachment__icon">
           {extension ? (

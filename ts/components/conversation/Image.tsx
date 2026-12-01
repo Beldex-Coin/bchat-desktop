@@ -5,7 +5,7 @@ import { Spinner } from '../basic/Spinner';
 import { AttachmentType, AttachmentTypeWithPath } from '../../types/Attachment';
 import { useEncryptedFileFetch } from '../../hooks/useEncryptedFileFetch';
 import { useDisableDrag } from '../../hooks/useDisableDrag';
-import { BchatIcon } from '../icon';
+import { AttachmentCloseIcon } from '../icon/AttachmentCloseIcon';
 
 type Props = {
   alt: string;
@@ -158,7 +158,7 @@ export const Image = (props: Props) => {
             }
           }}
         >
-          <BchatIcon iconType={'xWithCircle'} iconSize={16} iconColor="var(--pal-t-ffffff)" />
+          <AttachmentCloseIcon />
         </div>
       ) : // <BchatIcon iconType={'xWithCircle'} iconSize={16} />
       null}

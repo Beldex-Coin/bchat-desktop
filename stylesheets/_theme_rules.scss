@@ -11011,3 +11011,14 @@ $dark-cut-call-btn: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 10
     margin-bottom: 9px;
   }
 }
+
+// The close on attachment thumbnails in the message box (clear_dark_theme / clear_wht_theme): a
+// #0b0b0b circle with a #d9d9d9 cross in a #333 outline (white: #ebebeb, #0b0b0b cross, #444
+// outline) - it shows on white and on black pictures alike
+#{$dark} .module-image__close-button {
+  --attach-close-ring: #{if($theme-light, #ebebeb, #0b0b0b)};
+  --attach-close-inner: #{if($theme-light, #0b0b0b, #d9d9d9)};
+  --attach-close-line: #{if($theme-light, #444, #333)};
+  display: flex;
+  line-height: 0;
+}
