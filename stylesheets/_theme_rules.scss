@@ -23,6 +23,33 @@ $dark-danger: c(#ff3e3e, f);
 // ---- 1. Typeface: Inter everywhere by default ----
 // Set once on <body>; every descendant inherits (with !important so the old per-element Poppins
 // rules lose). Any rule below that sets a font on an element therefore reaches its children too.
+// The small square buttons in the corners of popups and panels (close, profile picture) with
+// the top-end corner cut (Figma "Rectangle 913": 21.21 square cut 3.48 x 3.15 -> 28px cut 4.6 x 4.2):
+// the line is the button's own colour showing around a ::before plate, so it follows the cut too.
+// The element must be positioned (absolute here, or relative).
+@mixin dark-corner-button($fill, $line, $line-width, $hover-fill, $cut-x: 4.6px, $cut-y: 4.2px) {
+  isolation: isolate;
+  background: $line !important;
+  border: 0 !important;
+  clip-path: polygon(0 0, calc(100% - #{$cut-x}) 0, 100% $cut-y, 100% 100%, 0 100%);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: $line-width;
+    z-index: -1;
+    background: $fill;
+    clip-path: polygon(0 0, calc(100% - #{$cut-x}) 0, 100% $cut-y, 100% 100%, 0 100%);
+    pointer-events: none;
+  }
+  &:hover {
+    background: $line !important;
+  }
+  &:hover::before {
+    background: $hover-fill;
+  }
+}
+
 #{$dark} body {
   font-family: $dark-font-ui !important;
 }
@@ -3975,19 +4002,21 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
     font-weight: 400;
     color: c(#ebebeb, t);
   }
+  // the panel's close: the same cut-corner square as the popups' (white 5808 "scrt grp info")
   .group-settings-header-title-wrapper .group-settings-header-closeBox {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
     width: 28px;
     height: 28px;
-    background-color: c(rgba(235, 235, 235, 0.8), f);
-    border: 1px solid c(#444, s);
     cursor: pointer;
-
-    &:hover {
-      background-color: c(#ebebeb, f);
-    }
+    @include dark-corner-button(
+      if($theme-light, rgba(34, 34, 34, 0.8), rgba(235, 235, 235, 0.8)),
+      if($theme-light, #c4c4c4, #444),
+      if($theme-light, 0.5px, 1px),
+      if($theme-light, #222, #ebebeb)
+    );
   }
   .group-settings-header-avatarBox {
     margin-top: 24px;
@@ -6910,7 +6939,8 @@ $dark-cut-id-tabs: polygon(0 0, calc(100% - 19px) 0, 100% 19px, 100% 100%, 21px 
   display: none !important;
 }
 
-// square close (Figma "Rectangle 913" 21px, #EBEBEB 80%, dark X)
+// square close (Figma "Rectangle 913" 21px, #EBEBEB 80%, dark X; white 5808:25680: #222 @ 80% on a
+// 0.33 -> 0.5px #c4c4c4 line, white X), its top-end corner cut
 #{$dark} .close-square,
 #{$dark} .edit-profile-dialog .profileClose {
   position: absolute;
@@ -6923,13 +6953,13 @@ $dark-cut-id-tabs: polygon(0 0, calc(100% - 19px) 0, 100% 19px, 100% 100%, 21px 
   width: 28px;
   height: 28px;
   padding: 0;
-  background: c(rgba(235, 235, 235, 0.8), f);
-  border: 1px solid c(#444, s);
   cursor: pointer;
-
-  &:hover {
-    background: c(#ebebeb, f);
-  }
+  @include dark-corner-button(
+    if($theme-light, rgba(34, 34, 34, 0.8), rgba(235, 235, 235, 0.8)),
+    if($theme-light, #c4c4c4, #444),
+    if($theme-light, 0.5px, 1px),
+    if($theme-light, #222, #ebebeb)
+  );
 }
 #{$dark} .edit-profile-dialog .profileClose {
   // the whole square is the button: the X fills it, so a click anywhere on it closes
@@ -7063,17 +7093,21 @@ $dark-cut-id-tabs: polygon(0 0, calc(100% - 19px) 0, 100% 19px, 100% 100%, 21px 
       width: auto !important;
     }
   }
+  // the picture / delete buttons beside the avatar: the corner buttons' cut (5.9 x 5.4px at 36px)
   .editActionBtn {
+    position: relative;
     display: flex;
     width: 36px;
     height: 36px;
     margin: 0;
-    background: c(rgba(34, 34, 34, 0.5), f);
-    border: 1px solid c(#444, s);
-
-    &:hover {
-      background: c(#333, f);
-    }
+    @include dark-corner-button(
+      c(rgba(34, 34, 34, 0.5), f),
+      c(#444, s),
+      1px,
+      c(#333, f),
+      5.9px,
+      5.4px
+    );
   }
 
   // name + green pencil, or the inline name field while editing
@@ -9189,12 +9223,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   inset-inline-end: 19px;
   width: 32px;
   height: 32px;
-  background: c(rgba(34, 34, 34, 0.5), f);
-  border: 1px solid c(#444, s);
-
-  &:hover {
-    background: c(#333, f);
-  }
+  @include dark-corner-button(c(rgba(34, 34, 34, 0.5), f), c(#444, s), 1px, c(#333, f), 5.2px, 4.8px);
 }
 
 // ---- Settings > Hops (Figma 324:4824 "3 hops", 324:4968 "1 hop", 324:5105 "no hops") ----
