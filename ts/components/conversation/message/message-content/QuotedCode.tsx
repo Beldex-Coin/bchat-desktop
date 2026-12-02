@@ -1,4 +1,5 @@
 import { BchatIcon } from '../../../icon';
+import { codeWithNames } from '../../../../util/codeMentions';
 
 const SHOWN_LINES = 2;
 
@@ -19,7 +20,7 @@ export const QuotedCodeLines = ({ lines }: { lines: Array<string> }) => (
     {lines.slice(0, SHOWN_LINES).map((line, i) => (
       <div className="quoted-code__line" key={i}>
         <span className="quoted-code__no">{i + 1}</span>
-        <span className="quoted-code__text">{line || ' '}</span>
+        <span className="quoted-code__text">{codeWithNames(line) || ' '}</span>
       </div>
     ))}
   </div>

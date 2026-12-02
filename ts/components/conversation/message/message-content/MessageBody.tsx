@@ -14,6 +14,7 @@ import { LinkPreviews } from '../../../../util/linkPreviews';
 import { BchatButtonColor } from '../../../basic/BchatButton';
 import { BchatIcon } from '../../../icon/BchatIcon';
 import React from 'react';
+import { codeWithNames } from '../../../../util/codeMentions';
 
 const linkify = LinkifyIt();
 
@@ -24,7 +25,7 @@ export const MessageCodeBlock = ({ code }: { code: string }) => {
   const copy = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    window.clipboard?.writeText(code.replace(/\u2060/g, ''));
+    window.clipboard?.writeText(codeWithNames(code).replace(/\u2060/g, ''));
     setCopied(true);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setCopied(false), 2000);
@@ -54,7 +55,9 @@ export const MessageCodeBlock = ({ code }: { code: string }) => {
           {copied ? window.i18n('codeBlockCopied') : window.i18n('editMenuCopy')}
         </button>
       </span>
-      <code className="code-block">{code}</code>
+      <code className="code-block">
+        <AddMentions text={code} isGroup={true} />
+      </code>
     </span>
   );
 };
@@ -225,7 +228,9 @@ export const MessageBody = (props: Props) => {
       {segments.map((seg, i) => {
         if (seg.isCode) {
           return isConvoListItem ? (
-            <span key={i}>{seg.content}</span>
+            <code key={i} className="inline-code">
+              {codeWithNames(seg.content.replace(/\n+/g, ' '))}
+            </code>
           ) : (
             <MessageCodeBlock key={i} code={seg.content} />
           );
@@ -661,7 +666,7 @@ export const formatText = (
       parts.push(
         inner && inner.trim() ? (
           <code key={currentKey} className="code-block">
-            {inner}
+            {codeWithNames(inner)}
           </code>
         ) : (
           renderPlainText(token, `${currentKey}-empty`)
@@ -672,7 +677,7 @@ export const formatText = (
       parts.push(
         inner && inner.trim() ? (
           <code key={currentKey} className="inline-code">
-            {inner}
+            {codeWithNames(inner)}
           </code>
         ) : (
           renderPlainText(token, `${currentKey}-empty`)

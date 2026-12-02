@@ -2348,6 +2348,13 @@ $dark-composer-h: 60px;
     background: if($theme-light, rgba(193, 225, 199, 0.85), rgba(0, 108, 29, 0.85));
     color: if($theme-light, #222, #ebebeb);
   }
+  // a mention taken in by the selection: the same selection colour (it can't take the text one)
+  .mention-node {
+    cursor: pointer;
+  }
+  .mention-node--selected {
+    background: if($theme-light, rgba(193, 225, 199, 0.85), rgba(0, 108, 29, 0.85));
+  }
   ul {
     padding-inline-start: 0;
     list-style: none;

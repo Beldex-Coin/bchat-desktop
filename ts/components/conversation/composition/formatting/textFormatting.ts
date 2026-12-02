@@ -32,11 +32,13 @@ import {
   REMOVE_LIST_COMMAND,
 } from '@lexical/list';
 import { CodeBlockNode } from '../../TextFormatingPlugin';
+import { MentionFormat, MentionNode } from '../../MentionNode';
 import {
   $createHiddenMarker,
   $createLinkTextNode,
   $isLinkTextNode,
   getLinkUrl,
+  isHiddenMarker,
   linkAddressLabel,
   normalizeLinkUrl,
   stripZeroWidth,
@@ -124,13 +126,23 @@ const $formattableTextNodes = (selection: RangeSelection): Array<TextNode> => {
     }
     return [];
   }
-  return selection
-    .getNodes()
-    .filter(
-      (n): n is TextNode =>
-        $isTextNode(n) && !n.isToken() && stripZeroWidth(n.getTextContent()).trim() !== ''
-    );
+  // only the part of each text node the selection takes in (a node it just touches doesn't count)
+  const [start, end] = selection.isBackward()
+    ? [selection.focus, selection.anchor]
+    : [selection.anchor, selection.focus];
+  return selection.getNodes().filter((n): n is TextNode => {
+    if (!$isTextNode(n) || n.isToken()) {
+      return false;
+    }
+    const text = n.getTextContent();
+    const from = start.type === 'text' && start.key === n.getKey() ? start.offset : 0;
+    const to = end.type === 'text' && end.key === n.getKey() ? end.offset : text.length;
+    return stripZeroWidth(text.slice(from, to)).trim() !== '';
+  });
 };
+
+const $selectedMentions = (selection: RangeSelection): Array<MentionNode> =>
+  selection.getNodes().filter((n): n is MentionNode => n instanceof MentionNode);
 
 export const $getFormatState = (): FormatState => {
   const selection = $getSelection();
@@ -140,8 +152,12 @@ export const $getFormatState = (): FormatState => {
   const anchor = selection.anchor.getNode();
   const top = $topLevel(anchor);
   const textNodes = $formattableTextNodes(selection);
+  // mentions in the selection count too (they take bold / italic / strike, never inline code)
+  const mentions = selection.isCollapsed() ? [] : $selectedMentions(selection);
   const has = (format: InlineFormat) =>
-    textNodes.length > 0 && textNodes.every(n => n.hasFormat(format));
+    textNodes.length + mentions.length > 0 &&
+    textNodes.every(n => n.hasFormat(format)) &&
+    mentions.every(m => format !== 'code' && m.hasFormat(format));
 
   return {
     bold: has('bold'),
@@ -432,9 +448,269 @@ const $removeInlineFormat = (selection: RangeSelection, format: InlineFormat) =>
   }
 };
 
+/**
+ * A selection with mentions in it (like Slack): the mentions take bold / italic / strike themselves
+ * (sent around the mention), and the text either side of them is formatted as usual, piece by piece.
+ */
+const $toggleFormatWithMentions = (
+  selection: RangeSelection,
+  format: InlineFormat,
+  mentions: Array<MentionNode>
+) => {
+  const on = !$getFormatState()[format];
+  if (format !== 'code') {
+    mentions.forEach(mention => mention.setFormat(format, on));
+  }
+  // the selected text between / beside the mentions, in pieces of one line each
+  const [start, end] = selection.isBackward()
+    ? [selection.focus, selection.anchor]
+    : [selection.anchor, selection.focus];
+  const groups: Array<Array<TextNode>> = [];
+  let current: Array<TextNode> = [];
+  selection.getNodes().forEach(node => {
+    const prev = current[current.length - 1];
+    if ($isTextNode(node) && !$isLinkTextNode(node) && (!prev || prev.getParent()?.is(node.getParent()))) {
+      current.push(node);
+      return;
+    }
+    if (current.length) {
+      groups.push(current);
+    }
+    current = $isTextNode(node) && !$isLinkTextNode(node) ? [node] : [];
+  });
+  if (current.length) {
+    groups.push(current);
+  }
+  type Piece = { nodes: Array<TextNode>; from: number; to: number };
+  const pieces: Array<Piece> = [];
+  groups.forEach(group => {
+    const texts = group.filter(n => !n.isToken());
+    if (!texts.length) {
+      return;
+    }
+    const first = texts[0];
+    const last = texts[texts.length - 1];
+    let from = start.type === 'text' && start.key === first.getKey() ? start.offset : 0;
+    let to = end.type === 'text' && end.key === last.getKey() ? end.offset : last.getTextContentSize();
+    // spaces at the ends of the piece stay outside its marks
+    const firstText = first.getTextContent();
+    while (from < (first.is(last) ? to : firstText.length) && /[\s\u200B]/.test(firstText[from])) {
+      from++;
+    }
+    const lastText = last.getTextContent();
+    while (to > (first.is(last) ? from : 0) && /[\s\u200B]/.test(lastText[to - 1])) {
+      to--;
+    }
+    const chosen = first.is(last)
+      ? firstText.slice(from, to)
+      : firstText.slice(from) + texts.slice(1, -1).map(n => n.getTextContent()).join('') + lastText.slice(0, to);
+    if (stripZeroWidth(chosen).trim()) {
+      pieces.push({ nodes: texts, from, to });
+    }
+  });
+  const marker = MARKERS[format];
+  // the whole selection afterwards: from its first node to its last (text or mention)
+  let selFirst: LexicalNode | null = null;
+  let selLast: LexicalNode | null = null;
+  const take = (node: LexicalNode) => {
+    if (!selFirst || node.isBefore(selFirst)) {
+      selFirst = node;
+    }
+    if (!selLast || selLast.isBefore(node)) {
+      selLast = node;
+    }
+  };
+  mentions.forEach(take);
+  pieces.forEach(({ nodes, from, to }) => {
+    const range = $createRangeSelection();
+    range.anchor.set(nodes[0].getKey(), from, 'text');
+    range.focus.set(nodes[nodes.length - 1].getKey(), to, 'text');
+    $setSelection(range);
+    if (on) {
+      const picked = range
+        .extract()
+        .filter((n): n is TextNode => $isTextNode(n) && !n.isToken());
+      if (!picked.length || picked.every(n => n.hasFormat(format))) {
+        picked.forEach(take);
+        return;
+      }
+      picked.forEach(n => {
+        if (!n.hasFormat(format)) {
+          n.toggleFormat(format);
+        }
+      });
+      picked[0].insertBefore($createHiddenMarker(marker));
+      picked[picked.length - 1].insertAfter($createHiddenMarker(marker));
+      picked.forEach(take);
+    } else {
+      const picked = range.extract().filter((n): n is TextNode => $isTextNode(n) && !n.isToken());
+      $removeInlineFormat(range, format);
+      picked.filter(n => n.isAttached()).forEach(take);
+    }
+  });
+  // everything that was selected stays selected
+  const firstNode = selFirst as LexicalNode | null;
+  const lastNode = selLast as LexicalNode | null;
+  if (firstNode && lastNode && firstNode.isAttached() && lastNode.isAttached()) {
+    const kept = $createRangeSelection();
+    if ($isTextNode(firstNode)) {
+      kept.anchor.set(firstNode.getKey(), 0, 'text');
+    } else {
+      kept.anchor.set(firstNode.getParentOrThrow().getKey(), firstNode.getIndexWithinParent(), 'element');
+    }
+    if ($isTextNode(lastNode)) {
+      kept.focus.set(lastNode.getKey(), lastNode.getTextContentSize(), 'text');
+    } else {
+      kept.focus.set(lastNode.getParentOrThrow().getKey(), lastNode.getIndexWithinParent() + 1, 'element');
+    }
+    $setSelection(kept);
+  }
+};
+
+
+/* ---------------------------------------------------------------------------------------------- */
+/* mentions                                                                                        */
+/* ---------------------------------------------------------------------------------------------- */
+
+const MENTION_MARKER_FORMATS: Record<string, MentionFormat | undefined> = {
+  '*': 'bold',
+  _: 'italic',
+  '~': 'strikethrough',
+};
+const TEXT_MARKER_FORMATS: Record<string, InlineFormat | undefined> = {
+  '*': 'bold',
+  _: 'italic',
+  '~': 'strikethrough',
+  '`': 'code',
+};
+
+const isEmptyRunHolder = (node: LexicalNode): boolean =>
+  $isTextNode(node) && !node.isToken() && stripZeroWidth(node.getTextContent()) === '';
+
+/** Takes out the format runs left with nothing in them ("*" + caret holder + "*"), except `keep`'s. */
+const $dropEmptyRuns = (block: ElementNode, keep: LexicalNode) => {
+  let changed = true;
+  while (changed) {
+    changed = false;
+    const children = block.getChildren();
+    for (let i = 0; i < children.length && !changed; i++) {
+      const opener = children[i];
+      if (!isHiddenMarker(opener)) {
+        continue;
+      }
+      let j = i + 1;
+      while (j < children.length && isEmptyRunHolder(children[j]) && !children[j].is(keep)) {
+        j++;
+      }
+      const closer = children[j];
+      if (closer && isHiddenMarker(closer) && closer.getTextContent() === opener.getTextContent()) {
+        children.slice(i, j + 1).forEach(n => n.remove());
+        changed = true;
+      }
+    }
+  }
+};
+
+/**
+ * A mention picked with formats on at the caret (bold turned on, then "@"): the formats close before
+ * the mention, which takes bold / italic / strike itself, and open again after it, so the text typed
+ * next keeps them - the format marks never end up either side of the mention on their own.
+ */
+export const $insertMention = (mention: MentionNode) => {
+  const selection = $getSelection();
+  if (!$isRangeSelection(selection)) {
+    return;
+  }
+  const plainInsert = () => selection.insertNodes([mention, $createTextNode(' ')]);
+  const anchorNode = selection.anchor.getNode();
+  const block = $isTextNode(anchorNode) ? anchorNode.getParent() : null;
+  if (
+    !selection.isCollapsed() ||
+    $getCodeBlock(anchorNode) ||
+    !$isTextNode(anchorNode) ||
+    !$isElementNode(block)
+  ) {
+    plainInsert();
+    return;
+  }
+  const { offset } = selection.anchor;
+  const textNode: TextNode = anchorNode;
+  let left: LexicalNode | null;
+  if (isHiddenMarker(anchorNode)) {
+    left = offset > 0 ? anchorNode : anchorNode.getPreviousSibling();
+  } else if (offset >= textNode.getTextContentSize()) {
+    left = textNode;
+  } else if (offset <= 0) {
+    left = textNode.getPreviousSibling();
+  } else {
+    [left] = textNode.splitText(offset);
+  }
+  // the format marks still open at the caret
+  const open: Array<string> = [];
+  for (const child of block.getChildren()) {
+    if (left === null) {
+      break;
+    }
+    if (isHiddenMarker(child)) {
+      const marker = child.getTextContent();
+      if (open[open.length - 1] === marker) {
+        open.pop();
+      } else {
+        open.push(marker);
+      }
+    }
+    if (child.is(left)) {
+      break;
+    }
+  }
+  if (!open.length) {
+    plainInsert();
+    return;
+  }
+  open.forEach(marker => {
+    const format = MENTION_MARKER_FORMATS[marker];
+    if (format) {
+      mention.setFormat(format, true);
+    }
+  });
+  let cursor: LexicalNode | null = left;
+  const place = (node: LexicalNode) => {
+    if (cursor) {
+      cursor.insertAfter(node);
+    } else {
+      const first = block.getFirstChild();
+      if (first) {
+        first.insertBefore(node);
+      } else {
+        block.append(node);
+      }
+    }
+    cursor = node;
+  };
+  [...open].reverse().forEach(marker => place($createHiddenMarker(marker)));
+  place(mention);
+  place($createTextNode(' '));
+  open.forEach(marker => place($createHiddenMarker(marker)));
+  const holder = $createTextNode(ZERO_WIDTH_SPACE);
+  open.forEach(marker => {
+    const format = TEXT_MARKER_FORMATS[marker];
+    if (format && !holder.hasFormat(format)) {
+      holder.toggleFormat(format);
+    }
+  });
+  place(holder);
+  $dropEmptyRuns(block, holder);
+  holder.select(1, 1);
+};
+
 export const $toggleInlineFormat = (format: InlineFormat) => {
   const selection = $getSelection();
   if (!$isRangeSelection(selection) || $getCodeBlock(selection.anchor.getNode())) {
+    return;
+  }
+  const mentions = selection.isCollapsed() ? [] : $selectedMentions(selection);
+  if (mentions.length) {
+    $toggleFormatWithMentions(selection, format, mentions);
     return;
   }
   if ($getFormatState()[format]) {

@@ -320,6 +320,24 @@ class CompositionBoxInner extends React.Component<Props, State> {
       this.focusCompositionBox();
     }
   }
+  // a member already mentioned in the box (ticked in the @ list, picking them again takes the mention
+  // out) - read from the box itself: in a code block the draft has the mention as plain text
+  private isMentionedInBox(pubkey: string): boolean {
+    const editor = this.editorRef;
+    if (!editor) {
+      return isMentionedInDraft(this.state.draft, pubkey);
+    }
+    return editor.getEditorState().read(() => {
+      const has = (node: LexicalNode): boolean => {
+        if ($isMentionNode(node)) {
+          return node.getId() === pubkey;
+        }
+        return $isElementNode(node) && node.getChildren().some(has);
+      };
+      return has($getRoot());
+    });
+  }
+
   // the message box as it was left in this chat (formats on, lists, a code block...), else its text
   private restoredKey?: string;
   private restoreDraft() {
@@ -812,16 +830,11 @@ class CompositionBoxInner extends React.Component<Props, State> {
             <MentionPlugin
               fetchUsers={this.fetchUsersForGroup}
               renderSuggestion={(user: any) =>
-                renderUserMentionRow(
-                  user,
-                  isMentionedInDraft(this.state.draft, user.id)
-                )
+                renderUserMentionRow(user, this.isMentionedInBox(user.id))
               }
               containerRef={this.containerRef}
               draft={this.state.draft}
-              isSelected={
-                (user: any) => isMentionedInDraft(this.state.draft, user.id)
-              }
+              isSelected={(user: any) => this.isMentionedInBox(user.id)}
             />
 
             <OnChangePlugin
@@ -1700,6 +1713,19 @@ function serializeInline(node: ElementNode): string {
       }
       content += piece;
       closedLast = suffix.length > 0 && !trail;
+    } else if ($isMentionNode(child)) {
+      // a mention made bold / italic / strike (selected, then the toolbar): its own marks around it -
+      // a word joiner keeps them at a word edge beside a letter, as for text
+      content += closeAll();
+      const MARKS: Record<string, string> = { bold: '*', italic: '_', strikethrough: '~' };
+      const marks = child.getFormats().map(format => MARKS[format]);
+      const opening = marks.join('');
+      const closing = [...marks].reverse().join('');
+      if (opening && /[A-Za-z0-9]$/.test(content)) {
+        content += '\u2060';
+      }
+      content += opening + serializeNode(child) + closing;
+      closedLast = closing.length > 0;
     } else {
       // Close all active formats before rendering a non-text node
       content += closeAll();
@@ -1757,9 +1783,17 @@ export const serializeNode = (node: LexicalNode): string => {
 
   // ``` code block box: its lines as typed, between ``` (the chat shows it as a code block)
   if (node.getType() === 'codeblock' && $isElementNode(node)) {
+    // a member mentioned inside the box is sent as a mention, as anywhere else in the message (they
+    // are notified; the chat shows their name in the code)
     const code = node
       .getChildren()
-      .map(child => ($isLineBreakNode(child) ? '\n' : child.getTextContent()))
+      .map(child =>
+        $isLineBreakNode(child)
+          ? '\n'
+          : $isMentionNode(child)
+          ? serializeNode(child)
+          : child.getTextContent()
+      )
       .join('');
     return code.trim() ? `\`\`\`${code}\`\`\`\n` : '';
   }

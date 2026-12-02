@@ -1,6 +1,10 @@
 import {
+  $getNearestNodeFromDOMNode,
   $getSelection,
+  $isNodeSelection,
   $isRangeSelection,
+  CLICK_COMMAND,
+  COMMAND_PRIORITY_LOW,
   $isTextNode,
   TextNode,
   $getNodeByKey,
@@ -12,6 +16,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import { MentionNode } from './MentionNode';
+import { $insertMention } from './composition/formatting/textFormatting';
 import classNames from 'classnames';
 
 export default function MentionPlugin({
@@ -37,6 +42,68 @@ export default function MentionPlugin({
   // moves the caret, clicks outside the list or presses Escape
   const pinnedRef = useRef(false);
   const MENTION_PICK_TAG = 'mention-pick';
+
+  // A mention can be selected like text (like Slack): taken in by a selection (drag, Shift + arrows,
+  // Cmd/Ctrl + A) it is highlighted in the selection colour, and a click on it selects it whole - typing
+  // then replaces it and Backspace / Delete take it out
+  useEffect(() => {
+    let highlighted: Array<HTMLElement> = [];
+    const removeHighlight = editor.registerUpdateListener(({ editorState }) => {
+      const keys = editorState.read(() => {
+        const selection = $getSelection();
+        if ($isRangeSelection(selection) && !selection.isCollapsed()) {
+          return selection
+            .getNodes()
+            .filter(node => node instanceof MentionNode)
+            .map(node => node.getKey());
+        }
+        if ($isNodeSelection(selection)) {
+          return selection
+            .getNodes()
+            .filter(node => node instanceof MentionNode)
+            .map(node => node.getKey());
+        }
+        return [];
+      });
+      const next = keys
+        .map(key => editor.getElementByKey(key))
+        .filter((el): el is HTMLElement => !!el);
+      highlighted.forEach(el => {
+        if (!next.includes(el)) {
+          el.classList.remove('mention-node--selected');
+        }
+      });
+      next.forEach(el => el.classList.add('mention-node--selected'));
+      highlighted = next;
+    });
+    const removeClick = editor.registerCommand(
+      CLICK_COMMAND,
+      (event: MouseEvent) => {
+        const target = event.target as HTMLElement | null;
+        const dom = target?.closest?.('.mention-node');
+        if (!dom) {
+          return false;
+        }
+        const node = $getNearestNodeFromDOMNode(dom);
+        if (!(node instanceof MentionNode)) {
+          return false;
+        }
+        const parent = node.getParent();
+        if (!parent) {
+          return false;
+        }
+        const index = node.getIndexWithinParent();
+        parent.select(index, index + 1);
+        return true;
+      },
+      COMMAND_PRIORITY_LOW
+    );
+    return () => {
+      removeHighlight();
+      removeClick();
+      highlighted.forEach(el => el.classList.remove('mention-node--selected'));
+    };
+  }, [editor]);
 
   const updatePosition = () => {
     const container = containerRef.current;
@@ -225,14 +292,17 @@ export default function MentionPlugin({
 
       const node = selection.anchor.getNode();
 
+      // the "@..." typed before the caret goes
       if ($isTextNode(node)) {
+        const offset = selection.anchor.offset;
         const text = node.getTextContent();
-        const newText = text.replace(/@\w*$/, '');
-
-        node.setTextContent(newText);
+        const before = text.slice(0, offset).replace(/@\w*$/, '');
+        node.setTextContent(before + text.slice(offset));
+        node.select(before.length, before.length);
       }
 
-      selection.insertNodes([new MentionNode(user.id, user.value), new TextNode(' ')]);
+      // with bold / italic / strike on at the caret, the mention takes them (see $insertMention)
+      $insertMention(new MentionNode(user.id, user.value));
     }, { tag: MENTION_PICK_TAG });
 
     keepOpenAfterPick();

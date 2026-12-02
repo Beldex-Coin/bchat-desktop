@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
-import { $getRoot, $isElementNode, LexicalEditor } from 'lexical';
+import { $getRoot, $isDecoratorNode, $isElementNode, LexicalEditor } from 'lexical';
 import { $isListNode } from '@lexical/list';
 import { isHiddenMarker, stripZeroWidth } from './formatMarks';
 
@@ -26,6 +26,10 @@ const $isVisiblyEmpty = () => {
     return false;
   }
   if (block.getTextContent().includes('\n')) {
+    return false;
+  }
+  // a mention (in a code block too) is something typed, though it has no text of its own
+  if (block.getChildren().some(child => $isDecoratorNode(child))) {
     return false;
   }
   // inline code turned on: its empty chip shows instead of the placeholder (Slack)
