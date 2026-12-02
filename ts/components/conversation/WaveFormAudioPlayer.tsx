@@ -12,6 +12,12 @@ import { Flex } from '../basic/Flex';
 import { BchatIconButton } from '../icon';
 import classNames from 'classnames';
 import { debounce } from 'lodash';
+import {
+  getVoicePlaybackSpeed,
+  nextVoicePlaybackSpeed,
+  setVoicePlaybackSpeed,
+  useVoicePlaybackSpeed,
+} from '../../hooks/useVoicePlaybackSpeed';
 
 interface Props {
   src: string;
@@ -40,7 +46,8 @@ const WaveFormAudioPlayerWithEncryptedFile: React.FC<Props> = ({
   const { currentPlayingId, playAudio, pauseAudio, seekTo, audioRef,handleAudioEnded } = useAudioPlayer();
   const isSameMessage = messageId == currentPlayingId;
   const [isPlaying, setIsPlaying] = useState(isSameMessage ? !audioRef.current?.audio?.current.paused:false);
-  const [playbackSpeed, setPlaybackSpeed] = useState(1);
+  // one speed for all voice messages (see useVoicePlaybackSpeed)
+  const playbackSpeed = useVoicePlaybackSpeed();
   const [remainingTime, setRemainingTime] = useState('00:00');
   const [progressTime,setProgressTime] =useState(audioRef.current?.audio?.current.currentTime);
 
@@ -77,7 +84,7 @@ const WaveFormAudioPlayerWithEncryptedFile: React.FC<Props> = ({
     if (!audio || !isSameMessage) return;
     const handlePlay = () => {
       if (audio) {
-        audio.playbackRate = playbackSpeed;
+        audio.playbackRate = getVoicePlaybackSpeed();
       }
     };
     const handlePause = () => {
@@ -142,6 +149,22 @@ const playBeep = () => {
 const resetCurrentAudio=()=>{
   setIsPlaying(false)
 }
+  // recording a new voice message stops the one playing (and the autoplay of the next one)
+  useEffect(() => {
+    if (!isCurrentlyRecording || !isSameMessage) {
+      return;
+    }
+    const audio = audioRef.current?.audio?.current;
+    if (audio && !audio.paused) {
+      isManualTriggerForPause.current = true;
+      pauseAudio();
+    }
+    setIsPlaying(false);
+    if (nextMessageToPlayId) {
+      dispatch(setNextMessageToPlayId(undefined));
+    }
+  }, [isCurrentlyRecording]);
+
   const handlePlayPause = (manualTrigger?:boolean) => {
     if (isCurrentlyRecording) return;
     if ((manualTrigger && !isPlaying)  || !isSameMessage ) {
@@ -187,12 +210,19 @@ const resetCurrentAudio=()=>{
   };
 
   const changeSpeed = () => {
-    const nextSpeed = playbackSpeed >= 2 ? 1 : playbackSpeed + 0.5;
-    if (audioRef.current?.audio?.current) {
-      audioRef.current.audio.current.playbackRate = nextSpeed;
-    }
-    setPlaybackSpeed(nextSpeed);
+    setVoicePlaybackSpeed(nextVoicePlaybackSpeed(playbackSpeed));
   };
+
+  // the note playing goes at the chosen speed - also when the speed is changed on another note, and
+  // when a note starts (a new source resets the element's rate to its default, so that is set too)
+  useEffect(() => {
+    const audio = audioRef.current?.audio?.current;
+    if (!audio || !isSameMessage) {
+      return;
+    }
+    audio.defaultPlaybackRate = playbackSpeed;
+    audio.playbackRate = playbackSpeed;
+  }, [audioRef, isSameMessage, playbackSpeed]);
 
 // Debounced dispatcher for autoplay next message
 const debouncedPlayNextMessage = useMemo(() => 
@@ -242,9 +272,10 @@ const debouncedPlayNextMessage = useMemo(() =>
   ?progressTime / Math.max(audioContextDuration , 0)
   : 0
 
-  // The speed chip only shows while the note plays (or once the speed was changed); the
-  // bars give it their room so the time stays inside the bubble
-  const showSpeedChip = (isSameMessage && isPlaying) || playbackSpeed !== 1;
+  // The speed chip only shows on the note being played (also while it is paused part way) - the
+  // speed picked there applies to every note, but the others don't show it until they play. The
+  // bars give the chip their room so the time stays inside the bubble
+  const showSpeedChip = isSameMessage;
 
   return (
     <div
@@ -267,7 +298,7 @@ const debouncedPlayNextMessage = useMemo(() =>
             padding="7px"
           />
         </span>
-        {/* The speed chip only shows while the note plays (or once the speed was changed) */}
+        {/* The speed chip only on the note being played */}
         {showSpeedChip && (
           <div
             role="button"

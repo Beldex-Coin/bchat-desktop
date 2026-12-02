@@ -1,6 +1,7 @@
 
 import React, { createContext, useContext, useRef, useState } from 'react';
 import AudioPlayer from 'react-h5-audio-player';
+import { getVoicePlaybackSpeed } from '../../hooks/useVoicePlaybackSpeed';
 
 interface AudioPlayerContextValue {
   currentPlayingId: string | null;
@@ -38,6 +39,9 @@ export const AudioPlayerProvider: React.FC<{ children: React.ReactNode }> = ({ c
       }
       onResetCurrentAudio=resetCurrentAudio;
       setCurrentPlayingId(id);
+      // every voice message plays at the speed last picked on any of them
+      audioEl.defaultPlaybackRate = getVoicePlaybackSpeed();
+      audioEl.playbackRate = getVoicePlaybackSpeed();
       audioEl.play().catch(console.error);
     }
   };
