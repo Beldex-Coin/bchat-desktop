@@ -46,3 +46,24 @@ export function isFormattingToolbarShown() {
 export function setFormattingToolbarShown(shown: boolean) {
   formattingToolbarShown = shown;
 }
+
+// the formats on at the caret in the message box last used (bold, a list, a quote...): a chat opened
+// with an empty message box starts with them on, so a format picked carries over to the next chat
+let lastFormats: Partial<Record<CarriedFormat, boolean>> = {};
+export type CarriedFormat =
+  | 'bold'
+  | 'italic'
+  | 'strikethrough'
+  | 'code'
+  | 'number'
+  | 'bullet'
+  | 'quote'
+  | 'codeBlock';
+
+export function getLastFormats() {
+  return lastFormats;
+}
+
+export function setLastFormats(formats: Partial<Record<CarriedFormat, boolean>>) {
+  lastFormats = formats;
+}

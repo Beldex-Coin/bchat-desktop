@@ -1,3 +1,10 @@
+import {
+  $getFormatState,
+  $toggleCodeBlock,
+  $toggleInlineFormat,
+  $toggleList,
+  $toggleQuote,
+} from './formatting/textFormatting';
 import React from 'react';
 import _, { debounce, isEmpty } from 'lodash';
 
@@ -18,7 +25,9 @@ import { getMediaPermissionsSettings } from '../../settings/BchatSettings';
 import {
   getDraftForConversation,
   getEditorStateForConversation,
+  getLastFormats,
   isFormattingToolbarShown,
+  setLastFormats,
   setFormattingToolbarShown,
   updateDraftForConversation,
   updateEditorStateForConversation,
@@ -320,6 +329,36 @@ class CompositionBoxInner extends React.Component<Props, State> {
       return;
     }
     this.restoredKey = key;
+    // nothing typed in this chat yet: an empty box with the formats on from the box last used
+    if (!stripZeroWidth(getDraftForConversation(key)).trim()) {
+      const formats = getLastFormats();
+      editor.update(() => {
+        const root = $getRoot();
+        root.clear();
+        const paragraph = $createParagraphNode();
+        root.append(paragraph);
+        paragraph.select();
+        if (formats.codeBlock) {
+          $toggleCodeBlock();
+          return;
+        }
+        if (formats.quote) {
+          $toggleQuote();
+        } else if (formats.number || formats.bullet) {
+          $toggleList(editor, formats.number ? 'number' : 'bullet');
+        }
+        if (formats.code) {
+          $toggleInlineFormat('code');
+          return;
+        }
+        (['bold', 'italic', 'strikethrough'] as const).forEach(format => {
+          if (formats[format]) {
+            $toggleInlineFormat(format);
+          }
+        });
+      });
+      return;
+    }
     const saved = getEditorStateForConversation(key);
     if (saved) {
       try {
@@ -654,10 +693,7 @@ class CompositionBoxInner extends React.Component<Props, State> {
 
                     {this.renderTextArea()}
                   </Flex>
-                  {typingEnabled && <CodeBlockHint
-                      editor={this.state.formatEditor ?? null}
-                      toolbarOpen={!!this.state.showFormatting}
-                    />}
+                  {typingEnabled && <CodeBlockHint editor={this.state.formatEditor ?? null} />}
                 </div>
                 {typingEnabled && (draft.trim() || stagedAttachments.length !== 0) ? (
                   <div className={classNames('send-message-button')}>{this.sendButton()}</div>
@@ -801,6 +837,20 @@ class CompositionBoxInner extends React.Component<Props, State> {
                     conversationKey: selectedConversation.id,
                     editorState: JSON.stringify(editorState.toJSON()),
                   });
+                  // the formats on at the caret, carried to the next chat opened with an empty box
+                  if ($isRangeSelection($getSelection())) {
+                    const state = $getFormatState();
+                    setLastFormats({
+                      bold: state.bold,
+                      italic: state.italic,
+                      strikethrough: state.strikethrough,
+                      code: state.code,
+                      number: state.number,
+                      bullet: state.bullet,
+                      quote: state.quote,
+                      codeBlock: state.codeBlock,
+                    });
+                  }
                 });
               }}
             />

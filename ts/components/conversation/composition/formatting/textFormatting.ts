@@ -296,12 +296,47 @@ const $applyInlineFormat = (selection: RangeSelection, format: InlineFormat) => 
     return;
   }
 
-  // markers only work on whole words (as when they are typed): widen the selection to them
-  while (start > 0 && isWord(full[start - 1]) && isWord(full[start])) {
-    start--;
-  }
-  while (end < full.length && isWord(full[end]) && isWord(full[end - 1])) {
-    end++;
+  // only the selected letters get the format, also part of a word ("Test" of "TestApp", like
+  // Slack): the text is marked with hidden markers directly - a typed pair inside a word would not
+  // be read as formatting (the message gets a word joiner next to such a marker, see serializeNode)
+  const trimmed = full.slice(start, end);
+  const coreText = trimmed.trim();
+  const inWord =
+    !!coreText &&
+    ((start > 0 && isWord(full[start - 1]) && isWord(full[start])) ||
+      (end < full.length && isWord(full[end]) && isWord(full[end - 1])));
+  if (inWord) {
+    const coreStart = start + trimmed.indexOf(coreText);
+    const coreEnd = coreStart + coreText.length;
+    const range = $selectBlockRange(block, coreStart, coreEnd);
+    const nodes = range.extract();
+    const textNodes = nodes.filter(
+      (n): n is TextNode => $isTextNode(n) && !n.isToken() && !isMarkerToken(n)
+    );
+    // inside other formatting marks (part bold already...): the word is taken whole, as typed
+    if (textNodes.length && textNodes.length === nodes.length) {
+      textNodes.forEach(n => {
+        if (!n.hasFormat(format)) {
+          n.toggleFormat(format);
+        }
+      });
+      const first = textNodes[0];
+      const last = textNodes[textNodes.length - 1];
+      first.insertBefore($createHiddenMarker(marker));
+      last.insertAfter($createHiddenMarker(marker));
+      // the formatted letters stay selected
+      const kept = $createRangeSelection();
+      kept.anchor.set(first.getKey(), 0, 'text');
+      kept.focus.set(last.getKey(), last.getTextContentSize(), 'text');
+      $setSelection(kept);
+      return;
+    }
+    while (start > 0 && isWord(full[start - 1]) && isWord(full[start])) {
+      start--;
+    }
+    while (end < full.length && isWord(full[end]) && isWord(full[end - 1])) {
+      end++;
+    }
   }
   const chosen = full.slice(start, end);
   const core = chosen.trim();

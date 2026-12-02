@@ -5,6 +5,7 @@ import classNames from 'classnames';
 import ReactTooltip from 'react-tooltip';
 import { useLexicalComposerContext } from '@lexical/react/LexicalComposerContext';
 import {
+  $getRoot,
   $getSelection,
   $isRangeSelection,
   $setSelection,
@@ -284,25 +285,29 @@ export const FormattingToggle = ({ on, onClick }: { on: boolean; onClick: () => 
  * to add a new line" - Return on macOS, Enter elsewhere; the keys in bold. Return / Enter sends, in a
  * code block too.
  */
-export const CodeBlockHint = ({
-  editor,
-  toolbarOpen,
-}: {
-  editor: LexicalEditor | null;
-  toolbarOpen: boolean;
-}) => {
-  const state = useFormatState(editor);
-  const formatPicked =
-    state.bold ||
-    state.italic ||
-    state.strikethrough ||
-    state.code ||
-    state.link ||
-    state.number ||
-    state.bullet ||
-    state.quote ||
-    state.codeBlock;
-  if (!editor || !toolbarOpen || !formatPicked) {
+export const CodeBlockHint = ({ editor }: { editor: LexicalEditor | null }) => {
+  // shown once 3 characters or 3 spaces are typed, with the formatting toolbar open or closed - not
+  // on an empty box (the hidden format marks and the caret holder of an empty format don't count)
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (!editor) {
+      return undefined;
+    }
+    const check = () =>
+      editor.getEditorState().read(() => {
+        const text = $getRoot()
+          .getAllTextNodes()
+          .filter(node => !/font-size:\s*0/.test(node.getStyle() || ''))
+          .map(node => node.getTextContent())
+          .join('');
+        const characters = text.replace(/[\s\u200B]/g, '').length;
+        const spaces = (text.match(/[ \u00A0]/g) || []).length;
+        return characters >= 3 || spaces >= 3;
+      });
+    setReady(check());
+    return editor.registerUpdateListener(() => setReady(check()));
+  }, [editor]);
+  if (!editor || !ready) {
     return null;
   }
   const keys = `Shift + ${RETURN_KEY}`;

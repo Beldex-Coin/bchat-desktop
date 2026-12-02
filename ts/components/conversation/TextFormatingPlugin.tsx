@@ -824,6 +824,8 @@ export default function TextFormatingPlugin({
         if (emptyRun) {
           return $deleteBesideEmptyRun(emptyRun, isBackward);
         }
+        const from = selection.anchor.getNode();
+        const fromOffset = selection.anchor.offset;
         const target = $skipMarkersForDelete(selection, isBackward);
         if (target === 'edge') {
           return false;
@@ -832,6 +834,16 @@ export default function TextFormatingPlugin({
           return false;
         }
         $deleteCharAtEdge(target, isBackward);
+        // the delete reached over the markers of a format the caret was outside of (bold turned off
+        // after "adka", then Backspace): the character goes, but the caret stays where it was, so the
+        // format stays off and the next letters typed are plain
+        if ($isTextNode(from) && from.isAttached() && !from.is(target)) {
+          if (isHiddenMarker(from)) {
+            $placeCaret(from, fromOffset);
+          } else {
+            (from as TextNode).select(fromOffset, fromOffset);
+          }
+        }
         return true;
       },
       COMMAND_PRIORITY_HIGH
