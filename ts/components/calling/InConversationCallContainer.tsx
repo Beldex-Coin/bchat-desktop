@@ -165,6 +165,11 @@ export const InConversationCallContainer = () => {
     isAudioOutputMuted,
     remoteAudioIsMuted,
   } = useVideoCallEventsListener('InConversationCallContainer', true);
+  // the mic-off marks only once the call is connected: while it rings / connects the microphones
+  // aren't live yet, so a mark there would be wrong
+  const isCallConnected = useSelector(getCallWithFocusedConvosIsConnected);
+  const showRemoteMute = isCallConnected && remoteAudioIsMuted;
+  const showLocalMute = isCallConnected && isAudioMuted;
 
   if (videoRefRemote?.current && videoRefLocal?.current) {
     if (videoRefRemote.current.srcObject !== remoteStream) {
@@ -238,7 +243,7 @@ export const InConversationCallContainer = () => {
           autoPlay={true}
           isVideoMuted={remoteStreamVideoIsMuted}
         />
-        {hasRemoteVideo && remoteAudioIsMuted && (
+        {hasRemoteVideo && showRemoteMute && (
           <CallMuteMark className="call-card__mute--remote-video" />
         )}
         {!hasRemoteVideo && (
@@ -249,7 +254,7 @@ export const InConversationCallContainer = () => {
                 pubkey={ongoingCallPubkey}
                 isBnsHolder={selectedConversation?.isBnsHolder}
               />
-              {remoteAudioIsMuted && <CallMuteMark />}
+              {showRemoteMute && <CallMuteMark />}
             </span>
             <div className="call-card__name">{remoteName}</div>
           </div>
@@ -261,7 +266,7 @@ export const InConversationCallContainer = () => {
             muted={true}
             isVideoMuted={localStreamVideoIsMuted}
           />
-          {hasLocalVideo && isAudioMuted && <CallMuteMark className="call-card__mute--tile" />}
+          {hasLocalVideo && showLocalMute && <CallMuteMark className="call-card__mute--tile" />}
           {!hasLocalVideo && (
             <div className="call-card__person">
               <span className="call-card__avatar">
@@ -270,7 +275,7 @@ export const InConversationCallContainer = () => {
                   pubkey={ourPubkey}
                   isBnsHolder={conversation?.attributes?.isBnsHolder}
                 />
-                {isAudioMuted && <CallMuteMark />}
+                {showLocalMute && <CallMuteMark />}
               </span>
               <div className="call-card__name">
                 {validateMemberName(conversation.attributes.profileName)}
