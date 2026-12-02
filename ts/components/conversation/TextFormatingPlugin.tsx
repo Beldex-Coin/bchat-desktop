@@ -15,7 +15,6 @@ import {
   KEY_BACKSPACE_COMMAND,
   // INSERT_LINE_BREAK_COMMAND,
   INSERT_PARAGRAPH_COMMAND,
-  KEY_SPACE_COMMAND,
   KEY_ARROW_DOWN_COMMAND,
   PASTE_COMMAND,
   SerializedElementNode,
@@ -31,7 +30,7 @@ import {
 } from 'lexical';
 
 import { mergeRegister } from '@lexical/utils';
-import { $createQuoteNode, QuoteNode } from '@lexical/rich-text';
+import { $createQuoteNode, $isQuoteNode, QuoteNode } from '@lexical/rich-text';
 import { $createListNode, $createListItemNode, $isListItemNode, ListItemNode } from '@lexical/list';
 import {
   $isLinkTextNode,
@@ -391,7 +390,12 @@ const $newLineInFormattedRun = (selection: RangeSelection): boolean => {
   if (!$isRangeSelection(split)) {
     return false;
   }
-  split.insertParagraph();
+  // in a quote the new line stays in the quote (like Slack)
+  if ($isQuoteNode(block)) {
+    split.insertLineBreak();
+  } else {
+    split.insertParagraph();
+  }
   if (caretNode.getTextContent() === ZERO_WIDTH_SPACE) {
     caretNode.select(1, 1);
   } else {
@@ -559,6 +563,59 @@ const $closeEmptyCodeBlock = (codeBlock: ElementNode): boolean => {
   return true;
 };
 
+// an empty quote grows to 3 empty rows at most too: the next new line takes the caret out, back to
+// a plain empty line (the formats' hidden marks don't count as text)
+const $closeEmptyQuote = (quote: ElementNode): boolean => {
+  const children = quote.getChildren();
+  const text = children
+    .filter(child => !isHiddenMarker(child))
+    .map(child => child.getTextContent())
+    .join('');
+  if (text.replace(/[\n\u200B]/g, '').trim() !== '') {
+    return false;
+  }
+  const rows = children.filter(child => child.getType() === 'linebreak').length + 1;
+  if (rows < EMPTY_CODE_BLOCK_MAX_ROWS) {
+    return false;
+  }
+  const paragraph = $createParagraphNode();
+  quote.replace(paragraph);
+  paragraph.select();
+  return true;
+};
+
+// inline code with nothing typed in it: 3 empty rows at most, then the next new line turns the code
+// off (its hidden backticks go too) and the caret carries on plain where the code was
+const $closeEmptyInlineCode = (node: TextNode): boolean => {
+  if (
+    !node.hasFormat('code') ||
+    (node.getStyle() || '').includes('data-triple-backtick: true') ||
+    node.getTextContent().replace(/[\n\u200B]/g, '').trim() !== ''
+  ) {
+    return false;
+  }
+  const rows = (node.getTextContent().match(/\n/g) || []).length + 1;
+  if (rows < EMPTY_CODE_BLOCK_MAX_ROWS) {
+    return false;
+  }
+  const line = node.getParent();
+  const before = node.getPreviousSibling();
+  const after = node.getNextSibling();
+  if (isHiddenMarker(before) && before.getTextContent() === '`') {
+    before.remove();
+  }
+  if (isHiddenMarker(after) && after.getTextContent() === '`') {
+    after.remove();
+  }
+  const prev = node.getPreviousSibling();
+  node.remove();
+  if ($isTextNode(prev) && !prev.isToken()) {
+    prev.selectEnd();
+  } else if (line && $isElementNode(line)) {
+    line.select(0, 0);
+  }
+  return true;
+};
 
 export default function TextFormatingPlugin({
   onSendMessage,
@@ -566,7 +623,6 @@ export default function TextFormatingPlugin({
   onSendMessage: () => void;
 }): null {
   const [editor] = useLexicalComposerContext();
-  let isBulletListYmbols = '-';
   useEffect(() => {
     /* ================= AST ENGINE ================= */
     // where the run already has hidden marker tokens (text made bold / italic... before): such a pair
@@ -951,7 +1007,6 @@ export default function TextFormatingPlugin({
           newBlockNode = $createQuoteNode();
           newBlockNode.append($createTextNode(quoteMatch[1]));
         } else if (isValidBullet) {
-          isBulletListYmbols = bulletMatch[1];
 
           newBlockNode = $createListNode('bullet');
           const li = $createListItemNode();
@@ -959,7 +1014,6 @@ export default function TextFormatingPlugin({
           newBlockNode.append(li);
         } else if (isValidNumber) {
           const num = numberMatch[1];
-          isBulletListYmbols = `${num}.`;
 
           newBlockNode = $createListNode('number');
           newBlockNode.setStart(parseInt(num, 10));
@@ -1097,6 +1151,9 @@ export default function TextFormatingPlugin({
             return true;
           }
 
+          if (isInsideCode && anchorNode instanceof TextNode && $closeEmptyInlineCode(anchorNode)) {
+            return true;
+          }
           if (isInsideCode) {
             editor.update(() => {
               const sel = $getSelection();
@@ -1114,7 +1171,17 @@ export default function TextFormatingPlugin({
             return true;
           }
 
+          const quoteBlock = anchorNode.getTopLevelElement();
+          if ($isQuoteNode(quoteBlock) && $closeEmptyQuote(quoteBlock)) {
+            return true;
+          }
           if ($newLineInFormattedRun(selection)) {
+            return true;
+          }
+          // in a quote: a new line inside the quote, like Slack (the quote ends with the toolbar
+          // button or Backspace on its empty first line)
+          if ($isQuoteNode(anchorNode.getTopLevelElement())) {
+            selection.insertLineBreak();
             return true;
           }
           editor.dispatchCommand(INSERT_PARAGRAPH_COMMAND, undefined);
@@ -1276,88 +1343,6 @@ export default function TextFormatingPlugin({
       },
       COMMAND_PRIORITY_HIGH
     );
-    const removeSpace = editor.registerCommand(
-      KEY_SPACE_COMMAND,
-      (event: KeyboardEvent) => {
-        const selection = $getSelection();
-        if (!$isRangeSelection(selection) || !selection.isCollapsed()) return false;
-
-        const anchor = selection.anchor;
-        const anchorNode = anchor.getNode();
-        const parent = anchorNode.getParent();
-
-        /* ================= LIST ================= */
-        const listItem = $isListItemNode(anchorNode)
-          ? anchorNode
-          : $isListItemNode(parent)
-          ? parent
-          : null;
-
-        if (listItem) {
-          const text = listItem.getTextContent();
-
-          const listParent = listItem.getParent();
-
-          const isLastItem = listParent?.getLastChild() && listParent.getLastChild()?.is(listItem);
-          if (text === '' && isLastItem) {
-            event.preventDefault();
-
-            let marker = isBulletListYmbols;
-
-            // preserve current number for numbered list
-            if (
-              listParent &&
-              typeof (listParent as any).getListType === 'function' &&
-              (listParent as any).getListType() === 'number'
-            ) {
-              const start =
-                typeof (listParent as any).getStart === 'function'
-                  ? (listParent as any).getStart()
-                  : 1;
-
-              const index =
-                typeof listItem.getIndexWithinParent === 'function'
-                  ? listItem.getIndexWithinParent()
-                  : listParent.getChildren().indexOf(listItem);
-
-              marker = `${start + index}.`;
-            }
-
-            const paragraph = $createParagraphNode();
-            paragraph.append($createTextNode(marker + '  '));
-            listItem.insertAfter(paragraph);
-            listItem.remove();
-            if (listParent?.getChildrenSize() === 0) {
-              listParent.remove();
-            }
-            paragraph.selectEnd();
-            return true;
-          }
-        }
-
-        /* =================  QUOTE  ================= */
-        const topLevel = anchorNode.getTopLevelElement();
-
-        if (topLevel?.getType() === 'quote') {
-          const text = topLevel.getTextContent();
-
-          // 🚫 second space → revert
-          if (text === '') {
-            event.preventDefault();
-
-            const paragraph = $createParagraphNode();
-            paragraph.append($createTextNode('>  '));
-
-            topLevel.replace(paragraph);
-            paragraph.selectEnd();
-            return true;
-          }
-        }
-
-        return false;
-      },
-      COMMAND_PRIORITY_HIGH
-    );
     // arrow down at the end of the last code block: leave the box onto a new line under it
     const removeArrowDown = editor.registerCommand(
       KEY_ARROW_DOWN_COMMAND,
@@ -1430,7 +1415,6 @@ export default function TextFormatingPlugin({
       removeOrphanParagraph();
       removeOrphanListItem();
       removeOrphanQuote();
-      removeSpace();
       removeArrowDown();
       removePaste();
     };

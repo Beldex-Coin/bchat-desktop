@@ -746,6 +746,31 @@ export const renderMarkdownBlocks = (
   let inCodeBlock = false;
   let codeBlockContent: string[] = [];
 
+  // the lines of a quote in a row show as one quote with one bar down its side (like Slack)
+  let currentQuoteLines: Array<string> = [];
+  let quoteStartIndex = 0;
+  const quoteLineMatch = (line: string) =>
+    !/^>\s{2,}/.test(line) && (/^>\s$/.test(line) || /^>\s[^\s]/.test(line))
+      ? line.match(/^>\s+(.*)/)
+      : null;
+  const pushPendingQuote = () => {
+    if (!currentQuoteLines.length) {
+      return;
+    }
+    const start = quoteStartIndex;
+    blocks.push(
+      <blockquote key={`quote-${start}`} className="markdown-quote">
+        {currentQuoteLines.map((content, n) => (
+          <React.Fragment key={`quote-${start}-${n}`}>
+            {n > 0 && <br />}
+            {content ? inline(content, `quote-${start}-${n}`, false) : null}
+          </React.Fragment>
+        ))}
+      </blockquote>
+    );
+    currentQuoteLines = [];
+  };
+
   const pushPendingList = () => {
     if (currentListItems.length > 0) {
       const ListTag = currentListType!;
@@ -764,6 +789,9 @@ export const renderMarkdownBlocks = (
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
     const trimmedLine = line.trim();
+    if (!inCodeBlock && !quoteLineMatch(line)) {
+      pushPendingQuote();
+    }
 
     // ``` code block (when one reaches here - MessageBody cuts most out first): lines kept as typed
     if (inCodeBlock) {
@@ -844,23 +872,16 @@ export const renderMarkdownBlocks = (
     }
     pushPendingList();
 
-    let quoteMatch: RegExpMatchArray | null = null;
-
-    if (!/^>\s{2,}/.test(line)) {
-      if (/^>\s$/.test(line) || /^>\s[^\s]/.test(line)) {
-        quoteMatch = line.match(/^>\s+(.*)/);
-      }
-    }
+    const quoteMatch = quoteLineMatch(line);
     if (quoteMatch) {
       if (isConvoListItem) {
         blocks.push(<span key={`quote-${i}`}> {window.i18n('quoteMessage')} </span>);
         continue;
       }
-      blocks.push(
-        <blockquote key={`quote-${i}`} className="markdown-quote">
-          {inline(quoteMatch[1], `quote-${i}`, false)}
-        </blockquote>
-      );
+      if (!currentQuoteLines.length) {
+        quoteStartIndex = i;
+      }
+      currentQuoteLines.push(quoteMatch[1]);
       continue;
     }
 
@@ -881,6 +902,7 @@ export const renderMarkdownBlocks = (
     }
   }
 
+  pushPendingQuote();
   pushPendingList();
   if (inCodeBlock && codeBlockContent.length > 0) {
     blocks.push(<MessageCodeBlock key="pre-end" code={codeBlockContent.join('\n')} />);

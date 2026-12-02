@@ -1558,6 +1558,25 @@ function serializeInline(node: ElementNode): string {
       const isCode = child.hasFormat('code');
       const formats = INLINE_FORMATS.filter(format => child.hasFormat(format));
 
+      // inline code over several lines (Shift + Return inside it): each line is its own `code`, as
+      // the box shows it - a backtick pair can't span lines in the chat
+      if (
+        isCode &&
+        text.includes('\n') &&
+        !(child.getStyle() || '').includes('data-triple-backtick: true')
+      ) {
+        content += closeAll();
+        content += text
+          .split('\n')
+          .map(line => {
+            const [, lead, code, trail] = line.match(/^(\s*)([\s\S]*?)(\s*)$/) || ['', '', line, ''];
+            return code ? `${lead}\`${code}\`${trail}` : line;
+          })
+          .join('\n');
+        closedLast = false;
+        continue;
+      }
+
       // open what this text has and is not open yet
       let prefix = '';
       formats.forEach(format => {
@@ -1662,21 +1681,28 @@ export const serializeNode = (node: LexicalNode): string => {
     const listType = node.getListType();
     const start = node.getStart() ?? 1;
 
+    // an empty item is not sent (no lone "-" / "1."), and the numbers skip it
+    let number = start;
     const listContent = node
       .getChildren()
-      .map((child, index) => {
+      .map(child => {
         if ($isListItemNode(child)) {
-          const prefix = listType === 'number' ? `${start + index}. ` : '- ';
-
-          const content = serializeInline(child).replace(/\n+$/, '');
-
+          // spaces at the start of the item are left out: "-  text" would not read as a list item
+          const content = serializeInline(child)
+            .replace(/\n+$/, '')
+            .replace(/^[ \t\u00A0]+/, '');
+          if (!stripZeroWidth(content).trim()) {
+            return null;
+          }
+          const prefix = listType === 'number' ? `${number++}. ` : '- ';
           return `${prefix}${content}`;
         }
 
         return serializeNode(child);
       })
+      .filter((line): line is string => line !== null && line !== '')
       .join('\n');
-    return `${listContent}\n`;
+    return listContent ? `${listContent}\n` : '';
   }
 
   // ``` code block box: its lines as typed, between ``` (the chat shows it as a code block)
@@ -1692,8 +1718,20 @@ export const serializeNode = (node: LexicalNode): string => {
   if ($isQuoteNode(node)) {
     const content = serializeInline(node);
     const cleanContent = content.replace(/\n+$/, '');
+    // empty lines at the start / end of the quote are not sent (no lone ">"), nor an empty quote;
+    // empty lines between its text stay, as in the box
     const lines = cleanContent.split('\n');
-    return lines.map(line => `> ${line}`).join('\n') + '\n';
+    const isEmpty = (line: string) => stripZeroWidth(line).trim() === '';
+    while (lines.length && isEmpty(lines[0])) {
+      lines.shift();
+    }
+    while (lines.length && isEmpty(lines[lines.length - 1])) {
+      lines.pop();
+    }
+    // spaces at the start of a line are left out: ">  text" would not read as a quote
+    return lines.length
+      ? lines.map(line => `> ${line.replace(/^[ \t\u00A0]+/, '')}`).join('\n') + '\n'
+      : '';
   }
 
   // ✅ Line Breaks
