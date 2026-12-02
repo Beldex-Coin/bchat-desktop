@@ -2652,6 +2652,27 @@ $dark-composer-h: 60px;
   --inline-code-line: #{if($theme-light, #078720, #1d4a27)};
 }
 
+// chat list: the last message keeps its formats - bold reads bold on the light (300) preview text,
+// inline code / a code block as the green code chip, sized to the one-line row
+#{$dark} .module-conversation-list-item__message__text {
+  strong {
+    font-weight: 600;
+  }
+  .inline-code,
+  .code-block {
+    display: inline;
+    padding: 0 4px;
+    border: 0.5px solid #{if($theme-light, #ddd, #333)};
+    border-radius: 0;
+    background: #{if($theme-light, #f0f0f0, #0b0b0b)};
+    backdrop-filter: none;
+    opacity: 1;
+    font-family: $dark-font-data !important;
+    font-size: 14px;
+    color: if($theme-light, #078720, #00bc33);
+  }
+}
+
 // Numbered lists in messages: the numbers in
 // Roboto Mono Medium 12 -> 16, green #00bc33 (white #078720), a space before the text
 #{$dark} .module-message__text ol.markdown-list > li {

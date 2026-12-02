@@ -69,12 +69,24 @@ type Props = {
 
 export const renderTextDefault: RenderTextCallbackType = ({ text }) => <>{text}</>;
 
+// a short preview (chat list, the reply over the message box) shows a ``` code block as its code in
+// the inline code style - each line its own `code` - without the ``` marks around it
+const previewCodeBlocks = (text: string) =>
+  text.replace(/```\n?([\s\S]*?)\n?```/g, (_m, code: string) =>
+    code
+      .split('\n')
+      .map(line => (line.trim() && !line.includes('`') ? `\`${line.trim()}\`` : line))
+      .join('\n')
+  );
+
 const renderNewLines: RenderTextCallbackType = ({
-  text: textWithNewLines,
+  text: rawText,
   key,
   isGroup,
   isConvoListItem,
 }) => {
+  // the preview's lines are split up below: a code block spanning lines is turned into code first
+  const textWithNewLines = isConvoListItem ? previewCodeBlocks(rawText) : rawText;
   const hasBlockMarkdown = /(^|\n)(```|>\s|[-*]\s|\d+\.\s)/.test(textWithNewLines);
 
   if (!isConvoListItem && hasBlockMarkdown) {
@@ -712,11 +724,9 @@ export const renderMarkdownBlocks = (
   withLinks: boolean = false
 ): JSX.Element[] => {
   if (!text) return [];
-  // a short preview (chat list, the reply over the message box): a code block shows as its code,
-  // without the ``` marks around it
+  // a short preview (chat list, the reply over the message box): code blocks as inline code
   const source = isConvoListItem
-    ? text
-        .replace(/```\n?([\s\S]*?)\n?```/g, (_m, code: string) => code)
+    ? previewCodeBlocks(text)
         .replace(/```/g, '')
         .replace(/^\n+/, '')
     : text;
