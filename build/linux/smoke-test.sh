@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Installs and loads the built Linux packages on stock Ubuntu 20.04, 22.04 and 24.04 containers.
+# Installs and loads the built Linux packages on stock Ubuntu 20.04, 22.04, 24.04 and 26.04 containers.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-OUT="$(cd "${1:-$ROOT/dist/linux-compat}" && pwd)"
+OUT="$(cd "${1:-$ROOT/dist}" && pwd)"
 DEB="$(cd "$OUT" && ls bchat-desktop-linux-amd64-*.deb)"
 APPIMAGE="$(cd "$OUT" && ls bchat-desktop-linux-x86_64-*.AppImage)"
 
-for v in 20.04 22.04 24.04; do
+for v in 20.04 22.04 24.04 26.04; do
   echo "=== ubuntu:$v ==="
   docker run --rm \
     -e DEB="$DEB" -e APPIMAGE="$APPIMAGE" \

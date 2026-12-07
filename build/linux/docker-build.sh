@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds Linux release packages that run on Ubuntu 20.04 - 24.04. Output: dist/linux-compat/
+# Builds Linux release packages that run on Ubuntu 20.04 - 26.04. Output: dist/ (emptied first)
 # Ubuntu 20.04 is past standard support (May 2025); it is kept for its glibc 2.31 only.
 #
 # The base image digest and the Node tarball checksum are pinned in build/linux/versions.lock.
@@ -8,7 +8,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-OUT="$ROOT/dist/linux-compat"
+OUT="$ROOT/dist"
 IMAGE=bchat-linux-build:20.04
 LOCK="$ROOT/build/linux/versions.lock"
 WANTED_NODE="$(cat "$ROOT/.nvmrc")"

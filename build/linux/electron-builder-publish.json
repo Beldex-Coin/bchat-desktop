@@ -1,0 +1,7 @@
+{
+  "publish": {
+    "provider": "github",
+    "owner": "Beldex-Coin",
+    "repo": "bchat-desktop"
+  }
+}
