@@ -1212,6 +1212,12 @@ export default function TextFormatingPlugin({
     const removeBackspace = editor.registerCommand(
       KEY_BACKSPACE_COMMAND,
       (event: KeyboardEvent) => {
+        const current = $getSelection();
+        if (!$isRangeSelection(current) || !current.isCollapsed()) return false;
+        // the caret on a hidden marker (an arrow key took it past the end of a format: right after
+        // "*" of "*bold*" or of an empty bold run): back into the text next to it first, so the
+        // Backspace deletes a letter there - deleting into the marker would leave "**" as text
+        $caretOffMarkers(current);
         const selection = $getSelection();
         if (!$isRangeSelection(selection) || !selection.isCollapsed()) return false;
 

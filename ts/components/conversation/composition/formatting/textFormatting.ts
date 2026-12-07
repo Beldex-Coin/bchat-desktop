@@ -410,15 +410,12 @@ const $applyInlineFormat = (selection: RangeSelection, format: InlineFormat) => 
   }
 
   // only the selected letters get the format, also part of a word ("Test" of "TestApp", like
-  // Slack): the text is marked with hidden markers directly - a typed pair inside a word would not
-  // be read as formatting (the message gets a word joiner next to such a marker, see serializeNode)
+  // Slack): the text is marked with hidden markers directly, and stays selected - so a second format
+  // (bold, then strike) goes on the same letters. A typed pair inside a word would not be read as
+  // formatting (the message gets a word joiner next to such a marker, see serializeNode)
   const trimmed = full.slice(start, end);
   const coreText = trimmed.trim();
-  const inWord =
-    !!coreText &&
-    ((start > 0 && isWord(full[start - 1]) && isWord(full[start])) ||
-      (end < full.length && isWord(full[end]) && isWord(full[end - 1])));
-  if (inWord) {
+  if (coreText) {
     const coreStart = start + trimmed.indexOf(coreText);
     const coreEnd = coreStart + coreText.length;
     const range = $selectBlockRange(block, coreStart, coreEnd);
@@ -426,7 +423,7 @@ const $applyInlineFormat = (selection: RangeSelection, format: InlineFormat) => 
     const textNodes = nodes.filter(
       (n): n is TextNode => $isTextNode(n) && !n.isToken() && !isMarkerToken(n)
     );
-    // inside other formatting marks (part bold already...): the word is taken whole, as typed
+    // only text in the selection (no other formatting marks in it): marked as it is
     if (textNodes.length && textNodes.length === nodes.length) {
       textNodes.forEach(n => {
         if (!n.hasFormat(format)) {
@@ -444,6 +441,29 @@ const $applyInlineFormat = (selection: RangeSelection, format: InlineFormat) => 
       $setSelection(kept);
       return;
     }
+  }
+  // the hidden markers of other formats are not letters: "*hihowar*eyou" is still one word
+  const isMarkerAt = (offset: number) =>
+    pieces.some(p => offset >= p.start && offset < p.end && isMarkerToken(p.node));
+  const letterBefore = (offset: number) => {
+    let i = offset - 1;
+    while (i >= 0 && isMarkerAt(i)) {
+      i--;
+    }
+    return full[i];
+  };
+  const letterAfter = (offset: number) => {
+    let i = offset;
+    while (i < full.length && isMarkerAt(i)) {
+      i++;
+    }
+    return full[i];
+  };
+  const inWord =
+    !!coreText &&
+    ((start > 0 && isWord(letterBefore(start)) && isWord(letterAfter(start))) ||
+      (end < full.length && isWord(letterAfter(end)) && isWord(letterBefore(end))));
+  if (inWord) {
     while (start > 0 && isWord(full[start - 1]) && isWord(full[start])) {
       start--;
     }
@@ -580,10 +600,17 @@ const $removeInlineFormat = (selection: RangeSelection, format: InlineFormat) =>
       }
     }
   });
+  const first = textNodes[0];
   const last = textNodes[textNodes.length - 1];
   markers.forEach(m => m.remove());
   formatted.forEach(n => n.toggleFormat(format));
-  if (last.isAttached()) {
+  // the text stays selected, so the next format (strike off after bold off) goes on it too
+  if (first.isAttached() && last.isAttached()) {
+    const kept = $createRangeSelection();
+    kept.anchor.set(first.getKey(), 0, 'text');
+    kept.focus.set(last.getKey(), last.getTextContentSize(), 'text');
+    $setSelection(kept);
+  } else if (last.isAttached()) {
     last.selectEnd();
   }
 };
