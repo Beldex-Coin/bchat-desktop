@@ -1219,7 +1219,23 @@ class CompositionBoxInner extends React.Component<Props, State> {
   //   }
   // }
 
+  // a send still in progress (attachments being read and prepared): the send button / Return do
+  // nothing until it is done, so the same message and attachments aren't sent twice
+  private isSending = false;
+
   private async onSendMessage() {
+    if (this.isSending) {
+      return;
+    }
+    this.isSending = true;
+    try {
+      await this.sendMessageNow();
+    } finally {
+      this.isSending = false;
+    }
+  }
+
+  private async sendMessageNow() {
     if (!this.props.selectedConversationKey) {
       throw new Error('selectedConversationKey is needed');
     }
