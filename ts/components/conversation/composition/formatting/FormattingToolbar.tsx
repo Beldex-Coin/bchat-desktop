@@ -357,10 +357,16 @@ export const FormattingShortcutsPlugin = () => {
               return false;
             }
             const selection = $getSelection();
-            if (!$isRangeSelection(selection) || $getFormatState().codeBlock) {
+            const state = $getFormatState();
+            if (!$isRangeSelection(selection) || state.codeBlock) {
               return false;
             }
             event.preventDefault();
+            // in inline code the address goes in as code text (no link chip), like Slack
+            if (state.code) {
+              selection.insertText(text.trim());
+              return true;
+            }
             $insertLink(null, '', text.trim());
             return true;
           },
