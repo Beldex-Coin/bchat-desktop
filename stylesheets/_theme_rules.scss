@@ -4134,9 +4134,11 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
       color: c(#ebebeb, t);
     }
   }
+  // three to a row: four don't fit the panel's 399px width ("30 Minutes" ran past its edge), each
+  // option in an equal column; a longer translation goes onto a second line inside its column
   .disappear-option {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 8px 4px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
     margin: 14px 0 6px;
 
     span {
@@ -4144,7 +4146,8 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
       font-family: $dark-font-data !important;
       font-size: 15px;
       color: c(#acacac, t);
-      white-space: nowrap;
+      white-space: normal;
+      overflow-wrap: anywhere;
 
       &:hover {
         background: $dark-raised;
