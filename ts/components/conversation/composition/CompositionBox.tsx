@@ -1645,15 +1645,31 @@ function serializeInline(node: ElementNode): string {
         !(child.getStyle() || '').includes('data-triple-backtick: true')
       ) {
         content += closeAll();
+        // bold / italic / strike code: each line keeps its marks around the backticks (*`code`*)
+        const outer = formats.filter(format => format !== 'code').map(format => markFor(format, child));
+        const opening = outer.join('');
+        const closing = [...outer].reverse().join('');
         content += text
           .split('\n')
           .map(line => {
             const [, lead, code, trail] = line.match(/^(\s*)([\s\S]*?)(\s*)$/) || ['', '', line, ''];
-            return code ? `${lead}\`${code}\`${trail}` : line;
+            return code ? `${lead}${opening}\`${code}\`${closing}${trail}` : line;
           })
           .join('\n');
         closedLast = false;
         continue;
+      }
+
+      // bold / italic / strike that starts on code already open (`ab`*`cd`*): the code is closed
+      // first, then opened again inside the new marks - no marks inside the backticks
+      if (
+        open.some(o => o.format === 'code') &&
+        formats.some(format => format !== 'code' && !open.some(o => o.format === format))
+      ) {
+        while (open.some(o => o.format === 'code')) {
+          content += open.pop()?.mark || '';
+        }
+        closedLast = true;
       }
 
       // open what this text has and is not open yet

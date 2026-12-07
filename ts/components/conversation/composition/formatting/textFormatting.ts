@@ -254,6 +254,112 @@ const $selectBlockRange = (block: ElementNode, start: number, end: number) => {
 /* bold / italic / strikethrough / inline code                                                     */
 /* ---------------------------------------------------------------------------------------------- */
 
+/** The text between two nodes of a line (not counting them), without the caret holders. */
+const $textBetween = (from: LexicalNode, to: LexicalNode): string => {
+  let text = '';
+  let n: LexicalNode | null = from.getNextSibling();
+  while (n && !n.is(to)) {
+    if (!isMarkerToken(n)) {
+      text += n.getTextContent();
+    }
+    n = n.getNextSibling();
+  }
+  return stripZeroWidth(text);
+};
+
+/**
+ * Bold / italic / strike turned on with the caret in inline code: the code takes the format at the
+ * caret. An empty code chip gets the format's markers around it ([*][`]|[`][*]); in typed code, the
+ * code is split at the caret and a new chip with the format goes in between (`ab`*`|`*`cd`).
+ */
+const $formatInlineCode = (node: TextNode, offset: number, format: InlineFormat): boolean => {
+  const marker = MARKERS[format];
+  let codeOpen: LexicalNode | null = node.getPreviousSibling();
+  while (codeOpen && !isMarkerToken(codeOpen, '`')) {
+    codeOpen = codeOpen.getPreviousSibling();
+  }
+  let codeClose: LexicalNode | null = node.getNextSibling();
+  while (codeClose && !isMarkerToken(codeClose, '`')) {
+    codeClose = codeClose.getNextSibling();
+  }
+  if (!codeOpen || !codeClose) {
+    return false;
+  }
+
+  // nothing typed in the code yet: the format goes around the chip
+  if ($textBetween(codeOpen, codeClose) === '') {
+    let n: LexicalNode | null = codeOpen.getNextSibling();
+    while (n && !n.is(codeClose)) {
+      if ($isTextNode(n) && !n.isToken() && !n.hasFormat(format)) {
+        n.toggleFormat(format);
+      }
+      n = n.getNextSibling();
+    }
+    codeOpen.insertBefore($createHiddenMarker(marker));
+    codeClose.insertAfter($createHiddenMarker(marker));
+    const end = stripZeroWidth(node.getTextContent()) === '' ? node.getTextContentSize() : offset;
+    node.select(end, end);
+    return true;
+  }
+
+  // typed code: a new chip with the format at the caret, the code before / after it kept as it is
+  const holder = $createTextNode(ZERO_WIDTH_SPACE);
+  holder.setFormat(node.getFormat());
+  if (!holder.hasFormat(format)) {
+    holder.toggleFormat(format);
+  }
+  const chip = [
+    $createHiddenMarker(marker),
+    $createHiddenMarker('`'),
+    holder,
+    $createHiddenMarker('`'),
+    $createHiddenMarker(marker),
+  ];
+  let place: LexicalNode;
+  const size = node.getTextContentSize();
+  if (offset <= 0 || stripZeroWidth(node.getTextContent().slice(0, offset)) === '') {
+    place = node; // at the start of this text
+    const before = $textBetween(codeOpen, node) === '';
+    if (before) {
+      // at the start of the code: the new chip goes before it
+      chip.forEach(c => codeOpen?.insertBefore(c));
+      holder.select(1, 1);
+      return true;
+    }
+    const split = $createHiddenMarker('`');
+    node.insertBefore(split);
+    place = split;
+    chip.forEach(c => {
+      place.insertAfter(c);
+      place = c;
+    });
+    place.insertAfter($createHiddenMarker('`'));
+    holder.select(1, 1);
+    return true;
+  }
+  if (offset < size) {
+    node.splitText(offset);
+  }
+  place = node;
+  const after = $textBetween(node, codeClose) !== '';
+  if (!after) {
+    place = codeClose; // at the end of the code: the new chip goes after it
+  } else {
+    const split = $createHiddenMarker('`');
+    place.insertAfter(split);
+    place = split;
+  }
+  chip.forEach(c => {
+    place.insertAfter(c);
+    place = c;
+  });
+  if (after) {
+    place.insertAfter($createHiddenMarker('`'));
+  }
+  holder.select(1, 1);
+  return true;
+};
+
 const $applyInlineFormat = (selection: RangeSelection, format: InlineFormat) => {
   const marker = MARKERS[format];
   const block = $blockOf(selection.anchor);
@@ -279,26 +385,17 @@ const $applyInlineFormat = (selection: RangeSelection, format: InlineFormat) => 
   if (start === end) {
     const at = $selectBlockRange(block, start, end);
     const atNode: LexicalNode = at.anchor.getNode();
-    // in inline code: bold / italic / strike start after the code (no marks inside a code chip)
-    if ($isTextNode(atNode) && !atNode.isToken() && atNode.hasFormat('code') && format !== 'code') {
-      let codeEnd: LexicalNode | null = atNode.getNextSibling();
-      while (codeEnd && !isMarkerToken(codeEnd, '`')) {
-        codeEnd = codeEnd.getNextSibling();
-      }
-      if (codeEnd) {
-        const afterCode = $createTextNode(ZERO_WIDTH_SPACE);
-        afterCode.setFormat(atNode.getFormat());
-        afterCode.toggleFormat('code');
-        if (!afterCode.hasFormat(format)) {
-          afterCode.toggleFormat(format);
-        }
-        const opener = $createHiddenMarker(marker);
-        codeEnd.insertAfter(opener);
-        opener.insertAfter(afterCode);
-        afterCode.insertAfter($createHiddenMarker(marker));
-        afterCode.select(1, 1);
-        return;
-      }
+    // in inline code: bold / italic / strike go on the code (like Slack) - what is typed next stays in
+    // the code and takes the format too, sent as *`code`* (no marks inside the backticks)
+    if (
+      $isTextNode(atNode) &&
+      !atNode.isToken() &&
+      atNode.hasFormat('code') &&
+      format !== 'code' &&
+      !(atNode.getStyle() || '').includes('data-triple-backtick: true') &&
+      $formatInlineCode(atNode, at.anchor.offset, format)
+    ) {
+      return;
     }
     const holder = $createTextNode(ZERO_WIDTH_SPACE);
     if ($isTextNode(atNode) && !atNode.isToken()) {
@@ -404,6 +501,36 @@ const $removeInlineFormat = (selection: RangeSelection, format: InlineFormat) =>
       }
       between = between.getNextSibling();
     }
+    // bold / italic / strike on an empty code chip: the chip stays, without that format
+    if (isEmpty && node.hasFormat('code') && format !== 'code') {
+      let n: LexicalNode | null = open.getNextSibling();
+      while (n && !n.is(close)) {
+        if ($isTextNode(n) && !n.isToken() && n.hasFormat(format)) {
+          n.toggleFormat(format);
+        }
+        n = n.getNextSibling();
+      }
+      open.remove();
+      close.remove();
+      node.select(node.getTextContentSize(), node.getTextContentSize());
+      return;
+    }
+    // the remaining formats of the run (bold code without the code: bold), kept for what is typed next
+    const kept = $createTextNode(ZERO_WIDTH_SPACE);
+    kept.setFormat(node.getFormat());
+    kept.toggleFormat(format);
+    const keepsFormat = node.hasFormat('code') && kept.getFormat() !== 0;
+    if (isEmpty && keepsFormat) {
+      open.insertBefore(kept);
+      let n: LexicalNode | null = open;
+      while (n) {
+        const next: LexicalNode | null = n.is(close) ? null : n.getNextSibling();
+        n.remove();
+        n = next;
+      }
+      kept.select(1, 1);
+      return;
+    }
     if (isEmpty) {
       const place = $createTextNode('');
       open.insertBefore(place);
@@ -416,7 +543,20 @@ const $removeInlineFormat = (selection: RangeSelection, format: InlineFormat) =>
       place.select(0, 0);
       return;
     }
-    // text in the run: carry on typing after it, without the format
+    // text in the run: carry on typing after it, without the format - in bold code (and the like)
+    // with the formats it keeps: still code when bold is turned off, still bold when the code is
+    if (keepsFormat) {
+      if (kept.hasFormat('code')) {
+        const reopen = $createHiddenMarker('`');
+        close.insertAfter(reopen);
+        reopen.insertAfter(kept);
+        kept.insertAfter($createHiddenMarker('`'));
+      } else {
+        close.insertAfter(kept);
+      }
+      kept.select(1, 1);
+      return;
+    }
     const after = $createTextNode(ZERO_WIDTH_SPACE);
     close.insertAfter(after);
     after.select(1, 1);
