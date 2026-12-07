@@ -2631,6 +2631,21 @@ $dark-composer-h: 60px;
   --inline-code-line: #{if($theme-light, #078720, #1d4a27)};
 }
 
+// inline code with a format changed part way (`ab`_`cd`_) comes as code pieces side by side: the
+// pieces with nothing between them show as one chip - no line or padding where they meet
+#{$dark} .composition-container .editor-input code.inline-code--join-next,
+#{$dark} .module-message__text .inline-code.inline-code--join-next,
+#{$dark} .module-conversation-list-item__message__text .inline-code.inline-code--join-next {
+  padding-right: 0;
+  border-right-width: 0;
+}
+#{$dark} .composition-container .editor-input code.inline-code--join-prev,
+#{$dark} .module-message__text .inline-code.inline-code--join-prev,
+#{$dark} .module-conversation-list-item__message__text .inline-code.inline-code--join-prev {
+  padding-left: 0;
+  border-left-width: 0;
+}
+
 // chat list: the last message keeps its formats - bold reads bold on the light (300) preview text,
 // inline code / a code block as the green code chip, sized to the one-line row
 #{$dark} .module-conversation-list-item__message__text {

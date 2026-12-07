@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { useDispatch } from 'react-redux';
 import { shell } from 'electron';
 import LinkifyIt from 'linkify-it';
@@ -15,8 +23,87 @@ import { BchatButtonColor } from '../../../basic/BchatButton';
 import { BchatIcon } from '../../../icon/BchatIcon';
 import React from 'react';
 import { codeWithNames } from '../../../../util/codeMentions';
+import { joinAdjacentInlineCode } from '../../../../util/joinInlineCode';
 
 const linkify = LinkifyIt();
+
+/** A click on a link in a message: the Open Link popup (open it, or copy the address). */
+const useOpenLinkConfirm = () => {
+  const dispatch = useDispatch();
+  return useCallback((e: React.MouseEvent, url: string) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const openLink = () => {
+      void shell.openExternal(url);
+    };
+
+    dispatch(
+      updateConfirmModal({
+        title: window.i18n('linkVisitWarningTitle'),
+        message: window.i18n('linkVisitWarningMessage', [
+          `<span class="confirm-highlight">${String(url)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')}</span>`,
+        ]),
+        okText: window.i18n('openLink'),
+        cancelText: window.i18n('editMenuCopy'),
+        showExitIcon: true,
+        iconShow: true,
+        customIcon: <BchatIcon iconType="openLink" iconSize={30} />,
+        okTheme: BchatButtonColor.Primary,
+        onClickOk: openLink,
+        onClickClose: () => {
+          dispatch(updateConfirmModal(null));
+        },
+        onClickCancel: () => {
+          MessageInteraction.copyBodyToClipboard(url);
+        },
+        okIcon: { icon: 'openLinkBtn', size: 15 },
+        cancelIcon: { icon: 'copy', size: 18 },
+      })
+    );
+  }, []);
+};
+
+/** Links in code are clickable in the message itself - not in a preview, a quote or a search result. */
+const CodeLinksContext = createContext(false);
+
+/**
+ * Code (a code block, inline code) with the web addresses in it clickable (the Open Link popup, as
+ * in the message text). Only addresses typed with http:// or https:// - a file name like "main.py"
+ * in the code stays text.
+ */
+const CodeLinks = ({ text }: { text: string }): JSX.Element => {
+  const onLinkClick = useOpenLinkConfirm();
+  const linksOn = useContext(CodeLinksContext);
+  const matches = (linksOn ? linkify.match(text) || [] : []).filter(
+    (m: { text: string; url: string }) =>
+      /^https?:\/\//i.test(m.text) && !LinkPreviews.isLinkSneaky(m.url)
+  );
+  if (!matches.length) {
+    return <>{text}</>;
+  }
+  const parts: Array<React.ReactNode> = [];
+  let last = 0;
+  matches.forEach((m: { index: number; lastIndex: number; url: string; text: string }, i: number) => {
+    if (last < m.index) {
+      parts.push(text.slice(last, m.index));
+    }
+    parts.push(
+      <a key={i} href={m.url} onClick={e => onLinkClick(e, m.url)}>
+        {m.text}
+      </a>
+    );
+    last = m.lastIndex;
+  });
+  if (last < text.length) {
+    parts.push(text.slice(last));
+  }
+  return <>{parts}</>;
+};
 
 export const MessageCodeBlock = ({ code }: { code: string }) => {
   const [copied, setCopied] = useState(false);
@@ -56,7 +143,11 @@ export const MessageCodeBlock = ({ code }: { code: string }) => {
         </button>
       </span>
       <code className="code-block">
-        <AddMentions text={code} isGroup={true} />
+        <AddMentions
+          text={code}
+          isGroup={true}
+          renderOther={({ text: codeText, key }) => <CodeLinks key={key} text={codeText} />}
+        />
       </code>
     </span>
   );
@@ -159,9 +250,15 @@ const renderEmoji = ({
   );
 };
 
-const JsxSelectable = (jsx: JSX.Element): JSX.Element => {
+const SelectableText = ({ children }: { children: JSX.Element }): JSX.Element => {
+  const ref = useRef<HTMLSpanElement>(null);
+  // inline code pieces side by side (`ab`_`cd`_, a format changed part way) show as one chip
+  useLayoutEffect(() => {
+    joinAdjacentInlineCode(ref.current, 'code.inline-code');
+  });
   return (
     <span
+      ref={ref}
       className="text-selectable"
       onDragStart={(e: any) => {
         e.preventDefault();
@@ -169,10 +266,12 @@ const JsxSelectable = (jsx: JSX.Element): JSX.Element => {
         return false;
       }}
     >
-      {jsx}
+      {children}
     </span>
   );
 };
+
+const JsxSelectable = (jsx: JSX.Element): JSX.Element => <SelectableText>{jsx}</SelectableText>;
 
 export const MessageBody = (props: Props) => {
   const { text, disableJumbomoji, disableLinks, isGroup, isConvoListItem } = props;
@@ -224,54 +323,56 @@ export const MessageBody = (props: Props) => {
   });
 
   return JsxSelectable(
-    <span>
-      {segments.map((seg, i) => {
-        if (seg.isCode) {
-          return isConvoListItem ? (
-            <code key={i} className="inline-code">
-              {codeWithNames(seg.content.replace(/\n+/g, ' '))}
-            </code>
-          ) : (
-            <MessageCodeBlock key={i} code={seg.content} />
-          );
-        }
-        if (!seg.content) {
-          return null;
-        }
-        // lists / quotes with links in them: the lines first, then the links inside each line (the
-        // links first would split "1. [text](https://address)" from its number)
-        if (
-          !isConvoListItem &&
-          /(^|\n)(>\s|[-*]\s|\d+\.\s)/.test(seg.content) &&
-          linkify.test(seg.content)
-        ) {
-          return <span key={i}>{renderMarkdownBlocks(seg.content, false, isGroup, true)}</span>;
-        }
+    <CodeLinksContext.Provider value={!isConvoListItem}>
+      <span>
+        {segments.map((seg, i) => {
+          if (seg.isCode) {
+            return isConvoListItem ? (
+              <code key={i} className="inline-code">
+                {codeWithNames(seg.content.replace(/\n+/g, ' '))}
+              </code>
+            ) : (
+              <MessageCodeBlock key={i} code={seg.content} />
+            );
+          }
+          if (!seg.content) {
+            return null;
+          }
+          // lists / quotes with links in them: the lines first, then the links inside each line (the
+          // links first would split "1. [text](https://address)" from its number)
+          if (
+            !isConvoListItem &&
+            /(^|\n)(>\s|[-*]\s|\d+\.\s)/.test(seg.content) &&
+            linkify.test(seg.content)
+          ) {
+            return <span key={i}>{renderMarkdownBlocks(seg.content, false, isGroup, true)}</span>;
+          }
 
-        return (
-          <Linkify
-            key={i}
-            text={seg.content}
-            isGroup={isGroup}
-            isConvoListItem={isConvoListItem}
-            renderNonLink={({ key, text: nonLinkText, isConvoListItem }) => {
-              return renderEmoji({
-                text: nonLinkText,
-                sizeClass,
-                key,
-                renderNonEmoji: params =>
-                  renderNewLines({
-                    ...params,
-                    isGroup,
-                    isConvoListItem,
-                  }),
-                isGroup,
-              });
-            }}
-          />
-        );
-      })}
-    </span>
+          return (
+            <Linkify
+              key={i}
+              text={seg.content}
+              isGroup={isGroup}
+              isConvoListItem={isConvoListItem}
+              renderNonLink={({ key, text: nonLinkText, isConvoListItem }) => {
+                return renderEmoji({
+                  text: nonLinkText,
+                  sizeClass,
+                  key,
+                  renderNonEmoji: params =>
+                    renderNewLines({
+                      ...params,
+                      isGroup,
+                      isConvoListItem,
+                    }),
+                  isGroup,
+                });
+              }}
+            />
+          );
+        })}
+      </span>
+    </CodeLinksContext.Provider>
   );
 };
 
@@ -290,45 +391,9 @@ const Linkify = (props: LinkifyProps): JSX.Element => {
   const text = props.text.replace(/\[(https?:\/\/[^\]\s]+)\]\(\1\)/gi, '$1');
   const results: Array<any> = [];
   let count = 1;
-  const dispatch = useDispatch();
   const matchData = linkify.match(text) || [];
   let last = 0;
-  const handleClick = useCallback((e: any, url: any) => {
-    e.preventDefault();
-    e.stopPropagation();
-
-    const openLink = () => {
-      void shell.openExternal(url);
-    };
-
-    dispatch(
-      updateConfirmModal({
-        title: window.i18n('linkVisitWarningTitle'),
-        message: window.i18n('linkVisitWarningMessage', [
-              `<span class="confirm-highlight">${String(url)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')}</span>`,
-            ]),
-        okText: window.i18n('openLink'),
-        cancelText: window.i18n('editMenuCopy'),
-        showExitIcon: true,
-        iconShow: true,
-        customIcon: <BchatIcon iconType="openLink" iconSize={30} />,
-        okTheme: BchatButtonColor.Primary,
-        onClickOk: openLink,
-        onClickClose: () => {
-          dispatch(updateConfirmModal(null));
-        },
-        onClickCancel: () => {
-          MessageInteraction.copyBodyToClipboard(url);
-        },
-        okIcon: { icon: 'openLinkBtn', size: 15 },
-        cancelIcon: { icon: 'copy', size: 18 },
-      })
-    );
-  }, []);
+  const handleClick = useOpenLinkConfirm();
 
   const renderFormattedInner = (
     innerText: string,
@@ -666,7 +731,7 @@ export const formatText = (
       parts.push(
         inner && inner.trim() ? (
           <code key={currentKey} className="code-block">
-            {codeWithNames(inner)}
+            <CodeLinks text={codeWithNames(inner)} />
           </code>
         ) : (
           renderPlainText(token, `${currentKey}-empty`)
@@ -677,7 +742,7 @@ export const formatText = (
       parts.push(
         inner && inner.trim() ? (
           <code key={currentKey} className="inline-code">
-            {codeWithNames(inner)}
+            <CodeLinks text={codeWithNames(inner)} />
           </code>
         ) : (
           renderPlainText(token, `${currentKey}-empty`)
@@ -737,21 +802,46 @@ export const renderMarkdownBlocks = (
     : text;
   const lines = isConvoListItem ? source.split('\n').slice(0, 3) : source.split('\n');
   // a line's text: its formats, and (in a message) its links
-  const inline = (content: string, key: string, inConvoList = isConvoListItem) =>
-    withLinks && linkify.test(content) ? (
-      <Linkify
-        key={key}
-        text={content}
-        isGroup={isGroup}
-        renderNonLink={({ text: nonLink, key: partKey }) => (
-          <React.Fragment key={partKey}>
-            {formatText(nonLink, false, `${key}-${partKey}`, isGroup)}
-          </React.Fragment>
-        )}
-      />
-    ) : (
-      formatText(content, inConvoList, key, isGroup)
+  const linkedText = (content: string, key: string) => (
+    <Linkify
+      key={key}
+      text={content}
+      isGroup={isGroup}
+      renderNonLink={({ text: nonLink, key: partKey }) => (
+        <React.Fragment key={partKey}>
+          {formatText(nonLink, false, `${key}-${partKey}`, isGroup)}
+        </React.Fragment>
+      )}
+    />
+  );
+  // code in the line ("- ```see https://...```") is cut out before the link finder, so a link
+  // never splits the code (the code shows its own links, see CodeLinks)
+  const CODE_IN_LINE = /(```[\s\S]*?```|`(?!\s)[^`]*[^`\s]`)/;
+  const inline = (content: string, key: string, inConvoList = isConvoListItem) => {
+    if (!withLinks || !linkify.test(content)) {
+      return formatText(content, inConvoList, key, isGroup);
+    }
+    if (!CODE_IN_LINE.test(content)) {
+      return linkedText(content, key);
+    }
+    return (
+      <React.Fragment key={key}>
+        {content.split(CODE_IN_LINE).map((part, n) => {
+          if (!part) {
+            return null;
+          }
+          const partKey = `${key}-c${n}`;
+          return n % 2 === 1 ? (
+            <React.Fragment key={partKey}>{formatText(part, false, partKey, isGroup)}</React.Fragment>
+          ) : linkify.test(part) ? (
+            linkedText(part, partKey)
+          ) : (
+            <React.Fragment key={partKey}>{formatText(part, false, partKey, isGroup)}</React.Fragment>
+          );
+        })}
+      </React.Fragment>
     );
+  };
   const blocks: JSX.Element[] = [];
 
   let currentListItems: JSX.Element[] = [];

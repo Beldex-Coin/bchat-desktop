@@ -38,6 +38,7 @@ import {
   stripZeroWidth,
   ZERO_WIDTH_SPACE,
 } from './composition/formatting/formatMarks';
+import { joinAdjacentInlineCode } from '../../util/joinInlineCode';
 
 // function $createCodeBlockNode() {
 //   return $applyNodeReplacement(new CodeBlockNode());
@@ -1415,6 +1416,10 @@ export default function TextFormatingPlugin({
           }
         })
       );
+    // inline code with a format changed part way shows as one chip, not pieces with a gap
+    const removeCodeJoin = editor.registerUpdateListener(() => {
+      joinAdjacentInlineCode(editor.getRootElement(), 'code:not(.composer-code-block)');
+    });
     const removeClickCaret = editor.registerRootListener((root, previous) => {
       previous?.removeEventListener('mouseup', onMouseUp);
       root?.addEventListener('mouseup', onMouseUp);
@@ -1435,6 +1440,7 @@ export default function TextFormatingPlugin({
       removeOrphanQuote();
       removeArrowDown();
       removePaste();
+      removeCodeJoin();
     };
   }, [editor, onSendMessage]);
 
