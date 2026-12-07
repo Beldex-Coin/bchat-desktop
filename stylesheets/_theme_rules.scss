@@ -1334,8 +1334,8 @@ $dark-cut-chip: polygon(0 0, calc(100% - 14px) 0, 100% 12px, 100% 100%, 13px 100
     }
   }
 }
-// Countdown beside a disappearing message: 34.5x19.5 -> 46x26 #1a1a1a box (mono 14 #acacac), 5px,
-// then the 22px #ebebeb countdown icon, 12px before the bubble
+// Disappearing message timer beside the bubble (as on BChat Android): the 20px #ebebeb timer ring,
+// 12px from the bubble
 #{$dark} .expire-timer {
   display: inline-flex;
   align-items: center;
@@ -1343,36 +1343,8 @@ $dark-cut-chip: polygon(0 0, calc(100% - 14px) 0, 100% 12px, 100% 100%, 13px 100
   margin-inline: 12px;
   user-select: none;
 }
-#{$dark} .expire-timer__count {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 46px;
-  height: 26px;
-  padding: 0 6px;
-  background: c(#1a1a1a, f);
-  font-family: $dark-font-data !important;
-  font-size: 14px;
-  color: c(#acacac, t);
-}
-// the stopwatch's hand sweeps round its centre while the seconds count down (CountdownIcon)
-#{$dark} .countdown-icon {
+#{$dark} .disappearing-timer-icon {
   flex: 0 0 auto;
-}
-#{$dark} .countdown-icon--spinning .countdown-icon__hand {
-  transform-box: view-box;
-  transform-origin: 8.25px 8.25px;
-  animation: bchat-countdown-hand 2s linear infinite;
-}
-@keyframes bchat-countdown-hand {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  #{$dark} .countdown-icon--spinning .countdown-icon__hand {
-    animation: none;
-  }
 }
 // Header indicator: the stopwatch with the short setting ("30m", Inter Bold 10.5 -> 14) over its
 // lower-right corner; no pill behind it
@@ -10153,6 +10125,13 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   }
 }
 #{$dark} .module-message:has(.msg-meta) > .message-hover-actions {
+  padding-bottom: 22px;
+}
+// the disappearing message timer is centred on the bubble the same way, level with the hover actions
+#{$dark} .module-message > .expire-timer {
+  align-self: stretch;
+}
+#{$dark} .module-message:has(.msg-meta) > .expire-timer {
   padding-bottom: 22px;
 }
 #{$dark} .message-hover-actions--incoming {
