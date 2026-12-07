@@ -1199,6 +1199,11 @@ export async function handleCallTypeEndCall(sender: string, aboutCallUUID?: stri
   if (aboutCallUUID) {
     rejectedCallUUIDS.add(aboutCallUUID);
     const { ongoingCallStatus, ongoingCallWith } = getCallingStateOutsideOfRedux();
+    // when the offer came in, for the missed call message (read before the cache is cleared)
+    const offerTimestamp = callCache
+      .get(sender)
+      ?.get(aboutCallUUID)
+      ?.find(cached => cached.type === SignalService.CallMessage.Type.OFFER)?.timestamp;
 
     clearCallCacheFromPubkeyAndUUID(sender, aboutCallUUID);
 
@@ -1227,6 +1232,11 @@ export async function handleCallTypeEndCall(sender: string, aboutCallUUID?: stri
     ) {
       // remote user hangup an offer he sent but we did not accept it yet
       window.inboxStore?.dispatch(endCall());
+      // the call rang and was neither accepted nor rejected (the caller hung up, or gave up after
+      // callTimeoutMs): a missed call, as when we reject it ourselves
+      if (ongoingCallStatus === 'incoming') {
+        await addMissedCallMessage(sender, offerTimestamp || Date.now());
+      }
     }
   }
 }
