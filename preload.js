@@ -48,7 +48,9 @@ window.setAppLocale = locale => {
 window.getAppLocale = () => ipc.sendSync('get-app-locale');
 
 window.updateZoomFactor = () => {
-  // 80% is the default zoom until the user picks another one (keep in sync with ZoomingBchatSlider)
+  // 80% is the default zoom until the user picks another one (keep in sync with ZoomingBchatSlider).
+  // Intended (product decision, Dec 2026): the redesign is laid out for 80%, so existing users who
+  // never picked a zoom get 80% too, and 15 less (65%) on screens 1440px wide or narrower.
   let zoomFactor = window.getSettingValue('zoom-factor-setting') || 80;
   
   if (window.screen.width <= 1440) {

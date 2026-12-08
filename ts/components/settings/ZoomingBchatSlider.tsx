@@ -35,7 +35,8 @@ const option = [
 const DEFAULT_ZOOM = '80';
 
 export const ZoomingBchatSlider = (props: { onSliderChange?: (value: number) => void }) => {
-  // 80% is the default zoom until the user picks another one (keep in sync with preload.js)
+  // 80% is the default zoom until the user picks another one (keep in sync with preload.js).
+  // Intended (product decision, Dec 2026): it applies to existing users who never picked a zoom too.
   const currentValueFromSettings = window.getSettingValue('zoom-factor-setting') || Number(DEFAULT_ZOOM);
   const forceUpdate = useUpdate();
   // const zoomSize=options.filter((item)=>item.value===currentValueFromSettings)

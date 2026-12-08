@@ -89,7 +89,9 @@
               `./images/animations/${isLight ? 'white_theme' : 'black_theme'}/Splash_desktop.json`
             ),
           });
-          // keeps looping while the app is still loading; closes at the end of a full play
+          // keeps looping while the app is still loading; closes at the end of a full play.
+          // Intended (product decision, Dec 2026): the full splash animation always plays once
+          // (about 5 s) before the app shows, even when the app is ready sooner.
           splash.addEventListener('loopComplete', () => {
             played = true;
             close();
