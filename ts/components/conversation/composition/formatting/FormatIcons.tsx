@@ -2,8 +2,17 @@ import type { ReactNode } from 'react';
 
 const LINES = 'M11.25 8.699H21V9.799H11.25ZM11.25 13.5H21V14.6H11.25ZM11.25 18.301H21V19.401H11.25Z';
 
+// the icons are drawn left to right in every language: in Arabic (right to left) the text in them
+// ("</>", the list's 1 2 3) would otherwise run from its x the other way, out of its box
 const Svg = ({ size, children }: { size: number; children: ReactNode }) => (
-  <svg width={size} height={size} viewBox="0 0 27 27" fill="currentColor" aria-hidden="true">
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 27 27"
+    fill="currentColor"
+    aria-hidden="true"
+    style={{ direction: 'ltr' }}
+  >
     {children}
   </svg>
 );
