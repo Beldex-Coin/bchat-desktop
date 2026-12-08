@@ -850,7 +850,8 @@ const BCHAT_SCHEMA_VERSIONS = [
   updateToBchatSchemaVersion21,
   updateToBchatSchemaVersion22,
   updateToBchatSchemaVersion23,
-  updateToBchatSchemaVersion24
+  updateToBchatSchemaVersion24,
+  updateToBchatSchemaVersion25,
 ];
 
 function updateToBchatSchemaVersion1(currentVersion: number, db: Database) {
@@ -1273,6 +1274,28 @@ function dropFtsAndTriggers(db: Database) {
 `);
 }
 
+/**
+ * The message text as the search index takes it. A sent message has an invisible word joiner
+ * (U+2060) next to a bold / italic / strike / code mark that touches a letter ("*Test*\u2060App",
+ * part of a word formatted), so the other side reads the mark as formatting. For search the joiner
+ * and the marks touching it go, so the word is indexed as typed ("TestApp") and the joiner is never
+ * stored in the index. Done in SQL (repeated replace) as the triggers need it: a mark run has at most
+ * the four marks, so four rounds take a whole run on each side of the joiner.
+ */
+const searchableBodySql = (value: string) => {
+  const marks = ['*', '_', '~', '`'];
+  let expr = value;
+  for (let round = 0; round < marks.length; round += 1) {
+    marks.forEach(mark => {
+      expr = `replace(${expr}, '${mark}' || char(8288), char(8288))`;
+    });
+    marks.forEach(mark => {
+      expr = `replace(${expr}, char(8288) || '${mark}', char(8288))`;
+    });
+  }
+  return `replace(${expr}, char(8288), '')`;
+};
+
 function rebuildFtsTable(db: Database) {
   console.info('rebuildFtsTable');
   // Create FTS table
@@ -1281,23 +1304,32 @@ function rebuildFtsTable(db: Database) {
   // Populate FTS table. Try using the physical `body` column first; if it does not
   // exist, fall back to extracting `body` from the `json` blob.
   try {
-    db.exec(`INSERT INTO ${MESSAGES_FTS_TABLE}(id, body) SELECT id, body FROM ${MESSAGES_TABLE};`);
+    db.exec(
+      `INSERT INTO ${MESSAGES_FTS_TABLE}(id, body) SELECT id, ${searchableBodySql(
+        'body'
+      )} FROM ${MESSAGES_TABLE};`
+    );
   } catch (e) {
     console.info('rebuildFtsTable: body column missing, extracting from json');
-    db.exec(`INSERT INTO ${MESSAGES_FTS_TABLE}(id, body) SELECT id, json_extract(json, '$.body') FROM ${MESSAGES_TABLE};`);
+    db.exec(
+      `INSERT INTO ${MESSAGES_FTS_TABLE}(id, body) SELECT id, ${searchableBodySql(
+        "json_extract(json, '$.body')"
+      )} FROM ${MESSAGES_TABLE};`
+    );
   }
 
   // Triggers: use json_extract(new.json, '$.body') so they work whether `body` column exists
+  const newBody = searchableBodySql("json_extract(new.json, '$.body')");
   db.exec(`
     CREATE TRIGGER IF NOT EXISTS messages_on_insert AFTER INSERT ON ${MESSAGES_TABLE} BEGIN
-      INSERT INTO ${MESSAGES_FTS_TABLE} (id, body) VALUES (new.id, json_extract(new.json, '$.body'));
+      INSERT INTO ${MESSAGES_FTS_TABLE} (id, body) VALUES (new.id, ${newBody});
     END;
     CREATE TRIGGER IF NOT EXISTS messages_on_delete AFTER DELETE ON ${MESSAGES_TABLE} BEGIN
       DELETE FROM ${MESSAGES_FTS_TABLE} WHERE id = old.id;
     END;
     CREATE TRIGGER IF NOT EXISTS messages_on_update AFTER UPDATE ON ${MESSAGES_TABLE} BEGIN
       DELETE FROM ${MESSAGES_FTS_TABLE} WHERE id = old.id;
-      INSERT INTO ${MESSAGES_FTS_TABLE} (id, body) VALUES (new.id, json_extract(new.json, '$.body'));
+      INSERT INTO ${MESSAGES_FTS_TABLE} (id, body) VALUES (new.id, ${newBody});
     END;
   `);
   console.info('rebuildFtsTable built');
@@ -1495,6 +1527,23 @@ function updateToBchatSchemaVersion24(currentVersion: number, db: Database) {
     accessed_at INTEGER
   );
     `);
+    writeBchatSchemaVersion(targetVersion, db);
+  })();
+  console.log(`updateToBchatSchemaVersion${targetVersion}: success!`);
+}
+
+// the search index rebuilt without the invisible word joiners (see searchableBodySql), so a word
+// with part of it formatted is found as typed
+function updateToBchatSchemaVersion25(currentVersion: number, db: Database) {
+  const targetVersion = 25;
+  if (currentVersion >= targetVersion) {
+    return;
+  }
+  console.log(`updateToBchatSchemaVersion${targetVersion}: starting...`);
+
+  db.transaction(() => {
+    dropFtsAndTriggers(db);
+    rebuildFtsTable(db);
     writeBchatSchemaVersion(targetVersion, db);
   })();
   console.log(`updateToBchatSchemaVersion${targetVersion}: success!`);

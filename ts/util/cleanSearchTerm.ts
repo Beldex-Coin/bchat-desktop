@@ -1,5 +1,6 @@
 export function cleanSearchTerm(searchTerm: string) {
-  const lowercase = searchTerm.toLowerCase();
+  // the invisible word joiner (U+2060) sent next to formatting marks is not in the search index
+  const lowercase = searchTerm.replace(/\u2060/g, '').toLowerCase();
   const withoutSpecialCharacters = lowercase.replace(/([!"#$%&'()*+,-./:;<=>?@[\]^_`{|}~])/g, ' ');
   const whiteSpaceNormalized = withoutSpecialCharacters.replace(/\s+/g, ' ');
   const byToken = whiteSpaceNormalized.split(' ');
