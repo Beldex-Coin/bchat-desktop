@@ -50,38 +50,46 @@ $dark-danger: c(#ff3e3e, f);
   }
 }
 
+// Fonts: no !important. The theme's selectors all start with the data-theme root and a class or
+// element (0,2,1 and up), above the old styles and styled-components (a class, 0,1,0 / 0,2,0), so
+// the theme's fonts apply without it. Old font rules that are more specific were taken out of the
+// old style files (they never showed: this rule used to be !important).
 #{$dark} body {
-  font-family: $dark-font-ui !important;
+  font-family: $dark-font-ui;
 }
 #{$dark} body * {
-  font-family: inherit !important;
+  font-family: inherit;
 }
-// ...except text that has to stay monospace: code formatting in messages and the composer
-// (the composer marks it with an inline `font-family: monospace` style), and the debug log.
+// ...except text that has to stay monospace: code formatting in messages and the composer, and
+// the debug log.
 #{$dark} code,
 #{$dark} pre,
 #{$dark} kbd,
 #{$dark} samp,
 #{$dark} .code-block,
-#{$dark} [style*='monospace'],
 #{$dark} .debug-log * {
+  font-family: $dark-font-data;
+}
+// the composer marks the code block box's text with an inline `font-family: monospace` style: the
+// one font rule that has to be, to take the place of that inline style
+#{$dark} [style*='monospace'] {
   font-family: $dark-font-data !important;
 }
 // ...and emoji, which must keep their own emoji fonts.
 #{$dark} .emoji-mart,
 #{$dark} .emoji-mart *,
 #{$dark} [class*='emoji'] {
-  font-family: $dark-emoji, $dark-font-ui !important;
+  font-family: $dark-emoji, $dark-font-ui;
 }
 
 // Helpers for screens as they're rebuilt: display headings and data labels (IDs, times, counts).
 #{$dark} .font-display {
-  font-family: $dark-font-display !important;
+  font-family: $dark-font-display;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 #{$dark} .font-data {
-  font-family: $dark-font-data !important;
+  font-family: $dark-font-data;
 }
 
 // ---- 2. Shape: radius does not exist in this system ----
@@ -118,7 +126,7 @@ $dark-cut-btn: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%
 $dark-cut-popup-btn: polygon(0 0, calc(100% - 19px) 0, 100% 19px, 100% 100%, 19px 100%, 0 calc(100% - 19px));
 
 #{$dark} .bchat-button {
-  font-family: $dark-font-data !important;
+  font-family: $dark-font-data;
   font-weight: 700;
   letter-spacing: 0.06em;
   clip-path: $dark-cut-btn;
@@ -261,7 +269,7 @@ $dark-cut-popup-btn: polygon(0 0, calc(100% - 19px) 0, 100% 19px, 100% 100%, 19p
 #{$dark} input::placeholder,
 #{$dark} textarea::placeholder {
   color: $dark-placeholder;
-  font-family: $dark-font-data !important;
+  font-family: $dark-font-data;
   letter-spacing: 0.06em;
 }
 #{$dark} .bchat-input-with-label-container {
@@ -280,7 +288,7 @@ $dark-cut-popup-btn: polygon(0 0, calc(100% - 19px) 0, 100% 19px, 100% 100%, 19p
   padding: 2px 8px;
   border: 1px solid $dark-green;
   color: $dark-green;
-  font-family: $dark-font-data !important;
+  font-family: $dark-font-data;
   font-size: 10px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -299,7 +307,7 @@ $dark-cut-popup-btn: polygon(0 0, calc(100% - 19px) 0, 100% 19px, 100% 100%, 19p
   padding: 0 4px;
   background-color: $dark-green;
   color: c(#000, t);
-  font-family: $dark-font-data !important;
+  font-family: $dark-font-data;
   font-size: 10px;
   font-weight: 700;
 }
@@ -356,13 +364,13 @@ $dark-modal-top: var(--modal-top, 100px);
 }
 #{$dark} .bchat-confirm-sub-message,
 #{$dark} .bchat-modal__centered .subtle {
-  font-family: $dark-font-data !important;
+  font-family: $dark-font-data;
   font-size: 15px;
   line-height: 1.6;
   color: $dark-muted;
 }
 #{$dark} .bchat-modal__header__title {
-  font-family: $dark-font-display !important;
+  font-family: $dark-font-display;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -459,7 +467,7 @@ $dark-modal-top: var(--modal-top, 100px);
     padding: 0 4px;
     background: $dark-green;
     color: c(#000, t);
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 11px;
     font-weight: 700;
   }
@@ -475,7 +483,7 @@ $dark-modal-top: var(--modal-top, 100px);
     }
   }
   .menu-txt {
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 18px;
     color: $dark-white;
   }
@@ -498,7 +506,7 @@ $dark-modal-top: var(--modal-top, 100px);
   }
 
   .appVersion {
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 12px;
     color: c(#acacac, t);
   }
@@ -535,7 +543,7 @@ $dark-modal-top: var(--modal-top, 100px);
   input {
     background: transparent;
     color: $dark-white;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
   }
   input::placeholder {
     color: c(#737373, t);
@@ -579,7 +587,7 @@ $dark-modal-top: var(--modal-top, 100px);
   }
   .requests-banner__title {
     flex: 1;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 18px;
     color: c(#ebebeb, t);
   }
@@ -594,7 +602,7 @@ $dark-modal-top: var(--modal-top, 100px);
     line-height: 20px;
     background-color: c(#00bc33, f);
     color: c(#0b0b0b, t);
-    font-family: $dark-font-ui !important;
+    font-family: $dark-font-ui;
     font-size: 12px;
     font-weight: 600;
   }
@@ -660,7 +668,7 @@ $dark-modal-top: var(--modal-top, 100px);
   .module-conversation-list-item__header,
   .module-conversation__user__profile-name,
   .module-conversation__user__profile-number {
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 18px;
     color: c(#ebebeb, t);
   }
@@ -677,7 +685,7 @@ $dark-modal-top: var(--modal-top, 100px);
   }
   .module-conversation-list-item__header__date,
   .module-conversation-list-item__header__date--has-unread {
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 16px;
     color: c(#8d8d8d, t);
   }
@@ -699,7 +707,7 @@ $dark-modal-top: var(--modal-top, 100px);
     padding: 0 6px;
     background-color: $dark-green;
     color: c(#000, t);
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 12px;
     font-weight: 700;
   }
@@ -722,7 +730,7 @@ $dark-modal-top: var(--modal-top, 100px);
   background-color: c(rgba(26, 26, 26, 0.2), f);
   border: 0.5px solid c(#737373, s);
   color: c(#737373, t);
-  font-family: $dark-font-data !important;
+  font-family: $dark-font-data;
   font-size: 14px;
   line-height: 1;
   cursor: pointer;
@@ -871,7 +879,7 @@ $dark-chamfer: polygon(0 0, 78.3% 0, 100% 21.7%, 100% 100%, 0 100%);
     border: 0;
     border-inline-start: 1px solid transparent;
     color: c(#acacac, t);
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 20px;
     text-align: start;
     white-space: nowrap;
@@ -1119,7 +1127,7 @@ $dark-cut-chip: polygon(0 0, calc(100% - 14px) 0, 100% 12px, 100% 100%, 13px 100
     background-color: c(rgba(26, 26, 26, 0.2), f);
     border: 0.5px solid $dark-green;
     color: $dark-green;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 12px;
     font-weight: 400;
     line-height: 1;
@@ -1169,7 +1177,7 @@ $dark-cut-chip: polygon(0 0, calc(100% - 14px) 0, 100% 12px, 100% 100%, 13px 100
     background-color: c(rgba(26, 26, 26, 0.2), f);
     border: 0.5px solid $dark-green;
     color: $dark-green;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 12px;
     font-weight: 400;
     line-height: 1;
@@ -1185,7 +1193,7 @@ $dark-cut-chip: polygon(0 0, calc(100% - 14px) 0, 100% 12px, 100% 100%, 13px 100
   }
   .module-contact-name__profile-name > div,
   .module-conversation-header__title-text {
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 14px;
     font-weight: 400;
     color: c(#737373, t);
@@ -1197,7 +1205,7 @@ $dark-cut-chip: polygon(0 0, calc(100% - 14px) 0, 100% 12px, 100% 100%, 13px 100
   // the "last seen" time is the same Roboto Mono 10.5 -> 14 #737373 line as the
   // member count (the timestamp component brought its own 11px)
   .module-contact-name__profile-name > div > div {
-    font-family: inherit !important;
+    font-family: inherit;
     font-size: inherit;
     line-height: inherit;
     letter-spacing: 0;
@@ -1236,7 +1244,7 @@ $dark-cut-chip: polygon(0 0, calc(100% - 14px) 0, 100% 12px, 100% 100%, 13px 100
   background: c(#444, f);
   clip-path: $dark-cut-chip;
   color: c(#8d8d8d, t);
-  font-family: $dark-font-data !important;
+  font-family: $dark-font-data;
   font-size: 14px;
 
   &::before {
@@ -1280,7 +1288,7 @@ $dark-cut-chip: polygon(0 0, calc(100% - 14px) 0, 100% 12px, 100% 100%, 13px 100
     display: none;
   }
   .notification-bubble__text {
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 14px;
     color: c(#acacac, t);
   }
@@ -1327,7 +1335,7 @@ $dark-cut-chip: polygon(0 0, calc(100% - 14px) 0, 100% 12px, 100% 100%, 13px 100
     }
     .txt {
       margin: 0;
-      font-family: $dark-font-data !important;
+      font-family: $dark-font-data;
       font-size: 14px;
       line-height: 22px;
       color: c(#acacac, t);
@@ -1375,7 +1383,7 @@ $dark-cut-chip: polygon(0 0, calc(100% - 14px) 0, 100% 12px, 100% 100%, 13px 100
   position: absolute;
   inset-inline-start: 12px;
   top: 11px;
-  font-family: $dark-font-ui !important;
+  font-family: $dark-font-ui;
   font-size: 14px;
   font-weight: 700;
   line-height: 17px;
@@ -1402,7 +1410,7 @@ $dark-cut-chip: polygon(0 0, calc(100% - 14px) 0, 100% 12px, 100% 100%, 13px 100
     z-index: -1;
   }
   .module-message__text {
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 16px;
     color: c(#ebebeb, t);
 
@@ -1415,7 +1423,7 @@ $dark-cut-chip: polygon(0 0, calc(100% - 14px) 0, 100% 12px, 100% 100%, 13px 100
     }
   }
   .timeStamp {
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 12px;
     letter-spacing: 0;
     color: c(#8d8d8d, t);
@@ -1527,7 +1535,7 @@ $dark-cut-call-chip-ring: polygon(
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: $dark-font-data !important;
+  font-family: $dark-font-data;
   font-size: 14px;
   font-weight: 400;
   line-height: 19px;
@@ -1602,7 +1610,7 @@ $dark-cut-call-chip-ring: polygon(
     margin-top: 6px;
     padding: 0;
     white-space: nowrap;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 12px;
     color: c(#8d8d8d, t) !important;
   }
@@ -1643,14 +1651,14 @@ $dark-cut-call-chip-ring: polygon(
       align-self: center;
     }
     .group-name {
-      font-family: $dark-font-ui !important;
+      font-family: $dark-font-ui;
       font-size: 16px !important;
       font-weight: 600;
       color: c(#acacac, t) !important;
     }
     .group-type {
       margin-top: 4px;
-      font-family: $dark-font-ui !important;
+      font-family: $dark-font-ui;
       font-size: 16px !important;
       font-weight: 300;
       color: c(#ebebeb, t) !important;
@@ -1663,14 +1671,14 @@ $dark-cut-call-chip-ring: polygon(
       background-color: c(#00bc33, f);
     }
     .group-type {
-      font-family: $dark-font-data !important;
+      font-family: $dark-font-data;
       font-weight: 400;
     }
   }
   .group-address {
     display: block;
     padding-inline: 10px;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 16px !important;
     word-break: break-all;
     color: c(#ebebeb, t);
@@ -1679,7 +1687,7 @@ $dark-cut-call-chip-ring: polygon(
   .view-Contact {
     padding: 8px 0 2px;
     border-top: 0 !important;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 16px;
     color: c(#ebebeb, t);
 
@@ -1693,7 +1701,7 @@ $dark-cut-call-chip-ring: polygon(
 
   // the contact's id is mono
   .group-details .group-type {
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-weight: 300;
   }
 
@@ -1752,13 +1760,13 @@ $dark-cut-call-chip-ring: polygon(
     border-color: c(#006c1d, s);
   }
   .amount {
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 24px;
     font-weight: 600;
     color: c(#ebebeb, t);
   }
   .txn-status {
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 14px !important;
     text-transform: uppercase;
     color: c(#acacac, t) !important;
@@ -1823,7 +1831,7 @@ $dark-cut-call-chip-ring: polygon(
 }
 #{$dark} .module-message__link-preview__title {
   margin-top: 0;
-  font-family: $dark-font-ui !important;
+  font-family: $dark-font-ui;
   font-size: 16px;
   font-weight: 600;
   line-height: 21px;
@@ -1833,7 +1841,7 @@ $dark-cut-call-chip-ring: polygon(
 #{$dark} .module-message__link-preview__location {
   height: auto;
   margin-top: 6px;
-  font-family: $dark-font-ui !important;
+  font-family: $dark-font-ui;
   font-size: 16px;
   letter-spacing: 0;
   text-transform: none;
@@ -1891,14 +1899,14 @@ $dark-cut-call-chip-ring: polygon(
   }
   .msg-title {
     margin: 0 0 4px;
-    font-family: $dark-font-ui !important;
+    font-family: $dark-font-ui;
     font-size: 18px;
     font-weight: 600;
     color: c(#ebebeb, t);
   }
   .msg-sub-title {
     margin: 0;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 16px;
     color: c(#acacac, t);
   }
@@ -2080,7 +2088,7 @@ $dark-composer-h: 60px;
       span {
         margin: 0;
         white-space: nowrap;
-        font-family: $dark-font-data !important;
+        font-family: $dark-font-data;
         font-size: 16px;
         font-weight: 400;
         color: c(#ebebeb, t);
@@ -2149,7 +2157,7 @@ $dark-composer-h: 60px;
     border-radius: 0;
     color: if($theme-light, #078720, #d4f5dd);
     caret-color: if($theme-light, #078720, #00bc33);
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 16px;
     line-height: 21px;
   }
@@ -2177,7 +2185,7 @@ $dark-composer-h: 60px;
     // inline-end gap keeps a long draft clear of the scrollbar (on the left in RTL)
     padding-block: 18px;
     padding-inline: 0 12px;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 16px;
     color: c(#ebebeb, t);
   }
@@ -2185,7 +2193,7 @@ $dark-composer-h: 60px;
     top: 50%;
     inset-inline-start: 0;
     transform: translateY(-50%);
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 16px;
     text-transform: uppercase;
     color: c(#737373, t);
@@ -2231,7 +2239,7 @@ $dark-composer-h: 60px;
   border: 1px solid transparent;
   border-radius: 0;
   color: if($theme-light, #555, #acacac);
-  font-family: $dark-font-data !important;
+  font-family: $dark-font-data;
   font-size: 18px;
   font-weight: 400;
   line-height: 1;
@@ -2279,7 +2287,7 @@ $dark-composer-h: 60px;
   background: transparent;
   border: 0;
   color: if($theme-light, #555, #acacac);
-  font-family: $dark-font-ui !important;
+  font-family: $dark-font-ui;
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
@@ -2304,7 +2312,7 @@ $dark-composer-h: 60px;
 #{$dark} .composer-code-hint {
   padding: 0 0 10px;
   text-align: end;
-  font-family: $dark-font-data !important;
+  font-family: $dark-font-data;
   font-size: 12px;
   color: if($theme-light, #737373, #8d8d8d);
 
@@ -2437,7 +2445,7 @@ $dark-composer-h: 60px;
 
   &__title {
     margin-bottom: 10px;
-    font-family: $dark-font-ui !important;
+    font-family: $dark-font-ui;
     font-size: 16px;
     font-weight: 600;
     color: if($theme-light, #222, #ebebeb);
@@ -2454,7 +2462,7 @@ $dark-composer-h: 60px;
     min-width: 0;
   }
   &__label {
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 12px;
     text-transform: uppercase;
     color: if($theme-light, #737373, #8d8d8d);
@@ -2470,7 +2478,7 @@ $dark-composer-h: 60px;
     outline: none;
     color: if($theme-light, #222, #ebebeb) !important;
     caret-color: if($theme-light, #078720, #00bc33);
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 14px;
 
     &:focus {
@@ -2488,7 +2496,7 @@ $dark-composer-h: 60px;
     height: 38px;
     padding: 0 22px;
     border-radius: 0;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 14px;
     cursor: pointer;
   }
@@ -2545,7 +2553,7 @@ $dark-composer-h: 60px;
     border-bottom: 1px solid var(--code-rule);
   }
   &__label {
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 12px;
     font-weight: 500;
     letter-spacing: 0;
@@ -2561,7 +2569,7 @@ $dark-composer-h: 60px;
     background: transparent;
     border: 0;
     color: var(--code-label);
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 12px;
     cursor: pointer;
 
@@ -2583,7 +2591,7 @@ $dark-composer-h: 60px;
     margin: 0;
     padding: 12px 14px 14px;
     background: transparent;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 16px;
     line-height: 21px;
     white-space: pre-wrap;
@@ -2614,7 +2622,7 @@ $dark-composer-h: 60px;
   background: var(--inline-code-bg);
   backdrop-filter: none;
   opacity: 1;
-  font-family: $dark-font-data !important;
+  font-family: $dark-font-data;
   font-size: 16px;
   line-height: 21px;
   color: if($theme-light, #078720, #00bc33);
@@ -2661,7 +2669,7 @@ $dark-composer-h: 60px;
     background: #{if($theme-light, #f0f0f0, #0b0b0b)};
     backdrop-filter: none;
     opacity: 1;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 14px;
     color: if($theme-light, #078720, #00bc33);
   }
@@ -2675,7 +2683,7 @@ $dark-composer-h: 60px;
   &::before {
     min-width: 0;
     color: if($theme-light, #078720, #00bc33);
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-weight: 500;
     text-align: start;
   }
@@ -2721,7 +2729,7 @@ $dark-tip-text: if($theme-light, #fff, #0b0b0b);
   border-radius: 2px !important;
   box-shadow: none;
   color: $dark-tip-text !important;
-  font-family: $dark-font-ui !important;
+  font-family: $dark-font-ui;
   font-size: 14px !important;
   font-weight: 600 !important;
   line-height: 32px !important;
@@ -2857,7 +2865,7 @@ $dark-tip-text: if($theme-light, #fff, #0b0b0b);
     gap: 10px;
   }
   .voice-recorder__time {
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 16px;
     color: c(#ebebeb, t);
   }
@@ -2919,7 +2927,7 @@ $dark-tip-text: if($theme-light, #fff, #0b0b0b);
     display: none;
   }
   .module-left-pane__header__title {
-    font-family: $dark-font-display !important;
+    font-family: $dark-font-display;
     font-size: 20px;
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -2953,7 +2961,7 @@ $dark-tip-text: if($theme-light, #fff, #0b0b0b);
     line-height: 0;
   }
   .left-pane-setting-category-list-item-span {
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 20px;
     font-weight: 400;
     letter-spacing: 0;
@@ -2993,7 +3001,7 @@ $dark-tip-text: if($theme-light, #fff, #0b0b0b);
   .bchat-settings-header-title {
     flex: 1;
     text-align: center;
-    font-family: $dark-font-ui !important;
+    font-family: $dark-font-ui;
     font-size: 24px;
     font-weight: 600;
     text-transform: none;
@@ -3002,7 +3010,7 @@ $dark-tip-text: if($theme-light, #fff, #0b0b0b);
   }
   // "(3 Hops)" after the Hops title
   .bchat-settings-header-title-suffix {
-    font-family: $dark-font-ui !important;
+    font-family: $dark-font-ui;
     font-size: 17px;
     font-weight: 600;
     text-transform: none;
@@ -3037,7 +3045,7 @@ $dark-tip-text: if($theme-light, #fff, #0b0b0b);
 
   // row: Inter 15 -> 20 title, Roboto Mono 12 -> 16 description, 18 -> 24px line icon
   .bchat-settings-item__title {
-    font-family: $dark-font-ui !important;
+    font-family: $dark-font-ui;
     font-size: 20px;
     font-weight: 400;
     color: c(#ebebeb, t);
@@ -3047,7 +3055,7 @@ $dark-tip-text: if($theme-light, #fff, #0b0b0b);
     // descriptions now use the row's full width and only wrap when the window is narrow
     max-width: none;
     margin-top: 6px;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 16px;
     line-height: 1.5;
     color: $dark-muted;
@@ -3110,7 +3118,7 @@ $dark-gate-bg: radial-gradient(circle, c(rgba(255, 255, 255, 0.06), f) 1px, tran
     .password-info-area h1,
     .warning-info-area h1 {
       margin: 0;
-      font-family: $dark-font-display !important;
+      font-family: $dark-font-display;
       font-size: 29px;
       font-weight: 400;
       text-transform: uppercase;
@@ -3129,7 +3137,7 @@ $dark-gate-bg: radial-gradient(circle, c(rgba(255, 255, 255, 0.06), f) 1px, tran
     }
     .password-subtitle {
       margin: 8px 0 0;
-      font-family: $dark-font-data !important;
+      font-family: $dark-font-data;
       font-size: 19px;
       text-transform: uppercase;
       text-align: center;
@@ -3168,7 +3176,7 @@ $dark-gate-bg: radial-gradient(circle, c(rgba(255, 255, 255, 0.06), f) 1px, tran
       max-width: none;
       margin-top: 30px;
       white-space: nowrap;
-      font-family: $dark-font-data !important;
+      font-family: $dark-font-data;
       font-size: 19px;
       text-transform: uppercase;
       color: c(#737373, t);
@@ -3182,7 +3190,7 @@ $dark-gate-bg: radial-gradient(circle, c(rgba(255, 255, 255, 0.06), f) 1px, tran
       width: 100%;
       padding: 0;
       background: transparent;
-      font-family: $dark-font-data !important;
+      font-family: $dark-font-data;
       font-size: 26px;
       letter-spacing: 0.12em;
       color: c(#acacac, t);
@@ -3206,11 +3214,11 @@ $dark-gate-bg: radial-gradient(circle, c(rgba(255, 255, 255, 0.06), f) 1px, tran
       background-color: $dark-raised;
     }
     .clearData-title {
-      font-family: $dark-font-display !important;
+      font-family: $dark-font-display;
       text-transform: uppercase;
     }
     .clearData-content {
-      font-family: $dark-font-data !important;
+      font-family: $dark-font-data;
       font-size: 15px;
       color: $dark-muted;
     }
@@ -3225,7 +3233,7 @@ $dark-gate-bg: radial-gradient(circle, c(rgba(255, 255, 255, 0.06), f) 1px, tran
     display: none;
   }
   .password-prompt-error-section .bchat-label {
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 16px;
 
     &.primary {
@@ -3404,7 +3412,7 @@ $dark-gate-bg: radial-gradient(circle, c(rgba(255, 255, 255, 0.06), f) 1px, tran
     }
   }
   .bchat-settings-item-notification-title {
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 16px;
     color: c(#ebebeb, t);
   }
@@ -3514,7 +3522,7 @@ $dark-cut-reg-btn: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 
 // welcome: logo, "WELCOME TO BCHAT_", mono intro line
 #{$dark} .bchat-content-accent-text {
   width: auto;
-  font-family: $dark-font-ui !important;
+  font-family: $dark-font-ui;
   font-weight: 400;
   text-align: center;
 
@@ -3537,7 +3545,7 @@ $dark-cut-reg-btn: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 
   // the line at the design's width.
   &.title {
     margin: 61px -20px 16px;
-    font-family: $dark-font-display !important;
+    font-family: $dark-font-display;
     font-size: 27px;
     line-height: 48px;
     white-space: nowrap;
@@ -3553,7 +3561,7 @@ $dark-cut-reg-btn: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 
   &.title2 {
     width: 468px;
     margin: 0 auto 41px;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 18px;
     font-weight: 300;
     line-height: 26px;
@@ -3565,7 +3573,7 @@ $dark-cut-reg-btn: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 
   bottom: 41px;
   inset-inline-start: 0;
   width: 100%;
-  font-family: $dark-font-data !important;
+  font-family: $dark-font-data;
   font-size: 18px;
   text-transform: uppercase;
   text-align: center;
@@ -3608,7 +3616,7 @@ $dark-cut-reg-btn: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 
 }
 #{$dark} .bchat-registration__welcome-bchat {
   padding: 0;
-  font-family: $dark-font-ui !important;
+  font-family: $dark-font-ui;
   font-size: 22px;
   font-weight: 400;
   line-height: 27px;
@@ -3635,12 +3643,12 @@ $dark-cut-reg-btn: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 
     background: c(#111, f);
     border: 1px solid c(#444, s);
     border-radius: 0;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 18px;
     color: c(#ebebeb, t);
   }
   input::placeholder {
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 18px;
     letter-spacing: 0;
     text-transform: uppercase;
@@ -3654,7 +3662,7 @@ $dark-cut-reg-btn: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 
 // BChat ID + Beldex address
 #{$dark} .bchat-head {
   margin: 0 0 15px;
-  font-family: $dark-font-display !important;
+  font-family: $dark-font-display;
   font-size: 22px;
   font-weight: 400;
   text-transform: uppercase;
@@ -3669,7 +3677,7 @@ $dark-cut-reg-btn: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 
 #{$dark} .bchat-registration-welcome-screen-chat {
   margin: 0 0 8px;
   padding: 0;
-  font-family: $dark-font-data !important;
+  font-family: $dark-font-data;
   font-size: 16px;
   font-weight: 400;
   text-transform: uppercase;
@@ -3685,7 +3693,7 @@ $dark-cut-reg-btn: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 
 
   p {
     margin: 0;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 16px;
     font-weight: 400;
     line-height: 30px;
@@ -3703,7 +3711,7 @@ $dark-cut-reg-btn: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 
   &:last-of-type {
     margin-bottom: 0;
   }
-  font-family: $dark-font-ui !important;
+  font-family: $dark-font-ui;
   font-size: 16px;
   font-weight: 300;
   line-height: 24px;
@@ -3753,14 +3761,14 @@ $dark-cut-reg-btn: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 
 }
 #{$dark} .bchat-registration-recovery-phrase-txt {
   padding: 0;
-  font-family: $dark-font-data !important;
+  font-family: $dark-font-data;
   font-size: 16px;
   line-height: 30px;
   color: c(#ebebeb, t);
 }
 #{$dark} .bchat-registration-recovery-phrase-hintTxt {
   margin: 21px 0 0;
-  font-family: $dark-font-data !important;
+  font-family: $dark-font-data;
   font-size: 16px;
   line-height: 21px;
   color: c(#acacac, t);
@@ -3797,14 +3805,14 @@ $dark-cut-reg-btn: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 
   height: 100%;
   padding: 8px 0 0;
   background: transparent;
-  font-family: $dark-font-data !important;
+  font-family: $dark-font-data;
   font-size: 18px;
   line-height: 26px;
   color: c(#ebebeb, t);
   overflow-y: auto;
 
   &::placeholder {
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 18px;
     text-transform: uppercase;
     color: c(#8d8d8d, t);
@@ -3856,7 +3864,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
     background: c(rgba(17, 17, 17, 0.75), f);
   }
   .contact-list-header-titleTxt {
-    font-family: $dark-font-ui !important;
+    font-family: $dark-font-ui;
     font-weight: 400;
     color: c(#ebebeb, t);
   }
@@ -3881,7 +3889,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
     border-radius: 0;
 
     input {
-      font-family: $dark-font-data !important;
+      font-family: $dark-font-data;
       font-size: 18px;
     }
   }
@@ -3900,7 +3908,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
       border-block-color: c(#222, s);
     }
     .username {
-      font-family: $dark-font-ui !important;
+      font-family: $dark-font-ui;
       font-size: 16px;
       text-transform: none;
       color: c(#ebebeb, t);
@@ -3911,7 +3919,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
-      font-family: $dark-font-data !important;
+      font-family: $dark-font-data;
       font-size: 12px;
       font-weight: 400;
       line-height: 21px;
@@ -3987,7 +3995,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
     border: 0;
   }
   .group-settings-header-titleTxt {
-    font-family: $dark-font-ui !important;
+    font-family: $dark-font-ui;
     font-size: 20px;
     font-weight: 400;
     color: c(#ebebeb, t);
@@ -4020,7 +4028,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
       padding: 0 12px;
       text-align: center;
       overflow-wrap: anywhere;
-      font-family: $dark-font-ui !important;
+      font-family: $dark-font-ui;
       font-size: 18px;
       font-weight: 600;
       color: c(#ebebeb, t);
@@ -4055,7 +4063,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
 
     h2 {
       margin: 0;
-      font-family: $dark-font-ui !important;
+      font-family: $dark-font-ui;
       font-size: 18px;
       font-weight: 600;
       color: c(#ebebeb, t);
@@ -4084,7 +4092,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
       border: 0;
       border-radius: 0;
       outline: 0;
-      font-family: $dark-font-ui !important;
+      font-family: $dark-font-ui;
       font-size: 18px;
       font-weight: 600;
       color: c(#ebebeb, t);
@@ -4104,7 +4112,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
 
     p {
       margin: 0 0 16px;
-      font-family: $dark-font-ui !important;
+      font-family: $dark-font-ui;
       font-size: 18px;
       font-weight: 500;
       color: c(#ebebeb, t);
@@ -4116,7 +4124,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
 
       .txt {
         flex: 1;
-        font-family: $dark-font-ui !important;
+        font-family: $dark-font-ui;
         font-size: 16px;
         font-weight: 300;
         line-height: 1.6;
@@ -4143,7 +4151,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
     }
     div[class*='MenuWrapper'],
     > div > div:last-child {
-      font-family: $dark-font-ui !important;
+      font-family: $dark-font-ui;
       font-size: 16px !important;
       font-weight: 300 !important;
       color: c(#ebebeb, t);
@@ -4158,7 +4166,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
 
     span {
       padding: 6px 8px;
-      font-family: $dark-font-data !important;
+      font-family: $dark-font-data;
       font-size: 15px;
       color: c(#acacac, t);
       white-space: normal;
@@ -4179,7 +4187,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
     border: 1px solid $dark-raised;
 
     .group-settings-item {
-      font-family: $dark-font-ui !important;
+      font-family: $dark-font-ui;
       font-size: 18px;
       font-weight: 500;
       color: c(#ebebeb, t);
@@ -4190,7 +4198,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
       background: c(#ebebeb, f);
       color: c(#0b0b0b, t);
       clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
-      font-family: $dark-font-data !important;
+      font-family: $dark-font-data;
       font-size: 12px;
       font-weight: 600;
 
@@ -4234,7 +4242,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      font-family: $dark-font-data !important;
+      font-family: $dark-font-data;
       font-size: 16px;
       color: c(#ebebeb, t);
     }
@@ -4243,7 +4251,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
       width: auto; // the base 180px box no longer shrinks, so it would squeeze the name
       margin-inline: 12px 10px;
       white-space: nowrap;
-      font-family: $dark-font-ui !important;
+      font-family: $dark-font-ui;
       font-size: 14px;
       font-weight: 600;
       text-transform: uppercase;
@@ -4264,7 +4272,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
       min-width: 183px;
       height: 43px;
       padding: 0 20px;
-      font-family: $dark-font-data !important;
+      font-family: $dark-font-data;
       font-size: 16px;
       font-weight: 600;
       letter-spacing: 0;
@@ -4299,7 +4307,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
     padding: 0 6px 0 8px;
   }
   .group-settings-media-txt {
-    font-family: $dark-font-ui !important;
+    font-family: $dark-font-ui;
     font-size: 18px;
     font-weight: 500;
     text-transform: none;
@@ -4341,7 +4349,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
     display: flex;
     align-items: center;
     justify-content: center;
-    font-family: $dark-font-ui !important;
+    font-family: $dark-font-ui;
     font-size: 18px;
     font-weight: 600;
     color: c(#ebebeb, t);
@@ -4354,7 +4362,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
 
   // "No Media"
   .module-empty-state {
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     color: c(#acacac, t);
 
     .noMediaImg {
@@ -4365,7 +4373,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
     }
     p {
       margin-top: 12px;
-      font-family: $dark-font-data !important;
+      font-family: $dark-font-data;
       font-size: 16px;
       font-weight: 400;
       text-transform: none;
@@ -4401,7 +4409,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
 }
 #{$dark} .incoming-call > div > div:nth-of-type(3) {
   // "Incoming..." status
-  font-family: $dark-font-data !important;
+  font-family: $dark-font-data;
   font-size: 14px;
   text-transform: uppercase;
   color: $dark-green;
@@ -4420,7 +4428,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
   }
   .call-label {
     display: inline;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 17px;
     font-weight: 700;
   }
@@ -4503,7 +4511,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
 // Settings list title ("Settings" h6 in LeftPaneSettingSection).
 #{$dark} .left-pane-setting-section h6 {
   padding-inline: 28px;
-  font-family: $dark-font-display !important;
+  font-family: $dark-font-display;
   font-size: 20px;
   font-weight: 400;
   text-transform: uppercase;
@@ -4563,7 +4571,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
     padding: 0 2px;
     background: transparent !important;
     color: c(#ebebeb, t) !important;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 14px;
     font-weight: 600;
   }
@@ -4590,7 +4598,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
     flex: 0 0 auto;
     min-width: 36px;
     margin-inline-start: -2px;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 14px;
     line-height: 18px;
     white-space: nowrap;
@@ -4626,7 +4634,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
   align-items: center;
   gap: 4px;
   margin-top: 6px;
-  font-family: $dark-font-data !important;
+  font-family: $dark-font-data;
   font-size: 12px;
   line-height: 16px;
   // white: #737373 on the dot grid read too faint under the bubbles - one step darker
@@ -4747,7 +4755,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
     background: c(#222, f) !important;
   }
   .module-message__generic-attachment__icon__extension {
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 11px;
     font-weight: 700;
     text-transform: uppercase;
@@ -4760,7 +4768,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
   }
   .module-message__generic-attachment__file-size {
     margin-top: 4px;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 13px;
     color: c(#acacac, t) !important;
   }
@@ -4894,7 +4902,7 @@ $dark-cut-panel-btn: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14p
   }
   .seleted-count {
     width: auto;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 18px;
     color: c(#ebebeb, t);
   }
@@ -5066,7 +5074,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
       padding: 17px 22px;
       background: transparent;
       color: c(#ebebeb, t);
-      font-family: $dark-font-data !important;
+      font-family: $dark-font-data;
       font-size: 18px;
       font-weight: 500;
       line-height: 24px;
@@ -5134,7 +5142,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
     }
     // Roboto Mono 13.5 -> 18 #acacac
     .label-txt {
-      font-family: $dark-font-data !important;
+      font-family: $dark-font-data;
       font-size: 18px;
       font-weight: 400;
       color: c(#acacac, t);
@@ -5165,7 +5173,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
       // both copy icons #00bc33
       p {
         margin: 0;
-        font-family: $dark-font-ui !important;
+        font-family: $dark-font-ui;
         font-size: 16px;
         font-weight: 500;
         color: c(#00bc33, t);
@@ -5239,7 +5247,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
   }
   .back-btn-txt {
     margin-inline-start: 15px;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 26px;
     font-weight: 400;
     color: c(#ebebeb, t);
@@ -5282,7 +5290,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
   }
   .qr-txt {
     margin-top: 16px;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 24px;
     font-weight: 400;
     color: c(#acacac, t);
@@ -5337,7 +5345,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
   .empty-chat__note {
     width: 100%;
     margin: 0;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 22px;
     line-height: 30px;
     color: c(#8d8d8d, t);
@@ -5360,17 +5368,17 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
   .module-left-pane-overlay-closed--subHeader,
   .module-left-pane-overlay-closed--search-label,
   .module-left-pane-overlay-open-title {
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 17px;
     font-weight: 400;
     color: c(#ebebeb, t);
   }
   .module-left-pane-overlay-open-title {
-    font-family: $dark-font-ui !important;
+    font-family: $dark-font-ui;
     margin: 12px 0;
   }
   .module-left-pane-overlay-openhint-message {
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 15px;
     line-height: 1.6;
     color: c(#acacac, t);
@@ -5384,7 +5392,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
     textarea {
       padding: 22px 18px;
       background: transparent;
-      font-family: $dark-font-data !important;
+      font-family: $dark-font-data;
       font-size: 16px;
       color: c(#ebebeb, t);
     }
@@ -5449,7 +5457,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
   }
   .room-name {
     justify-content: center;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 13px;
     color: c(#ebebeb, t);
   }
@@ -5491,7 +5499,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
     }
   }
   .social-group-overlay__title {
-    font-family: $dark-font-ui !important;
+    font-family: $dark-font-ui;
     font-size: 22px;
     font-weight: 400;
     line-height: 27px;
@@ -5506,7 +5514,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
   }
   .social-group-overlay__label {
     padding-inline-start: 4px;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 18px;
     line-height: 24px;
     color: c(#ebebeb, t);
@@ -5559,7 +5567,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
   .social-group-overlay__hint {
     margin-top: 13px;
     padding-inline-start: 4px;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 16px;
     line-height: 24px;
     color: c(#8d8d8d, t);
@@ -5571,7 +5579,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
   .module-left-pane-overlay-open-title {
     margin: 23px 0 17px;
     padding-inline-start: 4px;
-    font-family: $dark-font-ui !important;
+    font-family: $dark-font-ui;
     font-size: 18px;
     font-weight: 500;
     color: c(#acacac, t);
@@ -5692,7 +5700,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
     overflow-y: auto;
   }
   .secret-group-overlay__title {
-    font-family: $dark-font-ui !important;
+    font-family: $dark-font-ui;
     font-size: 22px;
     font-weight: 400;
     line-height: 27px;
@@ -5700,7 +5708,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
   }
   .secret-group-overlay__label {
     margin-top: 27px;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 18px;
     line-height: 24px;
     color: c(#acacac, t);
@@ -5759,7 +5767,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
     border: 1px solid c(#444, s);
 
     input {
-      font-family: $dark-font-data !important;
+      font-family: $dark-font-data;
       font-size: 18px;
       color: c(#ebebeb, t);
 
@@ -5800,7 +5808,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
   .bchat-member-item__name {
     // 12 -> 16px between the avatar and the name (the flex gap); no extra margin
     margin-inline-start: 0;
-    font-family: $dark-font-ui !important;
+    font-family: $dark-font-ui;
     font-size: 16px;
     font-weight: 600;
     color: c(#ebebeb, t);
@@ -5846,7 +5854,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
   }
   // Roboto Mono 13.5 -> 18, #acacac (dark #737373), 22 -> 29px under the picture
   .secret-group-overlay__empty-text {
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 18px;
     color: if($theme-light, #acacac, #737373);
   }
@@ -5957,7 +5965,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
     min-width: 0;
   }
   .bchat-settings-messageRequest-profileName {
-    font-family: $dark-font-ui !important;
+    font-family: $dark-font-ui;
     font-size: 20px;
     font-weight: 400;
     color: c(#ebebeb, t);
@@ -6039,7 +6047,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
     margin: 0;
     padding: 0;
     line-height: 24px;
-    font-family: $dark-font-ui !important;
+    font-family: $dark-font-ui;
     font-size: 20px;
     font-weight: 400;
     color: c(#ebebeb, t);
@@ -6051,7 +6059,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
     padding: 0 12px;
     background-color: c(#ff3e3e, f);
     color: c(#ff3e3e, t);
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 22px !important;
     font-weight: 600 !important;
     letter-spacing: 0;
@@ -6090,7 +6098,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
     min-width: 270px;
     height: 62px !important;
     padding: 0 28px;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 22px !important;
     font-weight: 600 !important;
     letter-spacing: 0;
@@ -6134,7 +6142,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
     height: 62px !important;
     background-color: c(#ff3e3e, f);
     color: c(#ff3e3e, t);
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 20px !important;
     font-weight: 600 !important;
     letter-spacing: 0;
@@ -6203,13 +6211,13 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
   }
   .module-quote__primary__author {
     margin-bottom: 6px;
-    font-family: $dark-font-ui !important;
+    font-family: $dark-font-ui;
     font-size: 16px !important;
     font-weight: 600;
     color: c(#acacac, t) !important;
   }
   .module-quote__primary__text {
-    font-family: $dark-font-ui !important;
+    font-family: $dark-font-ui;
     font-size: 16px;
     font-weight: 300;
     color: c(#acacac, t) !important;
@@ -6308,7 +6316,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
   }
   // the quoted contact's name in Inter SemiBold (a quoted text message keeps its own light text)
   &:has(.module-quote__primary__icon) .module-quote__primary__text {
-    font-family: $dark-font-ui !important;
+    font-family: $dark-font-ui;
     font-weight: 600;
   }
 }
@@ -6372,7 +6380,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
   }
   .reply-preview__text {
     padding: 14px 0;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     color: c(#acacac, t);
   }
   // group chats: sender Inter SemiBold 12 -> 16 over the text, Roboto Mono
@@ -6396,7 +6404,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
     }
   }
   .reply-preview__author {
-    font-family: $dark-font-ui !important;
+    font-family: $dark-font-ui;
     font-size: 16px;
     font-weight: 600;
     line-height: 20px;
@@ -6433,13 +6441,13 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
 }
 #{$dark} .quoted-code__no {
   flex: 0 0 26.67px;
-  font-family: $dark-font-data !important;
+  font-family: $dark-font-data;
   font-size: 13.33px;
 }
 #{$dark} .quoted-code__text {
   overflow: hidden;
   min-width: 0;
-  font-family: $dark-font-data !important;
+  font-family: $dark-font-data;
   font-size: 14.67px;
   white-space: pre;
   text-overflow: ellipsis;
@@ -6449,7 +6457,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
   flex: 0 0 auto;
   align-items: center;
   gap: 5px;
-  font-family: $dark-font-data !important;
+  font-family: $dark-font-data;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.8px;
@@ -6457,7 +6465,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
   white-space: nowrap;
 }
 #{$dark} .quoted-code__more {
-  font-family: $dark-font-data !important;
+  font-family: $dark-font-data;
   font-size: 12px;
   letter-spacing: 0.4px;
   white-space: nowrap;
@@ -6521,7 +6529,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
   .module-quote__primary__author {
     overflow: hidden;
     margin: 0;
-    font-family: $dark-font-ui !important;
+    font-family: $dark-font-ui;
     font-size: 14.67px !important;
     font-weight: 600;
     white-space: nowrap;
@@ -6579,13 +6587,13 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
   }
   .reply-code__label {
     flex: 0 0 auto;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 13.33px;
     color: if($theme-light, #737373, #8d8d8d);
   }
   .reply-code__sender {
     overflow: hidden;
-    font-family: $dark-font-ui !important;
+    font-family: $dark-font-ui;
     font-size: 16px;
     font-weight: 600;
     white-space: nowrap;
@@ -6630,7 +6638,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
   font-size: 18px;
 
   span:nth-child(2) {
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 12px;
     font-weight: 400;
     color: c(#acacac, t);
@@ -6643,7 +6651,7 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
   padding: 12px 14px;
   background: c(#141414, f);
   border: 1px solid c(#333, s);
-  font-family: $dark-font-data !important;
+  font-family: $dark-font-data;
   font-size: 12px;
   color: c(#ebebeb, t);
 
@@ -6721,13 +6729,13 @@ $dark-cut-react-remove: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8p
     }
   }
   .react-list__all {
-    font-family: $dark-font-ui !important;
+    font-family: $dark-font-ui;
     font-size: 18px;
     font-weight: 600;
     color: c(#ebebeb, t);
 
     span {
-      font-family: $dark-font-data !important;
+      font-family: $dark-font-data;
       font-size: 16px;
       font-weight: 400;
       color: c(#acacac, t);
@@ -6738,7 +6746,7 @@ $dark-cut-react-remove: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8p
     margin: 0 !important;
 
     .emoji-reacts span:nth-child(2) {
-      font-family: $dark-font-data !important;
+      font-family: $dark-font-data;
       font-size: 16px;
       font-weight: 400;
       color: c(#acacac, t);
@@ -6769,11 +6777,11 @@ $dark-cut-react-remove: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8p
     color: c(#ebebeb, t);
   }
   .react-list__you {
-    font-family: $dark-font-ui !important;
+    font-family: $dark-font-ui;
     font-weight: 700;
   }
   .module-conversation__user__profile-name {
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-weight: 400;
   }
   .react-list__emoji {
@@ -6794,7 +6802,7 @@ $dark-cut-react-remove: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8p
     background: if($theme-light, rgba(114, 114, 114, 0.35), c(#8d8d8d, f));
     border: 0;
     clip-path: $dark-cut-react-remove;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 14px;
     color: c(#acacac, t);
     cursor: pointer;
@@ -6829,7 +6837,7 @@ $dark-cut-react-remove: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8p
 
   &__label {
     margin-bottom: 14px;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 13px;
     letter-spacing: 0.18em;
     text-transform: uppercase;
@@ -6880,7 +6888,7 @@ $dark-cut-react-remove: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8p
     box-shadow: inset 0 0 0 1px #d0d0d0;
   }
   &__name {
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 13px;
     letter-spacing: 0.18em;
     text-transform: uppercase;
@@ -7111,7 +7119,7 @@ $dark-cut-id-tabs: polygon(0 0, calc(100% - 19px) 0, 100% 19px, 100% 100%, 21px 
     }
     p {
       margin: 0;
-      font-family: $dark-font-ui !important;
+      font-family: $dark-font-ui;
       font-size: 20px;
       font-weight: 600;
       color: c(#ebebeb, t);
@@ -7151,14 +7159,14 @@ $dark-cut-id-tabs: polygon(0 0, calc(100% - 19px) 0, 100% 19px, 100% 100%, 21px 
       border-radius: 0;
       outline: 0;
       text-align: center;
-      font-family: $dark-font-ui !important;
+      font-family: $dark-font-ui;
       font-size: 18px;
       font-weight: 600;
       color: c(#ebebeb, t);
 
       // the global placeholder style is small dim mono; keep it readable in this field
       &::placeholder {
-        font-family: $dark-font-ui !important;
+        font-family: $dark-font-ui;
         font-size: 17px;
         font-weight: 500;
         letter-spacing: normal;
@@ -7202,7 +7210,7 @@ $dark-cut-id-tabs: polygon(0 0, calc(100% - 19px) 0, 100% 19px, 100% 100%, 21px 
     color: c(#0b0b0b, t);
     border: 0;
     clip-path: $dark-cut-14;
-    font-family: $dark-font-ui !important;
+    font-family: $dark-font-ui;
     font-size: 18px;
     font-weight: 600;
     cursor: pointer;
@@ -7226,14 +7234,14 @@ $dark-cut-id-tabs: polygon(0 0, calc(100% - 19px) 0, 100% 19px, 100% 100%, 21px 
     align-items: center;
     gap: 4px;
     margin-top: 12px;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 14px;
     color: c(#acacac, t);
   }
   .bnsVerfiedTxt {
     display: flex;
     align-items: center;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 16px;
     font-weight: 700;
     color: c(#00bc33, t);
@@ -7271,7 +7279,7 @@ $dark-cut-id-tabs: polygon(0 0, calc(100% - 19px) 0, 100% 19px, 100% 100%, 21px 
     color: c(#acacac, t);
     border: 0;
     clip-path: $dark-cut-14;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 18px;
     font-weight: 600;
     line-height: 1.25;
@@ -7320,14 +7328,14 @@ $dark-cut-id-tabs: polygon(0 0, calc(100% - 19px) 0, 100% 19px, 100% 100%, 21px 
   }
   .profile-value > div:first-child {
     margin: 0 !important;
-    font-family: $dark-font-ui !important;
+    font-family: $dark-font-ui;
     font-size: 16px;
     font-weight: 600;
     color: c(#ebebeb, t) !important;
   }
   .profile-value p {
     margin: 10px 0 0 !important;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 16px;
     line-height: 22px;
     color: c(#acacac, t) !important;
@@ -7367,7 +7375,7 @@ $dark-cut-id-tabs: polygon(0 0, calc(100% - 19px) 0, 100% 19px, 100% 100%, 21px 
     }
     p {
       margin: 15px 0 0;
-      font-family: $dark-font-data !important;
+      font-family: $dark-font-data;
       font-size: 16px;
       color: c(#acacac, t);
     }
@@ -7390,7 +7398,7 @@ $dark-cut-id-tabs: polygon(0 0, calc(100% - 19px) 0, 100% 19px, 100% 100%, 21px 
     header {
       margin: 0 0 29px;
       padding-inline-start: 7px;
-      font-family: $dark-font-ui !important;
+      font-family: $dark-font-ui;
       font-size: 22px;
       font-weight: 400;
       line-height: 27px;
@@ -7409,14 +7417,14 @@ $dark-cut-id-tabs: polygon(0 0, calc(100% - 19px) 0, 100% 19px, 100% 100%, 21px 
     }
     .id-label {
       margin-bottom: 9px;
-      font-family: $dark-font-ui !important;
+      font-family: $dark-font-ui;
       font-size: 16px;
       font-weight: 600;
       color: c(#8d8d8d, t);
     }
     .id_content {
       margin: 0;
-      font-family: $dark-font-data !important;
+      font-family: $dark-font-data;
       font-size: 16px;
       line-height: 22px;
       color: c(#ebebeb, t);
@@ -7424,7 +7432,7 @@ $dark-cut-id-tabs: polygon(0 0, calc(100% - 19px) 0, 100% 19px, 100% 100%, 21px 
     }
     .label_input {
       margin: 17px 0 11px;
-      font-family: $dark-font-data !important;
+      font-family: $dark-font-data;
       font-size: 16px;
       color: c(#acacac, t);
     }
@@ -7439,13 +7447,13 @@ $dark-cut-id-tabs: polygon(0 0, calc(100% - 19px) 0, 100% 19px, 100% 100%, 21px 
     .inputBox {
       width: 100%;
       background: transparent;
-      font-family: $dark-font-ui !important;
+      font-family: $dark-font-ui;
       font-size: 18px;
       font-weight: 500;
       color: c(#ebebeb, t);
 
       &::placeholder {
-        font-family: $dark-font-data !important;
+        font-family: $dark-font-data;
         font-size: 16px;
         font-weight: 300;
         text-transform: uppercase;
@@ -7471,7 +7479,7 @@ $dark-cut-id-tabs: polygon(0 0, calc(100% - 19px) 0, 100% 19px, 100% 100%, 21px 
       width: 100% !important;
       height: 60px;
       margin: 0 !important;
-      font-family: $dark-font-data !important;
+      font-family: $dark-font-data;
       font-size: 22px;
       font-weight: 600;
       letter-spacing: 0;
@@ -7550,7 +7558,7 @@ $dark-cut-id-tabs: polygon(0 0, calc(100% - 19px) 0, 100% 19px, 100% 100%, 21px 
     margin-top: 27px;
     padding: 0;
     line-height: 30px;
-    font-family: $dark-font-ui !important;
+    font-family: $dark-font-ui;
     font-size: 22px;
     font-weight: 400;
     color: c(#ebebeb, t);
@@ -7610,7 +7618,7 @@ $dark-cut-id-tabs: polygon(0 0, calc(100% - 19px) 0, 100% 19px, 100% 100%, 21px 
   // 12 -> 16 on an 18 -> 24px line, one blank line (24px) between paragraphs
   .about-bns-header {
     margin: 0;
-    font-family: $dark-font-ui !important;
+    font-family: $dark-font-ui;
     font-size: 16px;
     font-weight: 600;
     line-height: 24px;
@@ -7619,7 +7627,7 @@ $dark-cut-id-tabs: polygon(0 0, calc(100% - 19px) 0, 100% 19px, 100% 100%, 21px 
   .about-bns-txt,
   .about-bns-txt-bold {
     margin: 0 0 24px;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 16px;
     line-height: 24px;
     letter-spacing: 0;
@@ -7650,7 +7658,7 @@ $dark-cut-id-tabs: polygon(0 0, calc(100% - 19px) 0, 100% 19px, 100% 100%, 21px 
 #{$dark} .card-dialog.community-guidelines-dialog {
   article > div {
     margin: 0;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 20px;
     line-height: 32px;
     letter-spacing: 0;
@@ -7688,7 +7696,7 @@ $dark-cut-id-tabs: polygon(0 0, calc(100% - 19px) 0, 100% 19px, 100% 100%, 21px 
   }
   .addModeratortext {
     margin: 0;
-    font-family: $dark-font-ui !important;
+    font-family: $dark-font-ui;
     font-size: 22px;
     font-weight: 400;
     color: c(#ebebeb, t);
@@ -7703,7 +7711,7 @@ $dark-cut-id-tabs: polygon(0 0, calc(100% - 19px) 0, 100% 19px, 100% 100%, 21px 
       background: c(#111, f);
       border: 1px solid c(#444, s);
       border-radius: 0;
-      font-family: $dark-font-data !important;
+      font-family: $dark-font-data;
       font-size: 18px;
       color: c(#ebebeb, t);
       outline: 0;
@@ -7799,7 +7807,7 @@ $dark-cut-call: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
   max-width: 100%;
   margin-top: 10px;
   overflow: hidden;
-  font-family: $dark-font-ui !important;
+  font-family: $dark-font-ui;
   font-size: 22px;
   font-weight: 400;
   line-height: 27px;
@@ -8116,7 +8124,7 @@ $dark-cut-call: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
     width: auto;
     max-width: 100%;
     overflow: hidden;
-    font-family: $dark-font-ui !important;
+    font-family: $dark-font-ui;
     font-size: 18px;
     font-weight: 600;
     line-height: 22px;
@@ -8126,7 +8134,7 @@ $dark-cut-call: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
   }
   .call-status {
     margin-top: 6px;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 16px;
     line-height: 21px;
     color: c(#ebebeb, t);
@@ -8258,7 +8266,7 @@ $dark-cut-call: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
 
   .content-txt,
   .noBlockedContacts-txt {
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 24px;
     font-weight: 400;
     letter-spacing: 0;
@@ -8348,7 +8356,7 @@ $dark-cut-call: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
   }
   &__title {
     margin: 0 0 8px;
-    font-family: $dark-font-ui !important;
+    font-family: $dark-font-ui;
     font-size: 22px;
     font-weight: 400;
     line-height: 27px;
@@ -8357,7 +8365,7 @@ $dark-cut-call: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
   }
   &__message {
     margin: 0;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 18px;
     line-height: 26px;
     letter-spacing: 0;
@@ -8510,7 +8518,7 @@ $dark-cut-call: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
   justify-content: space-between;
   background-color: c(rgba(26, 26, 26, 0.2), f);
   border: 1px solid $dark-line;
-  font-family: $dark-font-ui !important;
+  font-family: $dark-font-ui;
   font-size: 16px;
   font-weight: 600;
   color: c(#ebebeb, t);
@@ -8561,7 +8569,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   &__title {
     margin: 0 0 15px;
     padding-inline-start: 4px;
-    font-family: $dark-font-ui !important;
+    font-family: $dark-font-ui;
     font-size: 22px;
     font-weight: 400;
     line-height: 27px;
@@ -8626,7 +8634,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   &__label {
     flex: 1 1 auto;
     min-width: 0;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 18px;
     letter-spacing: 0;
     color: c(#ebebeb, t);
@@ -8636,7 +8644,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   }
   &__active {
     flex: 0 0 auto;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 16px;
     font-weight: 300;
     color: c(#00bc33, t);
@@ -8649,7 +8657,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
     align-items: center;
     gap: 24px;
     margin: 15px 6px 0;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 15px;
     line-height: 22px;
     color: c(#acacac, t);
@@ -8785,7 +8793,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
     line-height: 27px;
   }
   .bchat-modal__header__title {
-    font-family: $dark-font-ui !important;
+    font-family: $dark-font-ui;
     font-size: 22px;
     font-weight: 400;
     line-height: 27px;
@@ -8798,7 +8806,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   }
   .bchat-modal__body {
     padding: 0;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
   }
   .bchat-modal__centered {
     align-items: stretch;
@@ -8813,7 +8821,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   .bchat-modal__centered .subtle,
   .bchat-confirm-main-message,
   .bchat-confirm-sub-message {
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 18px;
     line-height: 26px;
     letter-spacing: 0;
@@ -8909,7 +8917,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
       padding: 0;
       background: transparent;
       border: 0;
-      font-family: $dark-font-data !important;
+      font-family: $dark-font-data;
       font-size: 18px;
       color: c(#ebebeb, t);
 
@@ -8937,7 +8945,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
       padding: 0;
       background: transparent;
       border: 0;
-      font-family: $dark-font-data !important;
+      font-family: $dark-font-data;
       font-size: 18px;
       color: c(#ebebeb, t);
 
@@ -8990,7 +8998,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   color: c(#00bd40, t);
 }
 #{$dark} .card-dialog .missed-call__em {
-  font-family: $dark-font-ui !important;
+  font-family: $dark-font-ui;
   font-weight: 600;
   color: c(#ebebeb, t);
 }
@@ -9010,14 +9018,14 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
       }
     }
     .header {
-      font-family: $dark-font-ui !important;
+      font-family: $dark-font-ui;
       font-size: 22px;
       font-weight: 400;
       line-height: 27px;
       color: c(#ebebeb, t);
     }
     .fontSemiBold {
-      font-family: $dark-font-data !important;
+      font-family: $dark-font-data;
       font-size: 18px;
       font-weight: 400;
       line-height: 26px;
@@ -9234,7 +9242,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
 }
 #{$dark} .hops-card__description {
   margin: 0 0 38px;
-  font-family: $dark-font-data !important;
+  font-family: $dark-font-data;
   font-size: 20px;
   line-height: 34px;
   color: c(#acacac, t);
@@ -9292,14 +9300,14 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   box-shadow: 0 0 8px c(rgba(115, 115, 115, 0.6), s) !important;
 }
 #{$dark} .hops-path__role {
-  font-family: $dark-font-ui !important;
+  font-family: $dark-font-ui;
   font-size: 20px;
   line-height: 24px;
   color: c(#ebebeb, t);
 }
 #{$dark} .hops-path__ip {
   margin-top: 6px;
-  font-family: $dark-font-data !important;
+  font-family: $dark-font-data;
   font-size: 16px;
   line-height: 21px;
   color: c(#ebebeb, t);
@@ -9333,7 +9341,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   }
   &__title {
     margin-top: 21px;
-    font-family: $dark-font-ui !important;
+    font-family: $dark-font-ui;
     font-size: 22px;
     font-weight: 400;
     line-height: 27px;
@@ -9348,7 +9356,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
     border: 1px solid c(#444, s);
     border-radius: 0;
     outline: 0;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 18px;
     color: c(#ebebeb, t);
 
@@ -9400,7 +9408,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   border: 1px solid c(#222, s);
 
   &__title {
-    font-family: $dark-font-ui !important;
+    font-family: $dark-font-ui;
     font-size: 22px;
     font-weight: 400;
     line-height: 27px;
@@ -9417,7 +9425,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
     padding: 13px 46px;
     background: c(#111, f);
     border: 1px solid c(#444, s);
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 18px;
     font-style: normal;
     line-height: 24px;
@@ -9427,7 +9435,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   }
   &__note {
     margin: 14px 0 0;
-    font-family: $dark-font-ui !important;
+    font-family: $dark-font-ui;
     font-size: 18px;
     font-weight: 600;
     line-height: 24px;
@@ -9446,7 +9454,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
       height: 62px;
       margin: 0;
       gap: 10px;
-      font-family: $dark-font-ui !important;
+      font-family: $dark-font-ui;
       font-size: 20px;
       font-weight: 600;
     }
@@ -9473,14 +9481,14 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   }
   &__label {
     margin-top: 6px;
-    font-family: $dark-font-ui !important;
+    font-family: $dark-font-ui;
     font-size: 24px;
     line-height: 29px;
     color: c(#f0af13, t);
   }
   &__title {
     margin-top: 23px;
-    font-family: $dark-font-ui !important;
+    font-family: $dark-font-ui;
     font-size: 22px;
     font-weight: 600;
     line-height: 27px;
@@ -9489,7 +9497,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   &__body {
     max-width: 670px;
     margin: 18px 0 0;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 22px;
     font-weight: 300;
     line-height: 30px;
@@ -9591,13 +9599,13 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
     }
   }
   .bchat-member-item__name {
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 16px;
     color: c(#ebebeb, t);
   }
   // Group Members (same card): members' 50px avatars, the admin label in place of a checkbox
   .bchat-member-item_admin-txt {
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 14px;
     color: c(#acacac, t);
   }
@@ -9624,7 +9632,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
 
   .contexify_item {
     margin: 0;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 16px;
     font-weight: 400;
   }
@@ -9702,7 +9710,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   }
   .module-message-detail__label,
   .module-message-detail__direction_label {
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 16px;
     color: c(#acacac, t);
   }
@@ -9731,13 +9739,13 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
     gap: 8px;
   }
   .module-contact-name__profile-name {
-    font-family: $dark-font-ui !important;
+    font-family: $dark-font-ui;
     font-size: 16px;
     font-weight: 600;
     color: c(#ebebeb, t);
   }
   .module-contact-name__profile-number {
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 16px;
     line-height: 22px;
     color: c(#acacac, t);
@@ -9878,7 +9886,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
     background: transparent;
     border: 0;
     outline: none;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 16px;
     font-weight: 400;
     color: c(#ebebeb, t);
@@ -10104,7 +10112,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 16px;
     font-weight: 400;
     color: c(#ebebeb, t);
@@ -10400,7 +10408,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
   backdrop-filter: blur(5px);
   border: 1px solid c(rgba(235, 235, 235, 0.14), s);
   box-shadow: inset 0 1px 0 c(rgba(235, 235, 235, 0.1), s), 0 4px 16px c(rgba(0, 0, 0, 0.35), s);
-  font-family: $dark-font-data !important;
+  font-family: $dark-font-data;
   font-size: 18px;
   line-height: 24px;
   color: c(#ebebeb, t);
@@ -10439,7 +10447,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
     }
   }
   .contact-list-empty__text {
-    font-family: $dark-font-ui !important;
+    font-family: $dark-font-ui;
     font-size: 16px;
     font-weight: 600;
     color: c(#666, t);
@@ -10497,7 +10505,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
     padding: 20px 0 32px !important;
 
     .bchat-button {
-      font-family: $dark-font-data !important;
+      font-family: $dark-font-data;
       font-size: 16px;
       font-weight: 500;
     }
@@ -10566,7 +10574,7 @@ $dark-cut-picker-row: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 16
     justify-content: center;
     background: c(#00bc33, f);
     border-radius: 0;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 11px;
     font-weight: 700;
     line-height: 18px;
@@ -10706,7 +10714,7 @@ $dark-cut-call-btn: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 10
     max-width: 100%;
     margin-top: 15px;
     overflow: hidden;
-    font-family: $dark-font-ui !important;
+    font-family: $dark-font-ui;
     font-size: 24px;
     font-weight: 500;
     line-height: 29px;
@@ -10717,7 +10725,7 @@ $dark-cut-call-btn: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 10
   }
   .incoming-call__status {
     margin-top: 8px;
-    font-family: $dark-font-data !important;
+    font-family: $dark-font-data;
     font-size: 14px;
     line-height: 19px;
     color: c(#00bc33, t);
@@ -10755,7 +10763,7 @@ $dark-cut-call-btn: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 10
         opacity: 1;
       }
       .call-label {
-        font-family: $dark-font-data !important;
+        font-family: $dark-font-data;
         font-size: 18px;
         font-weight: 600;
         color: inherit;
@@ -11007,7 +11015,7 @@ $dark-cut-call-btn: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 10
   }
   .user-admin-tag {
     margin-top: 6px;
-    font-family: $dark-font-ui !important;
+    font-family: $dark-font-ui;
     font-size: 14px;
     font-weight: 600;
     text-transform: uppercase;

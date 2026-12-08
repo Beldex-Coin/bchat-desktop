@@ -254,7 +254,7 @@ export const BlockedMemberList = (props: {
         {!multipleSelection ? (
           <div className="bchat-blockedMember-item-btnBox">
             <BchatButton
-              style={{ minWidth: '45px', height: '45px', fontWeight: '400', fontSize: '16px', fontFamily: 'Poppins' }}
+              style={{ minWidth: '45px', height: '45px', fontWeight: '400', fontSize: '16px' }}
               buttonColor={BchatButtonColor.Danger}
               text={window.i18n('unblockUser')}
               onClick={() => unblockConvoWithConfirm(pubkey)}

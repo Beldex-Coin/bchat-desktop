@@ -134,7 +134,6 @@ export class EditProfileDialog extends React.Component<{}, State> {
                 borderRadius: '12px',
                 fontSize: "16px",
                 height: '60px',
-                fontFamily: "Poppins"
               }}
               onClick={() => {
                 // this.setState(state => ({ ...state, mode: mode }));
