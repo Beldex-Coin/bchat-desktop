@@ -1470,16 +1470,20 @@ $dark-cut-chip: polygon(0 0, calc(100% - 14px) 0, 100% 12px, 100% 100%, 13px 100
   }
 }
 
-// Sender name above the text (groups).
-#{$dark} .module-message__author {
+// Sender name above the text (secret and social groups): green #00bc33 (white #078720), the
+// "(...id)" after it too
+#{$dark} .module-message__author,
+#{$dark} .module-message__author * {
   font-weight: 600;
-  color: c(#ebebeb, t) !important;
+  color: if($theme-light, #078720, #00bc33) !important;
 }
 // the base wrapper forces ltr, which left the name on the left of the bubble in RTL locales: it
 // follows the page direction here (the name sits at the start - right in Arabic), while the name
-// itself keeps its own direction (dir="auto"), so Latin names still read left to right
+// itself keeps its own direction (dir="auto"), so Latin names still read left to right.
+// 6px more room above the name, so it doesn't sit against the bubble's top edge
 #{$dark} .module-message_grp_author_wrapper {
   direction: inherit;
+  padding-top: 6px;
 }
 
 // Call notices: a chip centred in the conversation,
@@ -2321,8 +2325,8 @@ $dark-composer-h: 60px;
     color: if($theme-light, #555, #acacac);
   }
 }
-// in the box: the selection #006c1d @ 85% (white #c1e1c7 @ 85%); bullets small green
-// squares and green numbers, the text 18.75 -> 25px in
+// in the box: the selection #006c1d @ 85% (white #c1e1c7 @ 85%); bullets small squares and
+// numbers in the text's own colour, the text 18.75 -> 25px in
 #{$dark} .composition-container .editor-input {
   ::selection {
     background: if($theme-light, rgba(193, 225, 199, 0.85), rgba(0, 108, 29, 0.85));
@@ -2350,13 +2354,13 @@ $dark-composer-h: 60px;
         top: 0.55em;
         width: 6px;
         height: 6px;
-        background: if($theme-light, #078720, #00bc33);
+        background: c(#ebebeb, t);
       }
     }
   }
   // (the base numbers list items with a ::before counter)
   ol > li::before {
-    color: if($theme-light, #078720, #00bc33);
+    color: c(#ebebeb, t);
     font-weight: 500;
   }  // a struck-through link: its own underline style must not hide the line through it
   .editor-text-strikethrough[style*='--bchat-link'] {
@@ -2628,6 +2632,10 @@ $dark-composer-h: 60px;
   color: if($theme-light, #078720, #00bc33);
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
+  // a long word in the code breaks where the line ends: the caret holder before it is a break
+  // point, so the word used to jump to the next line and leave an empty chip on the first one
+  overflow-wrap: anywhere;
+  word-break: break-all;
 
   .editor-text-code {
     color: inherit;
@@ -2637,6 +2645,16 @@ $dark-composer-h: 60px;
 #{$dark} .module-message__text--outgoing .inline-code {
   --inline-code-bg: #{if($theme-light, #fff, #07120a)};
   --inline-code-line: #{if($theme-light, #078720, #1d4a27)};
+}
+// in a message, each chip is its own box on its line: inline code over several lines (a chip per
+// line) otherwise overlapped the line above, its padding reaching past the 21px line. 19px + 1px
+// padding + the line keep it the height of a line of text, with 1px clear above and below
+#{$dark} .module-message__text .inline-code {
+  display: inline-block;
+  max-width: 100%;
+  margin-block: 1px;
+  padding-block: 1px;
+  line-height: 19px;
 }
 
 // inline code with a format changed part way (`ab`_`cd`_) comes as code pieces side by side: the
@@ -2676,20 +2694,20 @@ $dark-composer-h: 60px;
 }
 
 // Numbered lists in messages: the numbers in
-// Roboto Mono Medium 12 -> 16, green #00bc33 (white #078720), a space before the text
+// Roboto Mono Medium 12 -> 16, in the message text's colour, a space before the text
 #{$dark} .module-message__text ol.markdown-list > li {
   gap: 8px;
 
   &::before {
     min-width: 0;
-    color: if($theme-light, #078720, #00bc33);
+    color: currentColor;
     font-family: $dark-font-data;
     font-weight: 500;
     text-align: start;
   }
 }
 // Bulleted lists in messages: a 3.75 -> 5px square bullet in
-// green #00bc33 (white #078720), 3 -> 4px in from the line start, the text 15 -> 20px in, the bullet
+// the message text's colour, 3 -> 4px in from the line start, the text 15 -> 20px in, the bullet
 // level with the middle of the first row - sent and received alike
 #{$dark} .module-message__text ul.markdown-list {
   padding-inline-start: 0;
@@ -2710,7 +2728,7 @@ $dark-composer-h: 60px;
       top: 8px;
       width: 5px;
       height: 5px;
-      background: if($theme-light, #078720, #00bc33);
+      background: currentColor;
     }
   }
 }
@@ -6208,6 +6226,11 @@ $dark-cut-card: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%);
   }
   &--outgoing .quote-bar {
     background-color: c(#006c1d, f) !important;
+  }
+  // "You" and the quoted text 18px after the bar (the base 8px start padding on top of the 18px
+  // gap put them 26px in, more than the 18px at the other edges)
+  .module-quote__primary {
+    padding-inline-start: 0;
   }
   .module-quote__primary__author {
     margin-bottom: 6px;
@@ -10920,6 +10943,15 @@ $dark-cut-call-btn: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 10
     position: absolute;
     top: 50%;
     inset-inline-end: 24px;
+    margin: 0;
+    transform: translateY(-50%);
+  }
+  // a muted (or mentions only) contact's mark: just before the block mark, centred on the same
+  // line (30px mark + 8px), instead of up in the name row
+  .row-status-icons > svg {
+    position: absolute;
+    top: 50%;
+    inset-inline-end: 62px;
     margin: 0;
     transform: translateY(-50%);
   }

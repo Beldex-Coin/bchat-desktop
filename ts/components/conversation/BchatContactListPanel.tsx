@@ -4,6 +4,7 @@ import { Flex } from '../basic/Flex';
 import { SpacerSM, SpacerXS } from '../basic/Text';
 import { BchatIcon, BchatIconButton } from '../icon';
 import {
+  getForwardTargetPubkeys,
   getPrivateAndBlockedContactsPubkeys,
   getQuotedMessage,
   getSelectedConversationKey,
@@ -36,9 +37,11 @@ export const BchatContactListPanel = (props: {
   const [isForwarding, setIsForwarding] = useState(false);
 
   const allContactsPubkeys = useSelector(getPrivateAndBlockedContactsPubkeys);
+  // forwarding also goes to secret groups (sharing a contact stays with contacts)
+  const forwardTargetPubkeys = useSelector(getForwardTargetPubkeys);
   // blocked contacts can't receive a forwarded message
   const privateAndBlockedContactsPubkeys = isForward
-    ? allContactsPubkeys.filter(
+    ? forwardTargetPubkeys.filter(
         (pubkey: string) => !getConversationController().get(pubkey)?.isBlocked()
       )
     : allContactsPubkeys;
@@ -238,31 +241,30 @@ export const BchatContactListPanel = (props: {
           ))}
         {filteredNames.length === 0 && <SearchEmptyScreen isSearching={!!currentSearchTerm.trim()} />}
       </div>
-      {/* nothing to pick on the empty screen (no contacts / no search match) - no send button */}
-      {filteredNames.length > 0 && (
-        <Flex
-          container={true}
-          justifyContent="center"
-          alignItems="center"
-          padding="13px 0"
-          width="100%"
-          className="button-wrapper"
-        >
-          <BchatButton
-            text={
-              isForward
-                ? window.i18n('forwardToSelected')
-                : `${window.i18n('sendSelectedContacts')}${
-                    selectedMemberIds.length ? `(${selectedMemberIds.length})` : ''
-                  }`
-            }
-            buttonType={BchatButtonType.Brand}
-            buttonColor={BchatButtonColor.Primary}
-            disabled={selectedMemberIds.length === 0 || isForwarding}
-            onClick={sendContact}
-          />
-        </Flex>
-      )}
+      {/* the send button stays at the bottom on the empty screen too (no contacts / no search
+          match), turned off, as in the design */}
+      <Flex
+        container={true}
+        justifyContent="center"
+        alignItems="center"
+        padding="13px 0"
+        width="100%"
+        className="button-wrapper"
+      >
+        <BchatButton
+          text={
+            isForward
+              ? window.i18n('forwardToSelected')
+              : `${window.i18n('sendSelectedContacts')}${
+                  selectedMemberIds.length ? `(${selectedMemberIds.length})` : ''
+                }`
+          }
+          buttonType={BchatButtonType.Brand}
+          buttonColor={BchatButtonColor.Primary}
+          disabled={selectedMemberIds.length === 0 || isForwarding}
+          onClick={sendContact}
+        />
+      </Flex>
     </div>
   );
 };
@@ -277,6 +279,9 @@ const ContactList = (props: {
   const username = useConversationUsernameOrShorten(pubkey);
   const isBnsHolder = useConversationBnsHolder(pubkey);
   const selectionValidation = isSelected;
+  // a secret group (forwarding): its member count under the name, not its id
+  const convo = getConversationController().get(pubkey);
+  const groupMembers = convo?.isClosedGroup() ? convo.get('members')?.length || 0 : null;
 
   return (
     <>
@@ -298,7 +303,7 @@ const ContactList = (props: {
           <SpacerXS />
 
           <div className={'address'} style={{ cursor: 'pointer' }}>
-            {pubkey}
+            {groupMembers !== null ? window.i18n('members', [`${groupMembers}`]) : pubkey}
           </div>
         </Flex>
         {/* <BchatIconButton iconType={isSelected?"checkBoxTick":'checkBox'} iconSize={23} /> */}
@@ -337,7 +342,8 @@ const SearchEmptyScreen = (props: { isSearching?: boolean }) => {
   );
 };
 const SearchEmptyWrapper = styled.div`
-  height: calc(100vh - 286px);
+  // fills the list area above the send button, the art and text centred in it
+  height: 100%;
   width: 100%;
   display: flex;
 `;

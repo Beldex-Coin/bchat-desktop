@@ -1649,14 +1649,21 @@ function serializeInline(node: ElementNode): string {
         const outer = formats.filter(format => format !== 'code').map(format => markFor(format, child));
         const opening = outer.join('');
         const closing = [...outer].reverse().join('');
-        content += text
+        const codeLines = text
           .split('\n')
           .map(line => {
             const [, lead, code, trail] = line.match(/^(\s*)([\s\S]*?)(\s*)$/) || ['', '', line, ''];
             return code ? `${lead}${opening}\`${code}\`${closing}${trail}` : line;
           })
           .join('\n');
-        closedLast = false;
+        // code typed straight after a letter ("KJ`code`"): a word joiner keeps its opening mark at
+        // a word edge, as for one-line code, or the chat shows the backticks as text
+        if (/[A-Za-z0-9]$/.test(content) && /^[*_~`]/.test(codeLines)) {
+          content += '\u2060';
+        }
+        content += codeLines;
+        // ...and the same after its closing mark, when a letter follows
+        closedLast = /[*_~`]$/.test(codeLines);
         continue;
       }
 

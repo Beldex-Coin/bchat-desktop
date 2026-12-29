@@ -4,8 +4,8 @@ export function getInitials(name?: string): string {
   }
 
   if (name.length > 2 && name.startsWith('bd')) {
-    // Just the third char of the pubkey when the name is a pubkey
-    return upperAndShorten(name[2]);
+    // a contact shown by its BChat ID (no name yet): the ID's first character, the "B" of "bd..."
+    return upperAndShorten(name[0]);
   }
 
   if (name.split(/[-\s]/).length === 1) {

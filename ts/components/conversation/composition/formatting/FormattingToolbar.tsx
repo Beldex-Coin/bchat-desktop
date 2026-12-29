@@ -15,6 +15,7 @@ import {
   FOCUS_COMMAND,
   FORMAT_TEXT_COMMAND,
   KEY_DOWN_COMMAND,
+  KEY_SPACE_COMMAND,
   LexicalEditor,
   PASTE_COMMAND,
   RangeSelection,
@@ -23,6 +24,7 @@ import {
 } from 'lexical';
 import { mergeRegister } from '@lexical/utils';
 import {
+  $autoLinkTypedAddress,
   $getFormatState,
   $getSelectedPlainText,
   $insertLink,
@@ -343,6 +345,18 @@ export const FormattingShortcutsPlugin = () => {
             if (format === 'bold' || format === 'italic' || format === 'strikethrough' || format === 'code') {
               $toggleInlineFormat(format);
             }
+            return true;
+          },
+          COMMAND_PRIORITY_HIGH
+        ),
+        // a typed address becomes a link chip once a space is typed after it, as a pasted one
+        editor.registerCommand(
+          KEY_SPACE_COMMAND,
+          (event: KeyboardEvent) => {
+            if (event.ctrlKey || event.metaKey || event.altKey || !$autoLinkTypedAddress()) {
+              return false;
+            }
+            event.preventDefault();
             return true;
           },
           COMMAND_PRIORITY_HIGH

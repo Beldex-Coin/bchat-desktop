@@ -160,8 +160,10 @@ const attachmentType: AttachmentTypeProps = getAttachmentType(attachments);
   return (
     <StyledTrustSenderUI className="attach-card" onClick={openConfirmationModal}>
       <VerticalLine className="attach-card__bar"></VerticalLine>
-      <Flex container={true} flexDirection="column" className="attach-card__body">
-        <Flex container={true} flexDirection="row" alignItems="center">
+      {/* the whole card opens the trust popup: Flex sets its own default cursor, so the pointer
+          is passed on to the type label and "Click to download" too */}
+      <Flex container={true} flexDirection="column" className="attach-card__body" cursor="pointer">
+        <Flex container={true} flexDirection="row" alignItems="center" cursor="pointer">
           <BchatIcon iconSize="small" iconType={attachmentType.icon} />
           <ImageTxt className="attach-card__title">{attachmentType.txt}</ImageTxt>
         </Flex>

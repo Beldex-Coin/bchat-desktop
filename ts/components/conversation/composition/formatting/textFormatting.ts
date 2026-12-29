@@ -1219,6 +1219,47 @@ const $dropUnpairedMarkers = (parent: ElementNode | null) => {
   open.forEach(marker => marker.remove());
 };
 
+/**
+ * A web address typed in the box ("www.beldex.io", "https://..."): when a space is typed after it,
+ * it becomes a link chip, as a pasted address does (like Slack). Not in inline code or a code
+ * block, and not when it ends in punctuation (the end of a sentence: "...see www.beldex.io.").
+ * True when the address was turned into a link (the space after it is put in too).
+ */
+export const $autoLinkTypedAddress = (): boolean => {
+  const selection = $getSelection();
+  if (!$isRangeSelection(selection) || !selection.isCollapsed()) {
+    return false;
+  }
+  const node = selection.anchor.getNode();
+  if (
+    !$isTextNode(node) ||
+    node.isToken() ||
+    $isLinkTextNode(node) ||
+    node.hasFormat('code') ||
+    $getCodeBlock(node)
+  ) {
+    return false;
+  }
+  const offset = selection.anchor.offset;
+  const before = node.getTextContent().slice(0, offset);
+  const match = before.match(/(?:^|[\s\u200B])((?:https?:\/\/|www\.)[^\s\u200B]+)$/i);
+  const address = match?.[1];
+  if (
+    !address ||
+    /[.,!?;:'")\]]$/.test(address) ||
+    // "www." with nothing after it, or no dot after "www." ("www.beldex" is still being typed)
+    (/^www\./i.test(address) && !/^www\.[^.\s]+\.[^.\s]/i.test(address))
+  ) {
+    return false;
+  }
+  const range = $createRangeSelection();
+  range.anchor.set(node.getKey(), offset - address.length, 'text');
+  range.focus.set(node.getKey(), offset, 'text');
+  $setSelection(range);
+  $insertLink(null, '', address);
+  return true;
+};
+
 export const $insertLink = (saved: RangeSelection | null, text: string, url: string) => {
   const href = normalizeLinkUrl(url);
   const label = text.trim() || href;

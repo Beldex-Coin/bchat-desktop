@@ -60,10 +60,18 @@ export const SharedContactCardMessage = (props: PropsForSharedContact) => {
   const isQuotedMessageToAnimate = quotedMessageToAnimate === props.messageId;
   const sharedContactNameList: string[] = JSON.parse(name || '[]');
   const sharedContactAddressList: string[] = JSON.parse(address || '[]');
+  // a long name stays on one line, cut in the middle like the BChat ID under it
+  // ("Desktopp12345677889018191" -> "Desktop.......18191")
+  const shortenName = (contactName: string) => {
+    const chars = Array.from(contactName);
+    return chars.length > 14
+      ? `${chars.slice(0, 7).join('')}.......${chars.slice(-5).join('')}`
+      : contactName;
+  };
   const validUserName =
     sharedContactNameList[0].length === 66
       ? sharedContactNameList[0].slice(0, 17) + '...'
-      : sharedContactNameList[0];
+      : shortenName(sharedContactNameList[0]);
   const capitalize = (s:string) => s && s[0].toUpperCase() + s.slice(1);
   const userName =
     sharedContactNameList.length > 1
@@ -290,7 +298,9 @@ const ContactMessageWrapper = styled.div`
 `;
 
 const UserNameWrapper= styled.div`
-    word-break: break-all;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     svg{
     margin-inline-end:5px;
     }

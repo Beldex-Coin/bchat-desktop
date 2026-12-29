@@ -84,7 +84,7 @@ const ListItemIcons = () => {
       </PinWrapper>
     ) : null;
   return (
-    <StyledConversationListItemIconWrapper>
+    <StyledConversationListItemIconWrapper className="row-status-icons">
       {pinIcon}
       {/* A blocked contact's row carries the red block-person mark, drawn in once
           (images/animations/Block_person.json) */}

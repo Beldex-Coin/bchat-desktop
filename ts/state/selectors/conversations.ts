@@ -578,6 +578,28 @@ export const getPrivateAndBlockedContactsPubkeys = createSelector(
   _getPrivateAndBlockedContactsPubkeys
 );
 
+/**
+ * Where a message can be forwarded: the contacts (as above) and the secret groups we are still in,
+ * most recent first like the chats list
+ */
+export const getForwardTargetPubkeys = createSelector(getSortedConversations, sortedConversations =>
+  filter(sortedConversations, conversation => {
+    const isContact =
+      conversation.isPrivate &&
+      !conversation.isMe &&
+      conversation.didApproveMe &&
+      conversation.isApproved &&
+      Boolean(conversation.activeAt);
+    const isSecretGroup =
+      conversation.isGroup &&
+      !conversation.isPublic &&
+      !conversation.left &&
+      !conversation.isKickedFromGroup &&
+      Boolean(conversation.activeAt);
+    return isContact || isSecretGroup;
+  }).map(convo => convo.id)
+);
+
 export const getLeftPaneLists = createSelector(getSortedConversations, _getLeftPaneLists);
 
 export const getMe = createSelector(

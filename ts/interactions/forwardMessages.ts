@@ -2,6 +2,7 @@ import _ from 'lodash';
 import { getConversationController } from '../bchat/conversations';
 import { ToastUtils } from '../bchat/utils';
 import { getMessageById } from '../data/data';
+import { ensureCanSendInClosedGroup } from '../receiver/closedGroups';
 import { loadAttachmentData, processNewAttachment } from '../types/MessageAttachment';
 import { StagedAttachmentImportedType } from '../util/attachmentsUtil';
 
@@ -63,6 +64,12 @@ export async function forwardMessagesToConversations(
   for (const conversationId of conversationIds) {
     const conversation = getConversationController().get(conversationId);
     if (!conversation || conversation.isBlocked()) {
+      skipped++;
+      continue;
+    }
+    // a secret group still sending its invites (or without its key yet) can't take messages: the
+    // same check (and popup) as sending in that group
+    if (!(await ensureCanSendInClosedGroup(conversationId))) {
       skipped++;
       continue;
     }

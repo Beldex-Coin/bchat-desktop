@@ -59,6 +59,14 @@ describe('getInitials', () => {
     });
   });
 
+  describe('name is a BChat ID', () => {
+    it('initials: return the first char capitalized of a BChat ID', () => {
+      expect(
+        getInitials('bda62ba871c0540a392edbcffeb446d72f4ac11f785d1302e3d8bd71d1a0153917')
+      ).to.be.equal('B', 'should have return B');
+    });
+  });
+
   describe('name has a - in its content', () => {
     it('initials: return the first char of each first 2 words if a - is present ', () => {
       expect(getInitials('John-Doe')).to.be.equal('JD', 'should have return JD');

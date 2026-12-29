@@ -980,7 +980,11 @@ export const renderMarkdownBlocks = (
     const quoteMatch = quoteLineMatch(line);
     if (quoteMatch) {
       if (isConvoListItem) {
-        blocks.push(<span key={`quote-${i}`}> {window.i18n('quoteMessage')} </span>);
+        // a short preview (chat list, the reply over the message box) names a quote once, not once
+        // per line of it
+        if (i === 0 || !quoteLineMatch(lines[i - 1])) {
+          blocks.push(<span key={`quote-${i}`}> {window.i18n('quoteMessage')} </span>);
+        }
         continue;
       }
       if (!currentQuoteLines.length) {
