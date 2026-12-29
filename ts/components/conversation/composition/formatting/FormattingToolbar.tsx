@@ -39,6 +39,7 @@ import {
   OPEN_LINK_DIALOG_COMMAND,
 } from './textFormatting';
 import { isPastedAddress } from './formatMarks';
+import { highlightTypedAddresses } from './typedAddressHighlight';
 import {
   FormatBulletedListIcon,
   FormatCodeBlockIcon,
@@ -349,6 +350,8 @@ export const FormattingShortcutsPlugin = () => {
           },
           COMMAND_PRIORITY_HIGH
         ),
+        // an address being typed shows as a link (green, underlined) before it becomes a chip
+        editor.registerUpdateListener(() => highlightTypedAddresses(editor.getRootElement())),
         // a typed address becomes a link chip once a space is typed after it, as a pasted one
         editor.registerCommand(
           KEY_SPACE_COMMAND,

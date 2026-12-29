@@ -2210,6 +2210,12 @@ $dark-composer-h: 60px;
 #{$dark} {
   --composer-link: #{if($theme-light, #078720, #00bc33)};
 }
+// an address being typed in the message box: green and underlined like a link, before the space that
+// makes it a link chip (a CSS highlight over the text, see typedAddressHighlight.ts)
+#{$dark} ::highlight(bchat-typed-address) {
+  color: if($theme-light, #078720, #00bc33);
+  text-decoration: underline;
+}
 // toolbar row over the input: 37.5 -> 50px, 9 -> 12px side padding, 27 -> 36px
 // buttons 3 -> 4px apart, 0.75x15 -> 1x20 dividers in 7.5 -> 10px slots, a 1px rule under it
 // (#333, white #e1e1e1). Buttons: #acacac glyph (white #555); hover #262626 on a #333 line, #ebebeb
